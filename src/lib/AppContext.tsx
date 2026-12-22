@@ -7,7 +7,8 @@ import { logAudit } from './db';
 import { generateConsultationTasks, generateExpedienteTasks } from './taskEngine';
 import { findTemplate, MATTER_TEMPLATES } from '../data/templates';
 import { instantiateFlow, regenerarTareasFaltantes, computeMatterHealth } from './flowEngine';
-import { calcularVencimiento, resetFeriadosCache, getPlazosSugeridosPara, diasHabilesEntre } from './plazos';
+import { calcularVencimiento, resetFeriadosCache, getPlazosSugeridosPara, diasHabilesEntre, resolveJurisdiccion } from './plazos';
+import { procesoPorId, plazosDisparados } from '../procesos';
 import { format, parseISO, addMonths } from 'date-fns';
 
 /** Normaliza el valor de jurisdicción que viene del wizard ('CABA'|'PBA'|'Nacional'
@@ -631,6 +632,52 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       audit('editar_asunto', 'matter', matterId, matter?.title, changes as Record<string, unknown>);
     } catch (err) {
       console.error('Error actualizando asunto:', err);
+      return;
+    }
+    if (matter && changes.caseData) {
+      await crearPlazosDelProceso(matter, changes.caseData);
+    }
+  };
+
+  // Procesos como datos: cuando se carga una fecha del caso de la que nace un
+  // plazo (p. ej. la fecha de la sentencia de divorcio → caducidad de la
+  // compensación económica, art. 442), el plazo se crea solo. No duplica:
+  // si el caso ya tiene un plazo con ese nombre, no hace nada.
+  const crearPlazosDelProceso = async (matter: Matter, nuevoCaseData: Record<string, string>) => {
+    const template = matter.flowTemplateId ? MATTER_TEMPLATES.find(t => t.id === matter.flowTemplateId) : undefined;
+    const def = procesoPorId(template?.procesoId);
+    if (!def) return;
+    const tipos = new Set(plazos.filter(p => p.matterId === matter.id && p.estado !== 'cancelado').map(p => p.tipo));
+    const nuevos = plazosDisparados(def, matter.caseData ?? {}, nuevoCaseData, tipos);
+    if (nuevos.length === 0) return;
+    let jurisdiccion: Jurisdiccion;
+    try {
+      jurisdiccion = resolveJurisdiccion({ ...matter, caseData: nuevoCaseData });
+    } catch (err) {
+      console.error('No se creó el plazo del proceso: el caso no tiene jurisdicción', err);
+      return;
+    }
+    for (const n of nuevos) {
+      try {
+        const vence = n.fechaVencimiento ?? format(
+          await calcularVencimiento({ fechaInicio: parseISO(n.fechaInicio), dias: n.dias, diasHabiles: n.diasHabiles, jurisdiccion }),
+          'yyyy-MM-dd',
+        );
+        await handleCreatePlazo({
+          matterId: matter.id,
+          tipo: n.tipo,
+          descripcion: n.descripcion,
+          fechaInicio: n.fechaInicio,
+          dias: n.dias,
+          diasHabiles: n.diasHabiles,
+          jurisdiccion,
+          fechaVencimiento: vence,
+          estado: 'activo',
+          tipoPlazo: 'individual',
+        });
+      } catch (err) {
+        console.error('Error creando plazo del proceso:', n.tipo, err);
+      }
     }
   };
 

@@ -18,6 +18,7 @@ import {
   FlowStageTemplate,
   FlowTaskCondition,
 } from '../types';
+import { evalExpr } from '../procesos/expr';
 
 // ── Calcular etapa actual ──────────────────────────────────────
 
@@ -31,6 +32,10 @@ function computeCurrentStage(
   // historia de una rama del flujo que ya no aplica.
   for (const stage of stages) {
     const stageTasks = tasks.filter(t => t.etapa === stage.name && t.status !== 'Cancelada');
+    // Una etapa sin tareas para este caso (p. ej. "Traslado" en un divorcio
+    // bilateral) no aplica: se saltea. Antes quedaba como etapa actual y el
+    // caso se trababa ahí.
+    if (stageTasks.length === 0) continue;
     const blockingTasks = stageTasks.filter(t => t.bloqueante);
 
     if (blockingTasks.length === 0) {
@@ -257,6 +262,7 @@ export function evaluateCondition(
   cond: FlowTaskCondition,
   caseData: Record<string, string>,
 ): boolean {
+  if (cond.expr) return evalExpr(cond.expr, caseData);
   const val = caseData[cond.key];
   if (cond.equals !== undefined) return val === cond.equals;
   if (cond.notEquals !== undefined) return val !== cond.notEquals;
@@ -317,7 +323,7 @@ export function instantiateFlow(
           priority: t.priority === 'crítico' ? 'Alta' : t.priority === 'recomendado' ? 'Media' : 'Baja',
           bloqueante: t.bloqueante ?? (t.priority === 'crítico'),
           generadaAutomaticamente: true,
-          triggerEstado: `flow:${template.id}`,
+          triggerEstado: `flow:${template.id}${t.codigo ? '#' + t.codigo : ''}`,
           etapa: stage.name,
           ...(autoCompleted ? { completedAt: new Date().toISOString(), completedBy: 'Sistema' } : {}),
           ...(t.satisfiedBy ? { satisfiedBy: t.satisfiedBy } : {}),
@@ -475,7 +481,7 @@ export function regenerarTareasFaltantes(
             priority: taskDef.priority === 'crítico' ? 'Alta' : taskDef.priority === 'recomendado' ? 'Media' : 'Baja',
             bloqueante: taskDef.bloqueante ?? (taskDef.priority === 'crítico'),
             generadaAutomaticamente: true,
-            triggerEstado: `flow:${template.id}`,
+            triggerEstado: `flow:${template.id}${taskDef.codigo ? '#' + taskDef.codigo : ''}`,
             etapa: stage.name,
             ...(autoCompleted ? { completedAt: new Date().toISOString(), completedBy: 'Sistema' } : {}),
             ...(taskDef.satisfiedBy ? { satisfiedBy: taskDef.satisfiedBy } : {}),

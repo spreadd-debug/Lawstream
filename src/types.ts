@@ -297,10 +297,15 @@ export interface FlowTaskCondition {
   key: string;
   equals?: string;
   notEquals?: string;
+  /** Condición compuesta de los procesos como datos (src/procesos). Si
+   *  está, manda sobre key/equals/notEquals. */
+  expr?: import('./procesos/tipos').Expr;
 }
 
 export interface FlowTaskDef {
   task: string;
+  /** Código estable del paso (procesos como datos), p. ej. 'DIV.U.05'. */
+  codigo?: string;
   priority: 'crítico' | 'recomendado' | 'opcional';
   bloqueante?: boolean;
   /** Solo generar esta tarea si caseData cumple la condición */
@@ -371,6 +376,9 @@ export interface MatterTemplate {
   fechaSeguimientoSugeridaDays: number;
   prioridadSugerida: Priority;
   notasOperativas?: string;
+  /** Si la plantilla sale de un proceso guardado como datos (src/procesos). */
+  procesoId?: string;
+  procesoVersion?: number;
 }
 
 export interface LegalTemplate {
