@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { Matter, Client, Consultation, LegalDocument, Task, TimelineEvent, UserProfile, Communication, Expediente, MatterMilestone, EventoExpediente, Plazo, Jurisdiccion, TipoProceso, TipoEvento, HiloPrueba, Perito, CompensacionEconomica, CuotaCompensacion, FrecuenciaCuota, LetradoParte, HonorarioRegulado, MatterKind, IncidenteTipo, INCIDENTE_TIPO_LABELS, AspectoApelado, ASPECTO_APELADO_LABELS, Cedula, CedulaIntento, HijoCaso, Reconvencion, Bien, BienValuacion, SociedadInterpuesta, CausaRelacionada, Cautelar, Veedor, CuotaAlimentaria, CuotaConceptoEspecie, Controversia } from '../types';
 import { GlobalFilters, defaultFilters } from '../components/FiltersContent';
 import { useAuth } from './auth';
@@ -6,7 +6,7 @@ import * as db from './db';
 import { logAudit } from './db';
 import { generateConsultationTasks, generateExpedienteTasks } from './taskEngine';
 import { findTemplate, MATTER_TEMPLATES } from '../data/templates';
-import { instantiateFlow, regenerarTareasFaltantes } from './flowEngine';
+import { instantiateFlow, regenerarTareasFaltantes, computeMatterHealth } from './flowEngine';
 import { calcularVencimiento, resetFeriadosCache, getPlazosSugeridosPara, diasHabilesEntre } from './plazos';
 import { format, parseISO, addMonths } from 'date-fns';
 
@@ -2511,9 +2511,21 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   };
 
+  // La salud que ven las listas se calcula con la misma regla que la ficha
+  // del asunto (computeMatterHealth). Así "Sano" en la lista y "Roto" en la
+  // ficha no pueden convivir. El valor guardado en matters.health solo se
+  // respeta cuando es "En espera" (pausa manual).
+  const mattersWithHealth = useMemo(
+    () => matters.map(m => {
+      const health = computeMatterHealth(m, tasks, documents);
+      return health === m.health ? m : { ...m, health };
+    }),
+    [matters, tasks, documents],
+  );
+
   return (
     <AppContext.Provider value={{
-      matters, clients, consultations, timeline, tasks, documents, profiles, isLoading,
+      matters: mattersWithHealth, clients, consultations, timeline, tasks, documents, profiles, isLoading,
       theme, toggleTheme,
       isNewActionOpen, setIsNewActionOpen,
       isEditMatterOpen, setIsEditMatterOpen,

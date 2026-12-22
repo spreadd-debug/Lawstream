@@ -131,13 +131,35 @@ function computeBlockages(
 
 // ── Cálculo de salud ───────────────────────────────────────────
 
+/**
+ * Regla ÚNICA de salud de un asunto. La usan la ficha del asunto (vía
+ * getFlowSnapshot) y todas las listas (Hoy, Asuntos, Panel, Reportes, etc.,
+ * vía AppContext), para que un mismo asunto nunca muestre dos estados.
+ *
+ * El único valor guardado que se respeta es "En espera" (pausa manual:
+ * depende de un tercero). Sano / Trabado / Roto siempre se calculan a
+ * partir de tareas, documentos y la fecha de próxima acción.
+ */
+export function computeMatterHealth(
+  matter: Matter,
+  tasks: Task[],
+  docs: LegalDocument[],
+): MatterHealth {
+  return computeHealth(tasks, docs, matter);
+}
+
 function computeHealth(
   tasks: Task[],
   docs: LegalDocument[],
   matter: Matter,
 ): MatterHealth {
-  // Manual override: if matter is explicitly paused / suspended
-  if (matter.status === 'Suspendido' || matter.status === 'Pausado') {
+  // Manual override: if matter is explicitly paused / suspended,
+  // or the lawyer marked it as waiting on a third party.
+  if (
+    matter.status === 'Suspendido' ||
+    matter.status === 'Pausado' ||
+    matter.health === 'En espera'
+  ) {
     return 'En espera';
   }
 

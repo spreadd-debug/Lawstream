@@ -57,7 +57,8 @@ export const EditMatterForm = ({ matter, onSave, onCancel, initialFocus }: EditM
     title:          matter?.title          || '',
     responsible:    matter?.responsible    || '',
     priority:       matter?.priority       || 'Media',
-    health:         matter?.health         || 'Sano',
+    // Solo la pausa manual se edita a mano; el resto de la salud se calcula.
+    health:         matter?.health === 'En espera' ? 'En espera' : 'Sano',
     nextActionDate: matter?.nextActionDate || '',
     description:    matter?.description    || '',
     jurisdiccion:   (matter?.jurisdiccion as Jurisdiccion | undefined) ?? '',
@@ -210,10 +211,8 @@ export const EditMatterForm = ({ matter, onSave, onCancel, initialFocus }: EditM
             value={formData.health}
             onChange={e => setFormData({ ...formData, health: e.target.value as any })}
           >
-            <option value="Sano">Sano</option>
-            <option value="Trabado">Trabado</option>
-            <option value="Roto">Roto</option>
-            <option value="En espera">En espera</option>
+            <option value="Sano">Automática (según tareas y plazos)</option>
+            <option value="En espera">En espera (depende de un tercero)</option>
           </select>
         </div>
       </div>
