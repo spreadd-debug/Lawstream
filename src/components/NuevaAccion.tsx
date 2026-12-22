@@ -202,20 +202,25 @@ export const NuevaAccion = ({ matterId, matterTitle, matters = [], onBack, onSav
             </div>
 
             <div className="space-y-3">
-              <label className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground ml-1">Impacto en Salud</label>
+              {/* La salud (Sano / Trabado / Roto) se calcula sola en flowEngine.
+                  Acá solo se puede marcar la pausa manual "En espera". */}
+              <label className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground ml-1">¿Depende de un tercero?</label>
               <div className="flex gap-2">
-                {['Sano', 'Trabado', 'En espera'].map(s => (
+                {[
+                  { value: 'Sano', label: 'No' },
+                  { value: 'En espera', label: 'Sí, en espera' },
+                ].map(opt => (
                   <button
-                    key={s}
-                    onClick={() => setFormData({...formData, healthImpact: s})}
+                    key={opt.value}
+                    onClick={() => setFormData({...formData, healthImpact: opt.value})}
                     className={cn(
                       "flex-1 py-2.5 rounded-xl border text-[10px] font-black uppercase tracking-widest transition-all",
-                      formData.healthImpact === s 
-                        ? (s === 'Sano' ? "bg-emerald-500 border-emerald-500 text-white" : s === 'Trabado' ? "bg-rose-500 border-rose-500 text-white" : "bg-amber-500 border-amber-500 text-white")
+                      formData.healthImpact === opt.value
+                        ? (opt.value === 'Sano' ? "bg-emerald-500 border-emerald-500 text-white" : "bg-amber-500 border-amber-500 text-white")
                         : "bg-muted/30 border-border/50 text-muted-foreground hover:border-primary/30"
                     )}
                   >
-                    {s}
+                    {opt.label}
                   </button>
                 ))}
               </div>

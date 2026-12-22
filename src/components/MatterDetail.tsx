@@ -1677,9 +1677,6 @@ export const MatterDetail = ({
                  <Clock size={16} />}
               </div>
               <span className="text-[10px] font-black uppercase tracking-[0.3em] opacity-80">Salud: {flow.health}</span>
-              {flow.health !== matter.health && (
-                <span className="text-[8px] font-black uppercase tracking-widest bg-white/20 px-2 py-0.5 rounded-full">Auto</span>
-              )}
             </div>
 
             <div className="space-y-2">
