@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, Scale, Clock, HelpCircle, ChevronDown, ChevronUp, CheckCircle2 } from 'lucide-react';
+import { ArrowRight, Scale, Clock, HelpCircle, ChevronDown, ChevronUp, CheckCircle2, GitBranch, Loader2 } from 'lucide-react';
 import { Matter, MatterTemplate, Task, Plazo } from '../types';
-import { procesoPorId, pasosSiguientes } from '../procesos';
+import { procesoPorId, procesoPorAccion, pasosSiguientes } from '../procesos';
+import { useAppContext } from '../lib/AppContext';
 import { diasRestantes } from '../lib/plazos';
 import { cn } from '../lib/utils';
 
@@ -41,6 +42,32 @@ interface Props {
 export const ProcesoPanel: React.FC<Props> = ({ matter, template, tasks, plazos }) => {
   const def = procesoPorId(template?.procesoId);
   const [abierto, setAbierto] = useState<string | null>(null);
+  const [abriendo, setAbriendo] = useState<string | null>(null);
+  const [errorAbrir, setErrorAbrir] = useState<string | null>(null);
+  const { matters: todos, handleCreateSubProceso } = useAppContext();
+
+  // Procesos vinculados ya abiertos desde este caso.
+  const hijos = todos.filter(m => m.parentMatterId === matter.id && m.flowTemplateId);
+
+  const vinculado = (accion: string) => {
+    const d = procesoPorAccion(accion);
+    const tplId = d && template ? d.plantillasLegacy[template.jurisdiccion as 'CABA' | 'PBA'] : undefined;
+    return { d, tplId, existente: tplId ? hijos.find(h => h.flowTemplateId === tplId) : undefined };
+  };
+
+  const abrirVinculado = async (accion: string) => {
+    const { d, tplId } = vinculado(accion);
+    if (!d || !tplId) return;
+    setAbriendo(accion);
+    setErrorAbrir(null);
+    try {
+      await handleCreateSubProceso(matter.id, { kind: 'incidente', title: `${d.nombre} — ${matter.title}`, flowTemplateId: tplId });
+    } catch {
+      setErrorAbrir(`No se pudo abrir ${d.nombre}. Probá de nuevo.`);
+    } finally {
+      setAbriendo(null);
+    }
+  };
 
   const datos = useMemo(() => {
     if (!def || !template) return null;
@@ -112,6 +139,25 @@ export const ProcesoPanel: React.FC<Props> = ({ matter, template, tasks, plazos 
                   <p className="mt-1 text-xs text-muted-foreground">
                     Etapa: {s.etapa} · {QUIEN[s.paso.quien] ?? s.paso.quien}
                   </p>
+                  {s.paso.subproceso && (() => {
+                    const { d, existente } = vinculado(s.paso.subproceso!);
+                    if (!d) return null;
+                    return existente ? (
+                      <p className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                        <GitBranch size={12} /> Abierto: {existente.title}
+                      </p>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={abriendo !== null}
+                        onClick={() => abrirVinculado(s.paso.subproceso!)}
+                        className="mt-2 mr-3 inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground disabled:opacity-60"
+                      >
+                        {abriendo === s.paso.subproceso ? <Loader2 size={12} className="animate-spin" /> : <GitBranch size={12} />}
+                        Abrir {d.nombre.toLowerCase()}
+                      </button>
+                    );
+                  })()}
                   {(s.paso.ayuda || s.paso.base) && (
                     <button
                       type="button"
@@ -140,6 +186,22 @@ export const ProcesoPanel: React.FC<Props> = ({ matter, template, tasks, plazos 
           );
         })}
       </div>
+
+      {errorAbrir && <p className="text-xs font-bold text-rose-600">{errorAbrir}</p>}
+
+      {hijos.length > 0 && (
+        <div className="space-y-1">
+          <p className="text-[10px] font-black uppercase tracking-[0.25em] text-muted-foreground">Procesos vinculados</p>
+          <ul className="space-y-1 text-sm">
+            {hijos.map(h => (
+              <li key={h.id} className="flex items-center gap-1.5 text-foreground">
+                <GitBranch size={12} className="text-primary" /> {h.title}
+                {h.currentStage && <span className="text-xs text-muted-foreground">· {h.currentStage}</span>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {datos.plazosProceso.length > 0 && (
         <div className="space-y-2">

@@ -13,7 +13,9 @@ no programar.
 | `src/procesos/expr.ts` | Condiciones en JSON: `eq`, `ne`, `in`, `exists`, `gt`, `lt`, `all`, `any`, `not` |
 | `src/procesos/validar.ts` | Revisa una definición: códigos únicos, claves que existen, pistas y decisiones válidas |
 | `src/procesos/motor.ts` | Convierte a la plantilla actual por jurisdicción, calcula el próximo paso por pista y los plazos que nacen de fechas del caso |
-| `src/procesos/familia/divorcio.json` | MAT-09 y MAT-10: divorcio bilateral y unilateral, PBA y CABA en un solo archivo |
+| `src/procesos/expandir.ts` | Reemplaza `{ "incluir": "…" }` por las etapas de una pieza reutilizable |
+| `src/procesos/comun/*.json` | Piezas: `paso_previo` (mediación en CABA, etapa previa en PBA: TRA-01, TRA-02), `juicio` (demanda, prueba, sentencia), `ejecucion` (TRA-07) |
+| `src/procesos/familia/*.json` | Procesos: divorcio (MAT-09/10), homologación (MAT-11, TRA-06), revisión (MAT-12), compensación (MAT-13), vivienda (MAT-14), medidas provisionales (TRA-03/04), ejecución (TRA-07), liquidación y partición (PAT-05 a 08), separación de bienes (PAT-04), asentimiento (PAT-01), nulidad sin asentimiento (PAT-02), fraude (PAT-03) |
 
 ## Reglas
 
@@ -23,9 +25,9 @@ no programar.
 - **Plazos.** Un plazo corre `desde` una fecha del caso. Al guardar esa fecha, `AppContext` crea el plazo una sola vez (ej. caducidad de la compensación económica, 6 meses desde `sentencia_fecha`, art. 442 CCyC).
 - **Compatibilidad.** `procesoAMatterTemplate` produce las plantillas `fam-divorcio` y `fam-divorcio-pba` con los mismos ids, así los casos existentes y la UI siguen funcionando.
 
+- **Casos vinculados.** Un paso con `subproceso: "PAT-07"` muestra en el panel "Qué sigue" un botón que abre ese proceso como caso hijo (incidente tipo `otro`), con su propio flujo y los datos del padre.
+- **Sincronización.** Al guardar la ficha, las tareas de un proceso se recalculan: se cancelan las pendientes que ya no aplican y se crean las nuevas.
+
 ## Próximos pasos
 
-1. Mostrar en la ficha del caso el próximo paso por pista (`pasosSiguientes`) con su ayuda y base legal.
-2. Regenerar tareas cuando cambia cualquier variable de una condición, no solo el tipo de divorcio.
-3. Abrir los procesos vinculados (`subproceso`) como casos hijos por código, en lugar de los 7 tipos fijos de incidente.
-4. Pasar las definiciones a tablas con `firm_id` y la misma política de aislamiento que `sql/058`, cuando cada estudio quiera editarlas.
+1. Pasar las definiciones a tablas con `firm_id` y la misma política de aislamiento que `sql/058`, cuando cada estudio quiera editarlas.

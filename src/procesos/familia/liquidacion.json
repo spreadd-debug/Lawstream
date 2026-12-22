@@ -1,0 +1,547 @@
+{
+  "$schema": "proceso-v1",
+  "id": "liquidacion",
+  "acciones": [
+    "PAT-05",
+    "PAT-06",
+    "PAT-07",
+    "PAT-08"
+  ],
+  "version": 1,
+  "nombre": "Liquidación y partición de la comunidad",
+  "rama": "Familia",
+  "subtipo": "Liquidación de la comunidad",
+  "via": "Ordinaria",
+  "jurisdicciones": [
+    "CABA",
+    "PBA"
+  ],
+  "plantillasLegacy": {
+    "CABA": "proc-liquidacion-caba",
+    "PBA": "proc-liquidacion-pba"
+  },
+  "etapaInicial": "Inventario",
+  "fechaSeguimientoSugeridaDays": 7,
+  "prioridadSugerida": "Media",
+  "descripcion": {
+    "CABA": "Liquidación y partición de la comunidad",
+    "PBA": "Liquidación y partición de la comunidad"
+  },
+  "notasOperativas": {
+    "CABA": "La liquidación de la sociedad conyugal paga tasa de justicia (art. 9 inc. e Ley 23.898). Mediación familiar previa (Ley 26.589 art. 31).",
+    "PBA": "Juzgado de Familia (art. 827 CPCC PBA); el juez decide si hay etapa previa ante el consejero."
+  },
+  "pistas": [
+    {
+      "codigo": "principal",
+      "nombre": "Liquidación y partición"
+    },
+    {
+      "codigo": "indivision",
+      "nombre": "Indivisión mientras tanto"
+    }
+  ],
+  "decisiones": [
+    {
+      "codigo": "P3",
+      "pregunta": "¿Hay acuerdo sobre la división?",
+      "variable": "liq_acuerdo",
+      "opciones": [
+        "Acuerdo total",
+        "Sin acuerdo"
+      ]
+    }
+  ],
+  "variables": [
+    {
+      "key": "jurisdiccion",
+      "tipo": "select",
+      "opciones": [
+        "CABA",
+        "PBA"
+      ],
+      "origen": "caso"
+    }
+  ],
+  "plazos": [],
+  "etapas": [
+    {
+      "codigo": "LIQ1",
+      "nombre": "Inventario",
+      "pista": "principal",
+      "hito": "Inventario y calificación listos",
+      "pasos": [
+        {
+          "codigo": "LIQ.00",
+          "titulo": "Registrar la fecha de extinción de la comunidad (notificación de la demanda o separación de hecho si la sentencia la retrotrae)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Art. 480 CCyC",
+          "completa_si": {
+            "key": "fecha_extincion_comunidad"
+          },
+          "satisface": [
+            {
+              "key": "fecha_extincion_comunidad",
+              "label": "Fecha de extinción de la comunidad"
+            }
+          ]
+        },
+        {
+          "codigo": "LIQ.01",
+          "titulo": "Armar el inventario: inmuebles, automotores, cuentas, sociedades y deudas (pestaña Patrimonio)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Arts. 481 y 489 a 490 CCyC"
+        },
+        {
+          "codigo": "LIQ.02",
+          "titulo": "Calificar cada bien como propio o ganancial, con su motivo",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Arts. 464 a 466 CCyC: lo que existe al extinguirse se presume ganancial"
+        },
+        {
+          "codigo": "LIQ.03",
+          "titulo": "Identificar recompensas con su prueba",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Arts. 488 a 494 CCyC; prueba quien la invoca (art. 492)"
+        },
+        {
+          "codigo": "IND.02",
+          "titulo": "Intimar por carta documento a quien usa sola un bien común (desde ahí corre la compensación por uso)",
+          "pista": "indivision",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "base": "Art. 484 CCyC",
+          "completa_si": {
+            "key": "cd_uso_exclusivo_fecha"
+          },
+          "satisface": [
+            {
+              "key": "cd_uso_exclusivo_fecha",
+              "label": "Fecha de recepción de la carta documento por uso exclusivo"
+            }
+          ]
+        },
+        {
+          "codigo": "IND.03",
+          "titulo": "Pedir rendición de cuentas de frutos y rentas",
+          "pista": "indivision",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "opcional",
+          "bloquea": false,
+          "base": "Art. 485 CCyC"
+        },
+        {
+          "codigo": "IND.04",
+          "titulo": "Pedir medidas protectorias si hay riesgo sobre los bienes",
+          "pista": "indivision",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "base": "Arts. 483 y 722 CCyC",
+          "subproceso": "TRA-04"
+        },
+        {
+          "codigo": "IND.05",
+          "titulo": "Resolver desacuerdos de administración: autorización judicial o administrador",
+          "pista": "indivision",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "opcional",
+          "bloquea": false,
+          "base": "Arts. 482 y 456 a 459 CCyC ⚑ vía procesal"
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Informes de dominio (inmuebles y automotores)",
+          "origen": "abogado",
+          "requerido": true
+        },
+        {
+          "nombre": "Extractos bancarios",
+          "origen": "cliente",
+          "requerido": false
+        },
+        {
+          "nombre": "Estatutos y balances de sociedades",
+          "origen": "cliente",
+          "requerido": false
+        },
+        {
+          "nombre": "Escrituras con constancia de origen propio",
+          "origen": "cliente",
+          "requerido": false
+        },
+        {
+          "nombre": "Carta documento por uso exclusivo",
+          "origen": "abogado",
+          "requerido": false
+        }
+      ],
+      "ficha": [
+        {
+          "title": "Comunidad",
+          "icon": "Coins",
+          "fields": [
+            {
+              "key": "regimen_patrimonial",
+              "label": "Régimen patrimonial",
+              "type": "select",
+              "options": [
+                "Comunidad de ganancias",
+                "Separación de bienes",
+                "Sin convención matrimonial"
+              ]
+            },
+            {
+              "key": "fecha_extincion_comunidad",
+              "label": "Fecha de extinción de la comunidad",
+              "type": "date"
+            },
+            {
+              "key": "cd_uso_exclusivo_fecha",
+              "label": "Fecha de recepción de la carta documento por uso exclusivo",
+              "type": "date"
+            },
+            {
+              "key": "liq_acuerdo",
+              "label": "¿Hay acuerdo sobre la división?",
+              "type": "select",
+              "options": [
+                "Acuerdo total",
+                "Sin acuerdo"
+              ]
+            }
+          ]
+        }
+      ],
+      "fichaTitulo": "Liquidación de la comunidad"
+    },
+    {
+      "codigo": "LIQ2",
+      "nombre": "Negociación",
+      "pista": "principal",
+      "hito": "Forma de división definida",
+      "pasos": [
+        {
+          "codigo": "LIQ.04",
+          "titulo": "Negociar el acuerdo de liquidación y partición",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "decision",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "decision": "P3",
+          "completa_si": {
+            "key": "liq_acuerdo"
+          },
+          "satisface": [
+            {
+              "key": "liq_acuerdo",
+              "label": "¿Hay acuerdo sobre la división?"
+            }
+          ]
+        },
+        {
+          "codigo": "LIQ.04b",
+          "titulo": "Si hay acuerdo total: homologarlo (MAT-11) y escriturar",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "liq_acuerdo",
+              "Acuerdo total"
+            ]
+          },
+          "subproceso": "MAT-11"
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Convenio de liquidación y partición",
+          "origen": "abogado",
+          "requerido": false,
+          "categoria": "escrito"
+        }
+      ]
+    },
+    {
+      "incluir": "paso_previo",
+      "prefijo": "LIQ",
+      "pista": "principal",
+      "aplica_si": {
+        "eq": [
+          "liq_acuerdo",
+          "Sin acuerdo"
+        ]
+      }
+    },
+    {
+      "incluir": "juicio",
+      "prefijo": "LIQ",
+      "pista": "principal",
+      "aplica_si": {
+        "all": [
+          {
+            "eq": [
+              "liq_acuerdo",
+              "Sin acuerdo"
+            ]
+          },
+          {
+            "not": {
+              "in": [
+                "liq_previo_resultado",
+                [
+                  "Acuerdo"
+                ]
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "codigo": "PAR1",
+      "nombre": "Partición",
+      "pista": "principal",
+      "hito": "Partición aprobada",
+      "pasos": [
+        {
+          "codigo": "PAR.01",
+          "titulo": "Pedir la atribución preferencial de un bien con saldo en dinero, si corresponde",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "opcional",
+          "bloquea": false,
+          "base": "Art. 499 CCyC"
+        },
+        {
+          "codigo": "PAR.03",
+          "titulo": "Designar perito partidor",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "liq_acuerdo",
+              "Sin acuerdo"
+            ]
+          },
+          "base": "Art. 500 CCyC: reglas de la partición de herencias ⚑ artículos procesales"
+        },
+        {
+          "codigo": "PAR.04",
+          "titulo": "Revisar la cuenta particionaria: lotes por mitades y compensaciones en dinero",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Art. 498 CCyC",
+          "completa_si": {
+            "key": "cuenta_particionaria_fecha"
+          },
+          "satisface": [
+            {
+              "key": "cuenta_particionaria_fecha",
+              "label": "Fecha de la cuenta particionaria"
+            }
+          ]
+        },
+        {
+          "codigo": "PAR.05",
+          "titulo": "Observar la cuenta si corresponde",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "aplica_si": {
+            "eq": [
+              "liq_acuerdo",
+              "Sin acuerdo"
+            ]
+          },
+          "ayuda": "⚑ Verificar el plazo procesal para observar la cuenta en cada código."
+        },
+        {
+          "codigo": "PAR.06",
+          "titulo": "Registrar la aprobación judicial de la partición",
+          "pista": "principal",
+          "quien": "juzgado",
+          "tipo": "espera",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "liq_acuerdo",
+              "Sin acuerdo"
+            ]
+          }
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Cuenta particionaria",
+          "origen": "perito",
+          "requerido": false
+        }
+      ],
+      "ficha": [
+        {
+          "title": "Partición",
+          "icon": "FileText",
+          "fields": [
+            {
+              "key": "cuenta_particionaria_fecha",
+              "label": "Fecha de la cuenta particionaria",
+              "type": "date"
+            },
+            {
+              "key": "partidor_nombre",
+              "label": "Perito partidor",
+              "type": "text"
+            }
+          ]
+        }
+      ],
+      "fichaTitulo": "Partición"
+    },
+    {
+      "codigo": "PAR2",
+      "nombre": "Inscripción",
+      "pista": "principal",
+      "hito": "Bienes adjudicados e inscriptos",
+      "pasos": [
+        {
+          "codigo": "PAR.07a",
+          "titulo": "Inscribir inmuebles: testimonio u oficio al Registro de la Propiedad Inmueble (CABA)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "jurisdiccion",
+              "CABA"
+            ]
+          }
+        },
+        {
+          "codigo": "PAR.07b",
+          "titulo": "Inscribir inmuebles: testimonio u oficio al Registro de la Propiedad de PBA",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "jurisdiccion",
+              "PBA"
+            ]
+          }
+        },
+        {
+          "codigo": "PAR.07c",
+          "titulo": "Transferir automotores (formulario 08, DNRPA)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false
+        },
+        {
+          "codigo": "PAR.07d",
+          "titulo": "Transferir cuotas o acciones (IGJ)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "opcional",
+          "bloquea": false,
+          "aplica_si": {
+            "eq": [
+              "jurisdiccion",
+              "CABA"
+            ]
+          }
+        },
+        {
+          "codigo": "PAR.07e",
+          "titulo": "Transferir cuotas o acciones (DPPJ)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "opcional",
+          "bloquea": false,
+          "aplica_si": {
+            "eq": [
+              "jurisdiccion",
+              "PBA"
+            ]
+          }
+        },
+        {
+          "codigo": "PAR.08",
+          "titulo": "Pagar saldos, honorarios del partidor y gastos",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Art. 501 CCyC"
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Testimonios de adjudicación",
+          "origen": "juzgado",
+          "requerido": false
+        },
+        {
+          "nombre": "Escrituras",
+          "origen": "escribano",
+          "requerido": false
+        }
+      ]
+    }
+  ],
+  "legacy": {
+    "nombre": {
+      "CABA": "Liquidación y partición de la comunidad (CABA)",
+      "PBA": "Liquidación y partición de la comunidad (PBA)"
+    },
+    "checklistBase": [],
+    "documentosBase": [],
+    "bloqueantesTipicos": [],
+    "proximaAccionSugerida": "Revisar la documentación del cliente"
+  }
+}

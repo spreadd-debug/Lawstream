@@ -1,0 +1,250 @@
+{
+  "$schema": "fragmento-v1",
+  "id": "juicio",
+  "acciones": [],
+  "etapas": [
+    {
+      "codigo": "JDEM",
+      "nombre": "Demanda",
+      "pista": "{PISTA}",
+      "hito": "Demanda contestada",
+      "pasos": [
+        {
+          "codigo": "{P}.J.01",
+          "titulo": "Redactar la demanda con la prueba documental y el ofrecimiento de prueba",
+          "pista": "{PISTA}",
+          "quien": "abogado",
+          "tipo": "escrito",
+          "prioridad": "crítico",
+          "bloquea": true
+        },
+        {
+          "codigo": "{P}.J.02",
+          "titulo": "Presentar la demanda",
+          "pista": "{PISTA}",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "ayuda": "CABA: Portal del PJN, ante el juez que ya intervino si hay causa conexa. PBA: Juzgado de Familia; el juez fija el tipo de proceso (art. 838 CPCC PBA)."
+        },
+        {
+          "codigo": "{P}.J.03",
+          "titulo": "Notificar el traslado de la demanda",
+          "pista": "{PISTA}",
+          "quien": "abogado",
+          "tipo": "escrito",
+          "prioridad": "crítico",
+          "bloquea": true
+        },
+        {
+          "codigo": "{P}.J.04",
+          "titulo": "Registrar la contestación o la reconvención",
+          "pista": "{PISTA}",
+          "quien": "contraparte",
+          "tipo": "espera",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "completa_si": {
+            "key": "{p}_contestacion"
+          },
+          "satisface": [
+            {
+              "key": "{p}_contestacion",
+              "label": "Contestación"
+            }
+          ]
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Demanda",
+          "origen": "abogado",
+          "requerido": true,
+          "categoria": "escrito"
+        },
+        {
+          "nombre": "Cédula de traslado diligenciada",
+          "origen": "abogado",
+          "requerido": true,
+          "categoria": "cedula"
+        }
+      ],
+      "ficha": [
+        {
+          "title": "Contestación",
+          "icon": "FileText",
+          "fields": [
+            {
+              "key": "{p}_contestacion",
+              "label": "Contestación",
+              "type": "select",
+              "options": [
+                "Contestó",
+                "Contestó y reconvino",
+                "No contestó"
+              ]
+            }
+          ]
+        }
+      ],
+      "fichaTitulo": "Demanda"
+    },
+    {
+      "codigo": "JPRU",
+      "nombre": "Prueba",
+      "pista": "{PISTA}",
+      "hito": "Prueba producida",
+      "pasos": [
+        {
+          "codigo": "{P}.J.05",
+          "titulo": "Audiencia preliminar: hechos controvertidos y prueba",
+          "pista": "{PISTA}",
+          "quien": "abogado",
+          "tipo": "audiencia",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Art. 360 CPCCN; art. 842 CPCC PBA (dentro de 10 días de trabada la litis)"
+        },
+        {
+          "codigo": "{P}.J.06",
+          "titulo": "Producir la prueba: pericias, informes y testigos",
+          "pista": "{PISTA}",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true
+        },
+        {
+          "codigo": "{P}.J.07",
+          "titulo": "Controlar los dictámenes e impugnarlos si corresponde (5 días)",
+          "pista": "{PISTA}",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "base": "Art. 473 CPCCN y CPCC PBA"
+        },
+        {
+          "codigo": "{P}.J.08",
+          "titulo": "Alegar sobre la prueba",
+          "pista": "{PISTA}",
+          "quien": "abogado",
+          "tipo": "escrito",
+          "prioridad": "recomendado",
+          "bloquea": false
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Dictámenes periciales",
+          "origen": "perito",
+          "requerido": false,
+          "categoria": "pericia"
+        }
+      ]
+    },
+    {
+      "codigo": "JSEN",
+      "nombre": "Sentencia",
+      "pista": "{PISTA}",
+      "hito": "Sentencia firme",
+      "pasos": [
+        {
+          "codigo": "{P}.J.09",
+          "titulo": "Verificar el dictado de la sentencia",
+          "pista": "{PISTA}",
+          "quien": "juzgado",
+          "tipo": "espera",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "completa_si": {
+            "key": "{p}_sentencia_fecha"
+          },
+          "satisface": [
+            {
+              "key": "{p}_sentencia_fecha",
+              "label": "Fecha de la sentencia"
+            }
+          ]
+        },
+        {
+          "codigo": "{P}.J.10",
+          "titulo": "Notificarse y controlar el plazo de apelación (5 días)",
+          "pista": "{PISTA}",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Art. 244 CPCCN y CPCC PBA",
+          "completa_si": {
+            "key": "{p}_sentencia_notificada"
+          },
+          "satisface": [
+            {
+              "key": "{p}_sentencia_notificada",
+              "label": "Fecha de notificación"
+            }
+          ]
+        },
+        {
+          "codigo": "{P}.J.11",
+          "titulo": "Certificar la firmeza",
+          "pista": "{PISTA}",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Sentencia",
+          "origen": "juzgado",
+          "requerido": true,
+          "categoria": "sentencia"
+        }
+      ],
+      "ficha": [
+        {
+          "title": "Sentencia",
+          "icon": "Scale",
+          "fields": [
+            {
+              "key": "{p}_sentencia_fecha",
+              "label": "Fecha de la sentencia",
+              "type": "date"
+            },
+            {
+              "key": "{p}_sentencia_notificada",
+              "label": "Fecha de notificación",
+              "type": "date"
+            },
+            {
+              "key": "{p}_sentencia_resultado",
+              "label": "Resultado",
+              "type": "select",
+              "options": [
+                "Hace lugar",
+                "Hace lugar en parte",
+                "Rechaza"
+              ]
+            }
+          ]
+        }
+      ],
+      "fichaTitulo": "Resumen de la Sentencia"
+    }
+  ],
+  "plazos": [
+    {
+      "codigo": "{P}.APEL",
+      "nombre": "Apelar la sentencia ({P})",
+      "desde": "{p}_sentencia_notificada",
+      "cantidad": 5,
+      "unidad": "dias_habiles",
+      "tipo": "procesal",
+      "base": "Art. 244 CPCCN y CPCC PBA"
+    }
+  ]
+}

@@ -1,19 +1,22 @@
 import { MatterTemplate } from '../types';
 import { PROCESOS, procesoAMatterTemplate } from '../procesos';
 
-// Divorcio (CABA y PBA): ya no se escribe acá. Sale de una sola definición
-// en datos, src/procesos/familia/divorcio.json, que se convierte a este
-// formato por jurisdicción. Los ids siguen siendo fam-divorcio y
-// fam-divorcio-pba para que los casos existentes encuentren su plantilla.
-const DIVORCIO = PROCESOS.find(p => p.id === 'divorcio')!;
+// Procesos de familia guardados como datos (src/procesos): divorcio,
+// homologación, revisión, compensación, vivienda, medidas, ejecución,
+// liquidación y las acciones del régimen patrimonial. Cada uno se convierte
+// a este formato por jurisdicción. El divorcio conserva los ids
+// fam-divorcio y fam-divorcio-pba para que los casos existentes encuentren
+// su plantilla.
+const PLANTILLAS_DE_PROCESOS: MatterTemplate[] = PROCESOS.flatMap(p =>
+  p.jurisdicciones.map(j => procesoAMatterTemplate(p, j)),
+);
 
 export const MATTER_TEMPLATES: MatterTemplate[] = [
   // ═══════════════════════════════════════════════════════════
   // FAMILIA
   // ═══════════════════════════════════════════════════════════
 
-  procesoAMatterTemplate(DIVORCIO, 'CABA'),
-  procesoAMatterTemplate(DIVORCIO, 'PBA'),
+  ...PLANTILLAS_DE_PROCESOS,
 
   {
     id: 'fam-alimentos',

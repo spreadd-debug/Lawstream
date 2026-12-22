@@ -1,0 +1,218 @@
+{
+  "$schema": "fragmento-v1",
+  "id": "paso_previo",
+  "acciones": [
+    "TRA-01",
+    "TRA-02"
+  ],
+  "etapas": [
+    {
+      "codigo": "PREV",
+      "nombre": "Paso previo",
+      "pista": "{PISTA}",
+      "hito": "Paso previo cumplido",
+      "pasos": [
+        {
+          "codigo": "{P}.PREV.01c",
+          "titulo": "Iniciar la mediación familiar prejudicial",
+          "pista": "{PISTA}",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "jurisdiccion",
+              "CABA"
+            ]
+          },
+          "base": "Ley 26.589, arts. 5 y 31",
+          "ayuda": "Se pide por sorteo en la mesa de entradas de la Cámara Civil o con un mediador familiar elegido. El divorcio y la nulidad están excluidos; sus efectos patrimoniales y los de hijos no."
+        },
+        {
+          "codigo": "{P}.PREV.02c",
+          "titulo": "Asistir a las audiencias de mediación",
+          "pista": "{PISTA}",
+          "quien": "mediador",
+          "tipo": "audiencia",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "jurisdiccion",
+              "CABA"
+            ]
+          }
+        },
+        {
+          "codigo": "{P}.PREV.01p",
+          "titulo": "Presentar la solicitud de trámite en la Receptoría y ver si el juez abre etapa previa",
+          "pista": "{PISTA}",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "jurisdiccion",
+              "PBA"
+            ]
+          },
+          "base": "Arts. 828 a 830 CPCC PBA",
+          "ayuda": "El juez decide si hay etapa previa ante el Consejero de Familia. La saltea por urgencia o cuando la naturaleza del asunto la hace improcedente.",
+          "completa_si": {
+            "key": "{p}_previo_abierta"
+          },
+          "satisface": [
+            {
+              "key": "{p}_previo_abierta",
+              "label": "¿El juez abrió etapa previa?"
+            }
+          ]
+        },
+        {
+          "codigo": "{P}.PREV.02p",
+          "titulo": "Asistir a la audiencia ante el Consejero de Familia",
+          "pista": "{PISTA}",
+          "quien": "consejero",
+          "tipo": "audiencia",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "all": [
+              {
+                "eq": [
+                  "jurisdiccion",
+                  "PBA"
+                ]
+              },
+              {
+                "eq": [
+                  "{p}_previo_abierta",
+                  "Sí"
+                ]
+              }
+            ]
+          },
+          "base": "Arts. 831 a 837 CPCC PBA",
+          "ayuda": "El consejero informa en 24 horas y cita a las partes. Si se continúa, no puede superar 15 días (art. 837)."
+        },
+        {
+          "codigo": "{P}.PREV.03",
+          "titulo": "Registrar el resultado del paso previo: acuerdo, acuerdo parcial o sin acuerdo",
+          "pista": "{PISTA}",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "any": [
+              {
+                "eq": [
+                  "jurisdiccion",
+                  "CABA"
+                ]
+              },
+              {
+                "eq": [
+                  "{p}_previo_abierta",
+                  "Sí"
+                ]
+              }
+            ]
+          },
+          "completa_si": {
+            "key": "{p}_previo_resultado"
+          },
+          "satisface": [
+            {
+              "key": "{p}_previo_resultado",
+              "label": "Resultado"
+            }
+          ]
+        },
+        {
+          "codigo": "{P}.PREV.04",
+          "titulo": "Pedir la homologación del acuerdo (abre MAT-11 si hace falta)",
+          "pista": "{PISTA}",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "aplica_si": {
+            "in": [
+              "{p}_previo_resultado",
+              [
+                "Acuerdo",
+                "Acuerdo parcial"
+              ]
+            ]
+          },
+          "base": "Ley 26.589; art. 835 CPCC PBA",
+          "subproceso": "MAT-11"
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Acta de cierre de la mediación",
+          "origen": "mediador",
+          "requerido": false,
+          "aplica_si": {
+            "eq": [
+              "jurisdiccion",
+              "CABA"
+            ]
+          }
+        },
+        {
+          "nombre": "Acta del Consejero de Familia",
+          "origen": "juzgado",
+          "requerido": false,
+          "aplica_si": {
+            "eq": [
+              "jurisdiccion",
+              "PBA"
+            ]
+          }
+        }
+      ],
+      "ficha": [
+        {
+          "title": "Paso previo",
+          "icon": "FileText",
+          "fields": [
+            {
+              "key": "{p}_previo_abierta",
+              "label": "¿El juez abrió etapa previa?",
+              "type": "select",
+              "options": [
+                "Sí",
+                "No, radicación directa"
+              ],
+              "jurisdicciones": [
+                "PBA"
+              ]
+            },
+            {
+              "key": "{p}_previo_fecha_cierre",
+              "label": "Fecha de cierre",
+              "type": "date"
+            },
+            {
+              "key": "{p}_previo_resultado",
+              "label": "Resultado",
+              "type": "select",
+              "options": [
+                "Acuerdo",
+                "Acuerdo parcial",
+                "Sin acuerdo",
+                "Incomparecencia"
+              ]
+            }
+          ]
+        }
+      ],
+      "fichaTitulo": "Mediación / Etapa previa"
+    }
+  ]
+}

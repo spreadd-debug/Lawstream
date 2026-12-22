@@ -1,9 +1,34 @@
-import type { ProcesoDef } from './tipos';
+import type { ProcesoDef, ProcesoFuente, FragmentoDef, Jurisdiccion } from './tipos';
 import { validarProceso } from './validar';
-import divorcio from './familia/divorcio.json';
+import { expandirProceso } from './expandir';
 
-/** Procesos cargados como datos. Para sumar uno: agregar su JSON acá. */
-export const PROCESOS: ProcesoDef[] = [divorcio as unknown as ProcesoDef];
+// Piezas reutilizables (etapa previa / mediación, juicio, ejecución).
+import pasoPrevio from './comun/paso_previo.json';
+import juicio from './comun/juicio.json';
+import ejecucionFrag from './comun/ejecucion.json';
+
+// Procesos. Para sumar uno: crear su JSON y agregarlo a esta lista.
+import divorcio from './familia/divorcio.json';
+import homologacion from './familia/homologacion.json';
+import revisionConvenio from './familia/revision_convenio.json';
+import compensacion from './familia/compensacion.json';
+import vivienda from './familia/vivienda.json';
+import medidasProvisionales from './familia/medidas_provisionales.json';
+import ejecucion from './familia/ejecucion.json';
+import liquidacion from './familia/liquidacion.json';
+import separacionBienes from './familia/separacion_bienes.json';
+import asentimiento from './familia/asentimiento.json';
+import nulidadAsentimiento from './familia/nulidad_asentimiento.json';
+import fraude from './familia/fraude.json';
+
+export const FRAGMENTOS: FragmentoDef[] = [pasoPrevio, juicio, ejecucionFrag] as unknown as FragmentoDef[];
+
+const FUENTES = [
+  divorcio, homologacion, revisionConvenio, compensacion, vivienda, medidasProvisionales, ejecucion,
+  liquidacion, separacionBienes, asentimiento, nulidadAsentimiento, fraude,
+] as unknown as ProcesoFuente[];
+
+export const PROCESOS: ProcesoDef[] = FUENTES.map(f => expandirProceso(f, FRAGMENTOS));
 
 for (const p of PROCESOS) {
   const errores = validarProceso(p);
@@ -14,6 +39,16 @@ export function procesoPorId(id: string | undefined): ProcesoDef | undefined {
   return id ? PROCESOS.find(p => p.id === id) : undefined;
 }
 
+/** Proceso que cubre una acción del mapa (p. ej. 'PAT-07'). */
+export function procesoPorAccion(accion: string): ProcesoDef | undefined {
+  return PROCESOS.find(p => p.acciones.includes(accion));
+}
+
+/** Id de plantilla de un proceso para una jurisdicción. */
+export function plantillaDe(def: ProcesoDef, j: Jurisdiccion): string | undefined {
+  return def.plantillasLegacy[j];
+}
+
 export { procesoAMatterTemplate, pasosSiguientes, plazosDisparados, sumarMeses } from './motor';
 export { evalExpr } from './expr';
-export type { ProcesoDef } from './tipos';
+export type { ProcesoDef, Jurisdiccion } from './tipos';

@@ -1,0 +1,196 @@
+{
+  "$schema": "proceso-v1",
+  "id": "separacion_bienes",
+  "acciones": [
+    "PAT-04"
+  ],
+  "version": 1,
+  "nombre": "Separación judicial de bienes",
+  "rama": "Familia",
+  "subtipo": "Separación judicial de bienes",
+  "via": "Ordinaria",
+  "jurisdicciones": [
+    "CABA",
+    "PBA"
+  ],
+  "plantillasLegacy": {
+    "CABA": "proc-separacion_bienes-caba",
+    "PBA": "proc-separacion_bienes-pba"
+  },
+  "etapaInicial": "Causa",
+  "fechaSeguimientoSugeridaDays": 7,
+  "prioridadSugerida": "Media",
+  "descripcion": {
+    "CABA": "Separación judicial de bienes",
+    "PBA": "Separación judicial de bienes"
+  },
+  "notasOperativas": {},
+  "pistas": [
+    {
+      "codigo": "principal",
+      "nombre": "Separación judicial de bienes"
+    }
+  ],
+  "decisiones": [],
+  "variables": [
+    {
+      "key": "jurisdiccion",
+      "tipo": "select",
+      "opciones": [
+        "CABA",
+        "PBA"
+      ],
+      "origen": "caso"
+    }
+  ],
+  "plazos": [],
+  "etapas": [
+    {
+      "codigo": "SJB1",
+      "nombre": "Causa",
+      "pista": "principal",
+      "hito": "Causa acreditada",
+      "pasos": [
+        {
+          "codigo": "SJB.01",
+          "titulo": "Identificar la causa: mala administración, concurso o quiebra del otro, separación de hecho o curatela",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "decision",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Arts. 477 y 478 CCyC (solo la pide el cónyuge)",
+          "completa_si": {
+            "key": "sjb_causa"
+          },
+          "satisface": [
+            {
+              "key": "sjb_causa",
+              "label": "Causa"
+            }
+          ]
+        },
+        {
+          "codigo": "SJB.02",
+          "titulo": "Pedir medidas cautelares si hay riesgo",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "base": "Arts. 479 y 722 CCyC",
+          "subproceso": "TRA-04"
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Prueba de la causa",
+          "origen": "cliente",
+          "requerido": true
+        },
+        {
+          "nombre": "Acta de matrimonio",
+          "origen": "cliente",
+          "requerido": true
+        }
+      ],
+      "ficha": [
+        {
+          "title": "Causa",
+          "icon": "FileText",
+          "fields": [
+            {
+              "key": "sjb_causa",
+              "label": "Causa",
+              "type": "select",
+              "options": [
+                "Mala administración",
+                "Concurso o quiebra",
+                "Separación de hecho",
+                "Curatela del otro"
+              ]
+            }
+          ]
+        }
+      ],
+      "fichaTitulo": "Causa"
+    },
+    {
+      "incluir": "paso_previo",
+      "prefijo": "SJB",
+      "pista": "principal"
+    },
+    {
+      "incluir": "juicio",
+      "prefijo": "SJB",
+      "pista": "principal",
+      "aplica_si": {
+        "not": {
+          "in": [
+            "sjb_previo_resultado",
+            [
+              "Acuerdo"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "codigo": "SJB9",
+      "nombre": "Después",
+      "pista": "principal",
+      "hito": "Comunidad liquidada",
+      "pasos": [
+        {
+          "codigo": "SJB.05",
+          "titulo": "Inscribir la sentencia en el acta de matrimonio ⚑",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "sjb_sentencia_resultado",
+              [
+                "Hace lugar",
+                "Hace lugar en parte"
+              ]
+            ]
+          }
+        },
+        {
+          "codigo": "SJB.06",
+          "titulo": "Abrir la liquidación de la comunidad (PAT-07)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "sjb_sentencia_resultado",
+              [
+                "Hace lugar",
+                "Hace lugar en parte"
+              ]
+            ]
+          },
+          "base": "La extinción se retrotrae a la notificación de la demanda (art. 480)",
+          "subproceso": "PAT-07"
+        }
+      ],
+      "documentos": []
+    }
+  ],
+  "legacy": {
+    "nombre": {
+      "CABA": "Separación judicial de bienes (CABA)",
+      "PBA": "Separación judicial de bienes (PBA)"
+    },
+    "checklistBase": [],
+    "documentosBase": [],
+    "bloqueantesTipicos": [],
+    "proximaAccionSugerida": "Revisar la documentación del cliente"
+  }
+}

@@ -1,0 +1,271 @@
+{
+  "$schema": "proceso-v1",
+  "id": "compensacion",
+  "acciones": [
+    "MAT-13"
+  ],
+  "version": 1,
+  "nombre": "Compensación económica",
+  "rama": "Familia",
+  "subtipo": "Compensación económica",
+  "via": "Ordinaria",
+  "jurisdicciones": [
+    "CABA",
+    "PBA"
+  ],
+  "plantillasLegacy": {
+    "CABA": "proc-compensacion-caba",
+    "PBA": "proc-compensacion-pba"
+  },
+  "etapaInicial": "Evaluación",
+  "fechaSeguimientoSugeridaDays": 7,
+  "prioridadSugerida": "Media",
+  "descripcion": {
+    "CABA": "Compensación económica",
+    "PBA": "Compensación económica"
+  },
+  "notasOperativas": {},
+  "pistas": [
+    {
+      "codigo": "principal",
+      "nombre": "Compensación económica"
+    }
+  ],
+  "decisiones": [],
+  "variables": [
+    {
+      "key": "jurisdiccion",
+      "tipo": "select",
+      "opciones": [
+        "CABA",
+        "PBA"
+      ],
+      "origen": "caso"
+    },
+    {
+      "key": "sentencia_compensacion_otorgada",
+      "tipo": "select",
+      "opciones": [
+        "Otorgada",
+        "Rechazada",
+        "No reclamada"
+      ],
+      "origen": "caso"
+    }
+  ],
+  "plazos": [
+    {
+      "codigo": "CE.CAD",
+      "nombre": "Caducidad para pedir la compensación económica",
+      "desde": "sentencia_fecha",
+      "cantidad": 6,
+      "unidad": "meses",
+      "tipo": "caducidad",
+      "base": "Art. 442 CCyC",
+      "nota": "Se cuenta desde el dictado, que es la fecha más corta. La CNCiv, Sala E (21/8/2019) lo contó desde la firmeza; hay otras posturas.",
+      "aplica_si": {
+        "not": {
+          "in": [
+            "sentencia_compensacion_otorgada",
+            [
+              "Otorgada",
+              "Rechazada"
+            ]
+          ]
+        }
+      }
+    }
+  ],
+  "etapas": [
+    {
+      "codigo": "CE1",
+      "nombre": "Evaluación",
+      "pista": "principal",
+      "hito": "Reclamo definido",
+      "pasos": [
+        {
+          "codigo": "CE.01",
+          "titulo": "Evaluar si procede con las pautas del art. 442: patrimonio al casarse y al terminar, dedicación a la familia, edad y salud, capacitación, colaboración, vivienda",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Arts. 441 y 442 CCyC"
+        },
+        {
+          "codigo": "CE.02",
+          "titulo": "Reunir la prueba del desequilibrio",
+          "pista": "principal",
+          "quien": "cliente",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true
+        },
+        {
+          "codigo": "CE.03",
+          "titulo": "Definir monto y modalidad: prestación única, renta por tiempo determinado o, excepcionalmente, indeterminado",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Art. 441 CCyC",
+          "completa_si": {
+            "key": "ce_modalidad"
+          },
+          "satisface": [
+            {
+              "key": "ce_modalidad",
+              "label": "Modalidad"
+            }
+          ]
+        },
+        {
+          "codigo": "CE.04",
+          "titulo": "Controlar la caducidad: 6 meses desde la sentencia de divorcio",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Art. 442 CCyC",
+          "ayuda": "La CNCiv, Sala E (21/8/2019) lo contó desde la firmeza y entendió que presentar la demanda lo interrumpe. Hay otras posturas: si el vencimiento está cerca, presentá la demanda aunque la mediación no haya terminado.",
+          "completa_si": {
+            "key": "sentencia_fecha"
+          },
+          "satisface": [
+            {
+              "key": "sentencia_fecha",
+              "label": "Fecha de la sentencia de divorcio"
+            }
+          ]
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Comprobantes de ingresos de ambos",
+          "origen": "cliente",
+          "requerido": true
+        },
+        {
+          "nombre": "Historia laboral y aportes",
+          "origen": "cliente",
+          "requerido": false
+        },
+        {
+          "nombre": "Títulos de bienes",
+          "origen": "cliente",
+          "requerido": false
+        },
+        {
+          "nombre": "Sentencia de divorcio",
+          "origen": "juzgado",
+          "requerido": false
+        }
+      ],
+      "ficha": [
+        {
+          "title": "Reclamo",
+          "icon": "Coins",
+          "fields": [
+            {
+              "key": "sentencia_fecha",
+              "label": "Fecha de la sentencia de divorcio",
+              "type": "date"
+            },
+            {
+              "key": "ce_monto",
+              "label": "Monto reclamado",
+              "type": "money"
+            },
+            {
+              "key": "ce_modalidad",
+              "label": "Modalidad",
+              "type": "select",
+              "options": [
+                "Prestación única",
+                "Renta por tiempo determinado",
+                "Renta por tiempo indeterminado",
+                "Usufructo de bienes",
+                "Otra"
+              ]
+            }
+          ]
+        }
+      ],
+      "fichaTitulo": "Compensación económica"
+    },
+    {
+      "incluir": "paso_previo",
+      "prefijo": "CE",
+      "pista": "principal"
+    },
+    {
+      "incluir": "juicio",
+      "prefijo": "CE",
+      "pista": "principal",
+      "aplica_si": {
+        "not": {
+          "in": [
+            "ce_previo_resultado",
+            [
+              "Acuerdo"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "codigo": "CE9",
+      "nombre": "Cobro",
+      "pista": "principal",
+      "hito": "Compensación cobrada",
+      "pasos": [
+        {
+          "codigo": "CE.11",
+          "titulo": "Cargar el calendario de cuotas y las alertas de mora (módulo Cobranzas)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "ce_sentencia_resultado",
+              [
+                "Hace lugar",
+                "Hace lugar en parte"
+              ]
+            ]
+          }
+        }
+      ],
+      "documentos": []
+    },
+    {
+      "incluir": "ejecucion",
+      "prefijo": "CE",
+      "pista": "principal",
+      "aplica_si": {
+        "in": [
+          "ce_sentencia_resultado",
+          [
+            "Hace lugar",
+            "Hace lugar en parte"
+          ]
+        ]
+      }
+    }
+  ],
+  "legacy": {
+    "nombre": {
+      "CABA": "Compensación económica (CABA)",
+      "PBA": "Compensación económica (PBA)"
+    },
+    "checklistBase": [],
+    "documentosBase": [],
+    "bloqueantesTipicos": [],
+    "proximaAccionSugerida": "Revisar la documentación del cliente"
+  }
+}

@@ -1,0 +1,162 @@
+{
+  "$schema": "proceso-v1",
+  "id": "nulidad_asentimiento",
+  "acciones": [
+    "PAT-02"
+  ],
+  "version": 1,
+  "nombre": "Nulidad del acto sin asentimiento",
+  "rama": "Familia",
+  "subtipo": "Nulidad por falta de asentimiento",
+  "via": "Ordinaria",
+  "jurisdicciones": [
+    "CABA",
+    "PBA"
+  ],
+  "plantillasLegacy": {
+    "CABA": "proc-nulidad_asentimiento-caba",
+    "PBA": "proc-nulidad_asentimiento-pba"
+  },
+  "etapaInicial": "Plazos",
+  "fechaSeguimientoSugeridaDays": 7,
+  "prioridadSugerida": "Media",
+  "descripcion": {
+    "CABA": "Nulidad del acto sin asentimiento",
+    "PBA": "Nulidad del acto sin asentimiento"
+  },
+  "notasOperativas": {},
+  "pistas": [
+    {
+      "codigo": "principal",
+      "nombre": "Nulidad del acto sin asentimiento"
+    }
+  ],
+  "decisiones": [],
+  "variables": [
+    {
+      "key": "jurisdiccion",
+      "tipo": "select",
+      "opciones": [
+        "CABA",
+        "PBA"
+      ],
+      "origen": "caso"
+    }
+  ],
+  "plazos": [
+    {
+      "codigo": "NUL.CAD1",
+      "nombre": "Caducidad de la nulidad: 6 meses desde que conoció el acto",
+      "desde": "nul_fecha_conocimiento",
+      "cantidad": 6,
+      "unidad": "meses",
+      "tipo": "caducidad",
+      "base": "Art. 456 CCyC"
+    },
+    {
+      "codigo": "NUL.CAD2",
+      "nombre": "Caducidad de la nulidad: 6 meses desde la extinción del régimen",
+      "desde": "fecha_extincion_comunidad",
+      "cantidad": 6,
+      "unidad": "meses",
+      "tipo": "caducidad",
+      "base": "Art. 456 CCyC"
+    }
+  ],
+  "etapas": [
+    {
+      "codigo": "NUL1",
+      "nombre": "Plazos",
+      "pista": "principal",
+      "hito": "Plazos controlados",
+      "pasos": [
+        {
+          "codigo": "NUL.01",
+          "titulo": "Registrar cuándo el cliente conoció el acto y cuándo se extinguió el régimen",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Art. 456 CCyC: caducidad de 6 meses desde que lo conoció, nunca más de 6 meses desde la extinción",
+          "completa_si": {
+            "key": "nul_fecha_conocimiento"
+          },
+          "satisface": [
+            {
+              "key": "nul_fecha_conocimiento",
+              "label": "Fecha en que conoció el acto"
+            }
+          ]
+        },
+        {
+          "codigo": "NUL.02",
+          "titulo": "Pedir anotación de litis sobre el bien",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Medida cautelar",
+          "subproceso": "TRA-04"
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Informe de dominio del bien",
+          "origen": "abogado",
+          "requerido": true
+        }
+      ],
+      "ficha": [
+        {
+          "title": "Fechas",
+          "icon": "FileText",
+          "fields": [
+            {
+              "key": "nul_fecha_conocimiento",
+              "label": "Fecha en que conoció el acto",
+              "type": "date"
+            },
+            {
+              "key": "fecha_extincion_comunidad",
+              "label": "Fecha de extinción del régimen",
+              "type": "date"
+            }
+          ]
+        }
+      ],
+      "fichaTitulo": "Plazos"
+    },
+    {
+      "incluir": "paso_previo",
+      "prefijo": "NUL",
+      "pista": "principal"
+    },
+    {
+      "incluir": "juicio",
+      "prefijo": "NUL",
+      "pista": "principal",
+      "aplica_si": {
+        "not": {
+          "in": [
+            "nul_previo_resultado",
+            [
+              "Acuerdo"
+            ]
+          ]
+        }
+      }
+    }
+  ],
+  "legacy": {
+    "nombre": {
+      "CABA": "Nulidad del acto sin asentimiento (CABA)",
+      "PBA": "Nulidad del acto sin asentimiento (PBA)"
+    },
+    "checklistBase": [],
+    "documentosBase": [],
+    "bloqueantesTipicos": [],
+    "proximaAccionSugerida": "Revisar la documentación del cliente"
+  }
+}

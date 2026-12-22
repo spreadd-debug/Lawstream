@@ -1,0 +1,119 @@
+{
+  "$schema": "proceso-v1",
+  "id": "revision_convenio",
+  "acciones": [
+    "MAT-12"
+  ],
+  "version": 1,
+  "nombre": "Revisión del convenio regulador",
+  "rama": "Familia",
+  "subtipo": "Revisión de convenio",
+  "via": "Ordinaria",
+  "jurisdicciones": [
+    "CABA",
+    "PBA"
+  ],
+  "plantillasLegacy": {
+    "CABA": "proc-revision_convenio-caba",
+    "PBA": "proc-revision_convenio-pba"
+  },
+  "etapaInicial": "Evaluación",
+  "fechaSeguimientoSugeridaDays": 7,
+  "prioridadSugerida": "Media",
+  "descripcion": {
+    "CABA": "Revisión del convenio regulador",
+    "PBA": "Revisión del convenio regulador"
+  },
+  "notasOperativas": {},
+  "pistas": [
+    {
+      "codigo": "principal",
+      "nombre": "Revisión del convenio regulador"
+    }
+  ],
+  "decisiones": [],
+  "variables": [
+    {
+      "key": "jurisdiccion",
+      "tipo": "select",
+      "opciones": [
+        "CABA",
+        "PBA"
+      ],
+      "origen": "caso"
+    }
+  ],
+  "plazos": [],
+  "etapas": [
+    {
+      "codigo": "REV1",
+      "nombre": "Evaluación",
+      "pista": "principal",
+      "hito": "Cambio acreditado",
+      "pasos": [
+        {
+          "codigo": "REV.01",
+          "titulo": "Evaluar si el cambio es sustancial y si la cláusula se puede revisar",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Art. 440 CCyC",
+          "ayuda": "Lo de hijos siempre se puede revisar. Una partición ya cumplida, no. Si es cuota o cuidado de hijos, conviene abrirlo como acción de alimentos o cuidado."
+        },
+        {
+          "codigo": "REV.02",
+          "titulo": "Reunir la prueba del cambio",
+          "pista": "principal",
+          "quien": "cliente",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Convenio homologado",
+          "origen": "cliente",
+          "requerido": true
+        },
+        {
+          "nombre": "Prueba del cambio de circunstancias",
+          "origen": "cliente",
+          "requerido": true
+        }
+      ]
+    },
+    {
+      "incluir": "paso_previo",
+      "prefijo": "REV",
+      "pista": "principal"
+    },
+    {
+      "incluir": "juicio",
+      "prefijo": "REV",
+      "pista": "principal",
+      "aplica_si": {
+        "not": {
+          "in": [
+            "rev_previo_resultado",
+            [
+              "Acuerdo"
+            ]
+          ]
+        }
+      }
+    }
+  ],
+  "legacy": {
+    "nombre": {
+      "CABA": "Revisión del convenio regulador (CABA)",
+      "PBA": "Revisión del convenio regulador (PBA)"
+    },
+    "checklistBase": [],
+    "documentosBase": [],
+    "bloqueantesTipicos": [],
+    "proximaAccionSugerida": "Revisar la documentación del cliente"
+  }
+}

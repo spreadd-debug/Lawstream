@@ -103,6 +103,28 @@ export interface EtapaDef {
   documentos: DocumentoDef[];
 }
 
+/**
+ * Pieza reutilizable: en `etapas` se puede poner { "incluir": "paso_previo" }
+ * y al cargar se reemplaza por las etapas de src/procesos/comun/<id>.json.
+ * En la pieza, {P} se reemplaza por el prefijo (códigos de paso) y {p} por
+ * el prefijo en minúsculas (claves de ficha), así cada proceso tiene los suyos.
+ */
+export interface EtapaIncluida {
+  incluir: string;
+  prefijo: string;
+  pista: string;
+  aplica_si?: Expr;
+}
+
+export interface FragmentoDef {
+  $schema: 'fragmento-v1';
+  id: string;
+  /** Acciones transversales del mapa que esta pieza cubre (TRA-01…). */
+  acciones: string[];
+  etapas: EtapaDef[];
+  plazos?: PlazoDef[];
+}
+
 export interface PlazoDef {
   codigo: string;
   nombre: string;
@@ -135,6 +157,9 @@ export interface VariableDef {
   opciones?: string[];
   origen: 'caso' | 'persona' | 'parte' | 'bien';
 }
+
+/** Definición tal como está en el JSON, antes de expandir las piezas. */
+export type ProcesoFuente = Omit<ProcesoDef, 'etapas'> & { etapas: (EtapaDef | EtapaIncluida)[] };
 
 export interface ProcesoDef {
   $schema: 'proceso-v1';
