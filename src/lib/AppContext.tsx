@@ -77,8 +77,11 @@ interface AppContextType {
   handleEditMatter: (matterId: string) => void;
   handleSaveAction: (data: any) => Promise<void>;
   handleSaveMatterEdit: (data: any) => Promise<void>;
-  handleCreateClient: (data: any) => Promise<void>;
-  handleUpdateClient: (id: string, data: any) => Promise<void>;
+  /** Devuelve la ficha guardada (con su id real) o undefined si falló. */
+  handleCreateClient: (data: any) => Promise<Client | undefined>;
+  /** Con throwOnError, si falla deshace el cambio local y tira el error
+   *  (por ejemplo un DNI repetido, código 23505). */
+  handleUpdateClient: (id: string, data: any, opts?: { throwOnError?: boolean }) => Promise<void>;
   handleUpdateDocument: (id: string, changes: any) => Promise<void>;
   handleAddDocument: (doc: any) => Promise<void>;
   handleCloseMatter: (matterId: string) => Promise<void>;
@@ -111,6 +114,12 @@ interface AppContextType {
   ) => Promise<{ rePendientes: number; canceladas: number; completadasPreservadas: number }>;
   handleCreateConsultation: (data: Omit<Consultation, 'id'>) => Promise<void>;
   handleUpdateConsultation: (id: string, changes: Partial<Consultation>) => void;
+  /** Vincula la consulta a una persona existente, o crea la persona (Lead)
+   *  con los datos de la consulta si clientId es null. */
+  handleLinkConsultationPerson: (consultationId: string, clientId: string | null) => Promise<Client | undefined>;
+  /** "El cliente aceptó" (consulta + presupuesto + persona). Tira error con
+   *  un mensaje para mostrar si no se puede. */
+  handleAcceptConsultation: (consultationId: string, nextStep: string) => Promise<void>;
   // Tasks
   handleCreateTask: (task: Omit<Task, 'id'>) => Promise<void>;
   handleUpdateTask: (id: string, changes: Partial<Task>) => Promise<void>;
@@ -526,8 +535,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   };
 
-  const handleCreateClient = async (data: any) => {
+  const handleCreateClient = async (data: any): Promise<Client | undefined> => {
     const optimistic: Client = {
+      etapa: 'Cliente',
       ...data,
       id: crypto.randomUUID(),
       activeMatters: 0,
@@ -536,22 +546,29 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
     setClients(prev => [optimistic, ...prev]);
     try {
-      const saved = await db.createClient_({ ...data, lastActivity: optimistic.lastActivity });
+      const saved = await db.createClient_({ etapa: 'Cliente', ...data, lastActivity: optimistic.lastActivity });
       setClients(prev => prev.map(c => c.id === optimistic.id ? saved : c));
-      audit('crear_cliente', 'client', saved.id, saved.name);
+      audit('crear_cliente', 'client', saved.id, saved.name, { etapa: saved.etapa });
+      return saved;
     } catch (err) {
       console.error('Error creando cliente:', err);
       setClients(prev => prev.filter(c => c.id !== optimistic.id));
+      return undefined;
     }
   };
 
-  const handleUpdateClient = async (id: string, data: any) => {
+  const handleUpdateClient = async (id: string, data: any, opts?: { throwOnError?: boolean }) => {
+    const before = clients.find(c => c.id === id);
     setClients(prev => prev.map(c => c.id === id ? { ...c, ...data } : c));
     try {
       await db.updateClient_(id, data);
-      audit('editar_cliente', 'client', id, data.name);
+      audit('editar_cliente', 'client', id, data.name ?? before?.name);
     } catch (err) {
       console.error('Error actualizando cliente:', err);
+      if (opts?.throwOnError) {
+        if (before) setClients(prev => prev.map(c => c.id === id ? before : c));
+        throw err;
+      }
     }
   };
 
@@ -621,9 +638,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     // Find matching flow template (include jurisdiction for PBA vs CABA distinction)
     const template = findTemplate(data.type, data.subtype, data.jurisdiction);
 
+    // Solo se guarda el vínculo si la ficha existe de verdad (una ficha que
+    // falló al guardarse queda con un id temporal que no está en la lista).
+    const clientId: string | undefined =
+      data.clientId && clients.some(c => c.id === data.clientId) ? data.clientId : undefined;
+
     const newMatter: Omit<Matter, 'id'> = {
       title:          data.title,
       client:         data.client,
+      clientId,
       type:           data.type,
       subtype:        data.subtype || undefined,
       description:    data.description || undefined,
@@ -652,6 +675,33 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     } catch (err) {
       console.error('Error creando asunto:', err);
       savedMatter = optimistic;
+    }
+
+    // Vínculo persona ↔ consulta ↔ asunto (migración 059). Solo si el
+    // asunto se guardó de verdad (no el optimista).
+    if (savedMatter !== optimistic) {
+      if (data.fromConsultationId) {
+        try {
+          await db.linkConsultationToMatter(data.fromConsultationId, savedMatter.id);
+          const consulta = consultations.find(c => c.id === data.fromConsultationId);
+          setConsultations(prev => prev.map(c => c.id === data.fromConsultationId
+            ? { ...c, status: 'Convertida', matterId: savedMatter.id, nextStep: '' } : c));
+          setMatters(prev => prev.map(m => m.id === savedMatter.id
+            ? { ...m, consultationId: data.fromConsultationId, clientId: m.clientId ?? consulta?.clientId } : m));
+        } catch (err) {
+          console.error('Error vinculando consulta con asunto:', err);
+        }
+      } else if (clientId) {
+        try {
+          await db.updateClient_(clientId, { etapa: 'Cliente' });
+        } catch (err) {
+          console.error('Error pasando la persona a Cliente:', err);
+        }
+      }
+      const personaId = clientId ?? consultations.find(c => c.id === data.fromConsultationId)?.clientId;
+      if (personaId) {
+        setClients(prev => prev.map(c => c.id === personaId ? { ...c, etapa: 'Cliente' } : c));
+      }
     }
 
     // Create matter assignments
@@ -825,10 +875,24 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const handleCreateConsultation = async (data: Omit<Consultation, 'id'>) => {
-    const optimistic = { ...data, id: crypto.randomUUID() };
+    // Primer contacto = nace la persona. Si no se eligió una ficha
+    // existente (alguien que vuelve), se crea como Lead con lo que hay.
+    let clientId = data.clientId;
+    if (!clientId) {
+      const persona = await handleCreateClient({
+        name:  data.name,
+        email: data.email ?? '',
+        phone: data.phone ?? '',
+        type:  'Persona',
+        etapa: 'Lead',
+      });
+      clientId = persona?.id;
+    }
+    const toSave = { ...data, clientId };
+    const optimistic = { ...toSave, id: crypto.randomUUID() };
     setConsultations(prev => [optimistic, ...prev]);
     try {
-      const saved = await db.createConsultation(data);
+      const saved = await db.createConsultation(toSave);
       setConsultations(prev => prev.map(c => c.id === optimistic.id ? saved : c));
       audit('crear_consulta', 'consultation', saved.id, saved.name);
     } catch (err) {
@@ -839,6 +903,42 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const handleUpdateConsultation = (id: string, changes: Partial<Consultation>) => {
     setConsultations(prev => prev.map(c => c.id === id ? { ...c, ...changes } : c));
+  };
+
+  const handleLinkConsultationPerson = async (consultationId: string, clientId: string | null): Promise<Client | undefined> => {
+    const consulta = consultations.find(c => c.id === consultationId);
+    if (!consulta) return undefined;
+    let persona = clientId ? clients.find(c => c.id === clientId) : undefined;
+    if (!clientId) {
+      persona = await handleCreateClient({
+        name:  consulta.name,
+        email: consulta.email ?? '',
+        phone: consulta.phone ?? '',
+        type:  'Persona',
+        etapa: ['Aceptada', 'Convertida'].includes(consulta.status) ? 'Cliente' : 'Lead',
+      });
+      if (!persona) throw new Error('No se pudo crear la ficha de la persona');
+    }
+    if (!persona) return undefined;
+    await db.linkConsultationToClient(consultationId, persona.id);
+    setConsultations(prev => prev.map(c => c.id === consultationId ? { ...c, clientId: persona!.id } : c));
+    audit('vincular_persona_consulta', 'consultation', consultationId, consulta.name, { clientId: persona.id });
+    return persona;
+  };
+
+  const handleAcceptConsultation = async (consultationId: string, nextStep: string) => {
+    try {
+      await db.acceptConsultation(consultationId, nextStep);
+    } catch (err: any) {
+      console.error('Error aceptando consulta:', err);
+      throw new Error(err?.message || 'No se pudo registrar la aceptación');
+    }
+    const consulta = consultations.find(c => c.id === consultationId);
+    setConsultations(prev => prev.map(c => c.id === consultationId ? { ...c, status: 'Aceptada', nextStep } : c));
+    if (consulta?.clientId) {
+      setClients(prev => prev.map(c => c.id === consulta.clientId ? { ...c, etapa: 'Cliente' } : c));
+    }
+    audit('aceptar_consulta', 'consultation', consultationId, consulta?.name);
   };
 
   // ── Tasks ─────────────────────────────────────────────────
@@ -889,6 +989,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       'Evaluando viabilidad': 'Elaborar presupuesto de honorarios',
       'Presupuestada': 'Aguardar respuesta del cliente',
       'Aceptada': 'Convertir en asunto y comenzar',
+      'Convertida': '',
       'Rechazada': 'Consulta cerrada',
       'Archivada': 'Consulta archivada',
     }[newStatus] || '';
@@ -2543,6 +2644,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       handleMutarTipoDivorcio,
       handleDeshacerMutacionTipoDivorcio,
       handleCreateConsultation, handleUpdateConsultation,
+      handleLinkConsultationPerson, handleAcceptConsultation,
       handleCreateTask, handleUpdateTask, handleCompleteTask,
       handleConsultationStatusChange,
       expedientes, handleRefreshExpedientes,

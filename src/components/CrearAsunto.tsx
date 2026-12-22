@@ -46,6 +46,8 @@ interface CrearAsuntoProps {
   prefilledData?: {
     title?: string;
     client?: string;
+    /** Persona de la consulta (migración 059): se elige por id, no por nombre. */
+    clientId?: string;
     clientEmail?: string;
     clientPhone?: string;
     type?: string;
@@ -121,17 +123,19 @@ export const CrearAsunto = ({ onBack, onSave, prefilledData, clients = [], onCre
         description: prefilledData.description || prev.description,
       }));
 
-      if (prefilledData.client) {
-        const existingClient = clients.find(c =>
-          c.name.toLowerCase() === prefilledData.client?.toLowerCase()
-        );
+      if (prefilledData.client || prefilledData.clientId) {
+        // Con persona vinculada, solo por id (dos fichas pueden tener el
+        // mismo nombre). Consultas viejas sin persona: por nombre, como antes.
+        const existingClient = prefilledData.clientId
+          ? clients.find(c => c.id === prefilledData.clientId)
+          : clients.find(c => c.name.toLowerCase() === prefilledData.client?.toLowerCase());
         if (existingClient) {
           setSelectedClient(existingClient);
         } else {
           // Pre-fill the new client form with consultation data
           setIsCreatingClient(true);
           setNewClientData({
-            name:  prefilledData.client,
+            name:  prefilledData.client || '',
             email: prefilledData.clientEmail || '',
             phone: prefilledData.clientPhone || '',
             type:  'Persona',
@@ -2083,7 +2087,12 @@ export const CrearAsunto = ({ onBack, onSave, prefilledData, clients = [], onCre
                       if (isSubmitting) return;
                       setIsSubmitting(true);
                       try {
-                        await onSave({ ...formData, client: selectedClient?.name || '', clientId: selectedClient?.id || '' });
+                        await onSave({
+                          ...formData,
+                          client: selectedClient?.name || '',
+                          clientId: selectedClient?.id || '',
+                          fromConsultationId: prefilledData?.fromConsultationId,
+                        });
                       } finally {
                         setIsSubmitting(false);
                       }

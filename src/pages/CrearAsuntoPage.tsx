@@ -11,9 +11,12 @@ export const CrearAsuntoPage = () => {
       prefilledData={prefilledMatter}
       clients={clients}
       onCreateClient={async (data) => {
-        await handleCreateClient(data);
-        // Return the client with a temp id; AppContext will sync the real one
-        return { id: crypto.randomUUID(), ...data };
+        // Devuelve la ficha guardada (id real) para que el asunto quede
+        // vinculado a la persona. Si falló, CrearAsunto usa un id temporal
+        // y handleCreateMatter no guarda el vínculo.
+        const saved = await handleCreateClient({ ...data, etapa: 'Cliente' });
+        if (!saved) throw new Error('No se pudo guardar la ficha');
+        return saved;
       }}
       onBack={() => {
         setPrefilledMatter(null);

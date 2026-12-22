@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   X, User, Phone, Mail, MessageSquare, Calendar, Clock,
   Briefcase, Users, Globe, PhoneCall, Star, ChevronRight,
 } from 'lucide-react';
 import { Button, Input } from './UI';
-import { Consultation, UserProfile } from '../types';
+import { Client, Consultation, UserProfile } from '../types';
+import { buscarPersonasParecidas } from '../lib/personas';
 import { cn } from '../lib/utils';
 import { NEXT_STEP_BY_STATUS } from './Consultas';
 import { format, addDays } from 'date-fns';
@@ -15,6 +16,8 @@ interface NuevaConsultaFormProps {
   onSave: (data: FormData) => void;
   onClose: () => void;
   profiles?: UserProfile[];
+  /** Fichas de personas del estudio, para reconocer a alguien que vuelve. */
+  clients?: Client[];
 }
 
 const ORIGENES: { key: Consultation['origin']; label: string; icon: React.ReactNode }[] = [
@@ -34,7 +37,7 @@ const defaultScheduled = (): string => {
   return format(d, "yyyy-MM-dd'T'HH:mm");
 };
 
-export const NuevaConsultaForm = ({ onSave, onClose, profiles = [] }: NuevaConsultaFormProps) => {
+export const NuevaConsultaForm = ({ onSave, onClose, profiles = [], clients = [] }: NuevaConsultaFormProps) => {
   const [form, setForm] = useState<FormData>({
     name:                '',
     status:              'Nueva',
@@ -50,6 +53,23 @@ export const NuevaConsultaForm = ({ onSave, onClose, profiles = [] }: NuevaConsu
     scheduledAt:         defaultScheduled(),
   });
   const [saving, setSaving] = useState(false);
+  // Fichas descartadas con "Es otra persona" (no volver a sugerirlas)
+  const [descartadas, setDescartadas] = useState<string[]>([]);
+
+  const personaElegida = form.clientId ? clients.find(c => c.id === form.clientId) : undefined;
+  const parecidas = useMemo(
+    () => (form.clientId ? [] : buscarPersonasParecidas(clients, form)
+      .filter(p => !descartadas.includes(p.client.id))),
+    [clients, form.name, form.phone, form.email, form.clientId, descartadas],
+  );
+
+  const elegirPersona = (c: Client) =>
+    setForm(prev => ({
+      ...prev,
+      clientId: c.id,
+      phone: prev.phone || c.phone || '',
+      email: prev.email || c.email || '',
+    }));
 
   const set = (field: keyof FormData, value: any) =>
     setForm(prev => ({ ...prev, [field]: value }));
@@ -127,6 +147,57 @@ export const NuevaConsultaForm = ({ onSave, onClose, profiles = [] }: NuevaConsu
                 />
               </div>
             </div>
+
+            {/* ── ¿Ya contactó antes? (ficha de persona, migración 059) ── */}
+            {personaElegida ? (
+              <div className="flex items-center justify-between gap-3 p-3 rounded-xl border border-emerald-500/30 bg-emerald-500/5">
+                <p className="text-xs font-bold text-emerald-700">
+                  Vinculada a la ficha de {personaElegida.name}
+                  {personaElegida.etapa && <span className="font-medium"> · {personaElegida.etapa}</span>}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => set('clientId', undefined)}
+                  className="text-[11px] font-bold text-muted-foreground hover:text-foreground"
+                >
+                  Quitar
+                </button>
+              </div>
+            ) : parecidas.length > 0 ? (
+              <div className="p-3 rounded-xl border border-amber-500/30 bg-amber-500/5 space-y-2">
+                <p className="text-xs font-bold text-amber-700">¿Ya contactó al estudio antes?</p>
+                {parecidas.map(p => (
+                  <div key={p.client.id} className="flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold truncate">
+                        {p.client.name}
+                        {p.client.etapa && <span className="text-muted-foreground font-medium"> · {p.client.etapa}</span>}
+                      </p>
+                      <p className="text-[10px] text-muted-foreground">Coincide: {p.motivos.join(', ')}</p>
+                    </div>
+                    <div className="flex gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => elegirPersona(p.client)}
+                        className="px-2 py-1 rounded-lg bg-primary text-primary-foreground text-[11px] font-bold"
+                      >
+                        Es esta persona
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDescartadas(d => [...d, p.client.id])}
+                        className="px-2 py-1 rounded-lg border border-border text-[11px] font-bold text-muted-foreground"
+                      >
+                        Es otra
+                      </button>
+                    </div>
+                  </div>
+                ))}
+                <p className="text-[10px] text-muted-foreground">
+                  Si no elegís ninguna, se crea una ficha nueva.
+                </p>
+              </div>
+            ) : null}
           </section>
 
           {/* ── Origen ── */}

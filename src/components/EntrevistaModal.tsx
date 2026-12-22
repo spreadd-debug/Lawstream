@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Consultation, UserProfile } from '../types';
+import { Client, Consultation, UserProfile } from '../types';
 import { Button } from './UI';
 import {
   X,
@@ -69,6 +69,10 @@ interface EntrevistaModalProps {
   consultation: Consultation;
   profiles: UserProfile[];
   onUpdate: (id: string, changes: Partial<Consultation>) => void;
+  /** Ficha de la persona (migración 059): el DNI y el domicilio que se
+   *  relevan acá completan la ficha si estaban vacíos. */
+  persona?: Client;
+  onUpdatePerson?: (clientId: string, changes: Partial<Client>) => Promise<void>;
   onFinish: (formaPago: 'Efectivo' | 'Transferencia' | 'Bonificada' | 'No aplica') => void;
   onClose: () => void;
 }
@@ -79,15 +83,22 @@ export const EntrevistaModal: React.FC<EntrevistaModalProps> = ({
   consultation,
   profiles,
   onUpdate,
+  persona,
+  onUpdatePerson,
   onFinish,
   onClose,
 }) => {
   // ── State ──
   const [noteInput, setNoteInput] = useState('');
   const [notes, setNotes] = useState<string[]>(consultation.notes ?? []);
-  const [checklistData, setChecklistData] = useState<Record<string, string>>(
-    consultation.checklistData ?? {}
-  );
+  // Si la persona ya tiene DNI o domicilio (alguien que vuelve), se
+  // muestran de entrada en vez de volver a preguntarlos.
+  const [checklistData, setChecklistData] = useState<Record<string, string>>(() => ({
+    ...(persona?.dni       ? { dni_cuit:  persona.dni }       : {}),
+    ...(persona?.domicilio ? { domicilio: persona.domicilio } : {}),
+    ...(consultation.checklistData ?? {}),
+  }));
+  const [personaMsg, setPersonaMsg] = useState<string | null>(null);
   const [expandedField, setExpandedField] = useState<string | null>(null);
   const [diagnostico, setDiagnostico] = useState(consultation.diagnostico || '');
   const [solucionPropuesta, setSolucionPropuesta] = useState(consultation.solucionPropuesta || '');
@@ -160,6 +171,29 @@ export const EntrevistaModal: React.FC<EntrevistaModalProps> = ({
   const handleSaveChecklist = async (updated: Record<string, string>) => {
     await updateConsultation(consultation.id, { checklistData: updated });
     onUpdate(consultation.id, { checklistData: updated });
+    await syncPersona(updated);
+  };
+
+  // Completa la ficha de la persona con lo relevado, sin pisar lo que ya
+  // tenía cargado.
+  const syncPersona = async (data: Record<string, string>) => {
+    if (!persona || !onUpdatePerson) return;
+    const changes: Partial<Client> = {};
+    const dni = data.dni_cuit?.trim();
+    const dom = data.domicilio?.trim();
+    if (dni && !persona.dni) changes.dni = dni;
+    if (dom && !persona.domicilio) changes.domicilio = dom;
+    if (Object.keys(changes).length === 0) return;
+    try {
+      await onUpdatePerson(persona.id, changes);
+      setPersonaMsg(null);
+    } catch (err: any) {
+      setPersonaMsg(
+        err?.code === '23505'
+          ? 'Ese DNI ya está en otra ficha del estudio. Revisá si es la misma persona.'
+          : 'No se pudo guardar en la ficha de la persona.',
+      );
+    }
   };
 
   const handleFinish = (formaPago: 'Efectivo' | 'Transferencia' | 'Bonificada' | 'No aplica') => {
@@ -176,6 +210,7 @@ export const EntrevistaModal: React.FC<EntrevistaModalProps> = ({
       updateConsultation(consultation.id, { checklistData });
       onUpdate(consultation.id, { checklistData });
     }
+    syncPersona(checklistData);
     onFinish(formaPago);
   };
 
@@ -300,6 +335,14 @@ export const EntrevistaModal: React.FC<EntrevistaModalProps> = ({
                 {CHECKLIST_FIELDS.filter(f => checklistData[f.key]?.trim()).length}/{CHECKLIST_FIELDS.length}
               </span>
             </div>
+            {persona && (
+              <p className="text-[10px] text-muted-foreground">
+                El DNI y el domicilio también se guardan en la ficha de {persona.name}.
+              </p>
+            )}
+            {personaMsg && (
+              <p className="text-[11px] font-bold text-rose-600">{personaMsg}</p>
+            )}
             <div className="grid grid-cols-2 gap-2">
               {CHECKLIST_FIELDS.map((field) => {
                 const isExpanded = expandedField === field.key;

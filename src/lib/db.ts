@@ -213,11 +213,14 @@ const toMatter = (r: any): Matter => ({
   incidenteTipo:    r.incidente_tipo   ?? undefined,
   aspectosApelados: r.aspectos_apelados ?? undefined,
   apeladoPor:       r.apelado_por       ?? undefined,
+  clientId:         r.client_id          ?? undefined,
+  consultationId:   r.consultation_id    ?? undefined,
 });
 
 const toClient = (r: any): Client => ({
   id:                r.id,
   name:              r.name,
+  etapa:             r.etapa              ?? undefined,
   email:             r.email              ?? '',
   phone:             r.phone              ?? '',
   type:              r.type,
@@ -259,6 +262,8 @@ const toConsultation = (r: any): Consultation => ({
   solucionPropuesta:          r.solucion_propuesta       ?? undefined,
   atendidoPor:                r.atendido_por             ?? undefined,
   checklistData:              r.checklist_data           ?? undefined,
+  clientId:                   r.client_id                ?? undefined,
+  matterId:                   r.matter_id                ?? undefined,
 });
 
 const toDocument = (r: any): LegalDocument => ({
@@ -334,10 +339,13 @@ const matterToRow = (m: Partial<Matter>) => ({
   ...(m.incidenteTipo    !== undefined && { incidente_tipo:   m.incidenteTipo ?? null }),
   ...(m.aspectosApelados !== undefined && { aspectos_apelados: m.aspectosApelados ?? null }),
   ...(m.apeladoPor       !== undefined && { apelado_por:       m.apeladoPor       ?? null }),
+  ...(m.clientId         !== undefined && { client_id:         m.clientId         || null }),
+  ...(m.consultationId   !== undefined && { consultation_id:   m.consultationId   || null }),
 });
 
 const clientToRow = (c: Partial<Client>) => ({
   ...(c.name              !== undefined && { name:               c.name }),
+  ...(c.etapa             !== undefined && { etapa:              c.etapa }),
   ...(c.email             !== undefined && { email:              c.email }),
   ...(c.phone             !== undefined && { phone:              c.phone }),
   ...(c.type              !== undefined && { type:               c.type }),
@@ -411,6 +419,7 @@ export const updateConsultation = async (id: string, changes: Partial<Consultati
   if (changes.solucionPropuesta      !== undefined) row.solucion_propuesta       = changes.solucionPropuesta ?? null;
   if (changes.atendidoPor            !== undefined) row.atendido_por             = changes.atendidoPor ?? null;
   if (changes.checklistData          !== undefined) row.checklist_data            = changes.checklistData ?? null;
+  if (changes.clientId               !== undefined) row.client_id                 = changes.clientId ?? null;
   const { error } = await supabase.from('consultations').update(row).eq('id', id);
   if (error) throw error;
 };
@@ -435,6 +444,7 @@ export const createConsultation = async (c: Omit<Consultation, 'id'>): Promise<C
       consulta_fee_forma_pago:  c.consultationFeeFormaPago ?? null,
       scheduled_at:             c.scheduledAt              ?? null,
       checklist_data:           c.checklistData            ?? null,
+      client_id:                c.clientId                 ?? null,
     })
     .select()
     .single();
@@ -622,6 +632,7 @@ const toPresupuesto = (r: any, items: PresupuestoItem[] = []): Presupuesto => ({
   id:                  r.id,
   consultationId:      r.consultation_id    ?? undefined,
   matterId:            r.matter_id          ?? undefined,
+  clientId:            r.client_id          ?? undefined,
   clientName:          r.client_name,
   status:              r.status,
   unidad:              r.unidad             ?? 'JUS',
@@ -683,6 +694,7 @@ export const createPresupuesto = async (p: Omit<Presupuesto, 'id' | 'items' | 'c
     .insert({
       consultation_id:     p.consultationId     ?? null,
       matter_id:           p.matterId           ?? null,
+      client_id:           p.clientId           ?? null,
       client_name:         p.clientName,
       status:              p.status,
       unidad:              p.unidad             ?? 'JUS',
@@ -716,6 +728,7 @@ export const updatePresupuesto = async (id: string, changes: Partial<Omit<Presup
   if (changes.notes               !== undefined) row.notes                = changes.notes;
   if (changes.cuotaOpciones       !== undefined) row.cuota_opciones       = changes.cuotaOpciones;
   if (changes.matterId            !== undefined) row.matter_id            = changes.matterId;
+  if (changes.clientId            !== undefined) row.client_id            = changes.clientId ?? null;
   if (changes.approvedAt          !== undefined) row.approved_at          = changes.approvedAt;
   if (changes.approvedBy          !== undefined) row.approved_by          = changes.approvedBy;
   const { error } = await supabase.from('presupuestos').update(row).eq('id', id);
@@ -1059,6 +1072,7 @@ export const cambiarEstadoExpediente = async (
 const toRecibo = (r: any): Recibo => ({
   id:             r.id,
   presupuestoId:  r.presupuesto_id,
+  clientId:       r.client_id      ?? undefined,
   clientName:     r.client_name,
   montoPesos:     parseFloat(r.monto_pesos),
   formaPago:      r.forma_pago,
@@ -1090,6 +1104,7 @@ export const createRecibo = async (
     .from('recibos')
     .insert({
       presupuesto_id: r.presupuestoId,
+      client_id:      r.clientId      ?? null,
       client_name:    r.clientName,
       monto_pesos:    r.montoPesos,
       forma_pago:     r.formaPago,
@@ -1264,22 +1279,87 @@ export const createCommunication = async (c: Omit<Communication, 'id' | 'created
 
 // ── Recibos by client ────────────────────────────────────────
 
-export const fetchRecibosByClient = async (clientName: string): Promise<Recibo[]> => {
-  const { data } = await supabase
-    .from('recibos')
-    .select('*')
-    .eq('client_name', clientName)
-    .order('created_at', { ascending: false });
-  return (data ?? []).map(toRecibo);
+// Con clientId (migración 059) se busca por la persona. Además se suman
+// las filas viejas que todavía no tienen persona y coinciden por nombre,
+// para no perder historial que la migración dejó sin vincular.
+const mergeByIdDesc = (a: any[], b: any[]) => {
+  const seen = new Set<string>();
+  return [...a, ...b]
+    .filter(r => (seen.has(r.id) ? false : (seen.add(r.id), true)))
+    .sort((x, y) => String(y.created_at).localeCompare(String(x.created_at)));
 };
 
-export const fetchPresupuestosByClient = async (clientName: string): Promise<Presupuesto[]> => {
-  const { data } = await supabase
+export const fetchRecibosByClient = async (clientName: string, clientId?: string): Promise<Recibo[]> => {
+  const byName = supabase.from('recibos').select('*').eq('client_name', clientName);
+  if (!clientId) {
+    const { data } = await byName.order('created_at', { ascending: false });
+    return (data ?? []).map(toRecibo);
+  }
+  const [{ data: byId }, { data: legacy }] = await Promise.all([
+    supabase.from('recibos').select('*').eq('client_id', clientId),
+    byName.is('client_id', null),
+  ]);
+  return mergeByIdDesc(byId ?? [], legacy ?? []).map(toRecibo);
+};
+
+export const fetchPresupuestosByClient = async (clientName: string, clientId?: string): Promise<Presupuesto[]> => {
+  const byName = supabase.from('presupuestos').select('*').eq('client_name', clientName);
+  if (!clientId) {
+    const { data } = await byName.order('created_at', { ascending: false });
+    return (data ?? []).map(r => toPresupuesto(r, []));
+  }
+  const [{ data: byId }, { data: legacy }] = await Promise.all([
+    supabase.from('presupuestos').select('*').eq('client_id', clientId),
+    byName.is('client_id', null),
+  ]);
+  return mergeByIdDesc(byId ?? [], legacy ?? []).map(r => toPresupuesto(r, []));
+};
+
+// ── Persona ↔ consulta ↔ asunto (migración 059) ─────────────────
+
+/** "El cliente aceptó": consulta Aceptada + presupuesto Aceptado + la
+ *  persona pasa a Cliente, todo en una transacción (función SQL). */
+export const acceptConsultation = async (consultationId: string, nextStep?: string): Promise<void> => {
+  const { error } = await supabase.rpc('aceptar_consulta', {
+    p_consulta: consultationId,
+    p_next_step: nextStep ?? null,
+  });
+  if (error) throw error;
+};
+
+/** Después de crear el asunto desde una consulta: vincula ida y vuelta y
+ *  cierra la consulta como 'Convertida'. */
+export const linkConsultationToMatter = async (consultationId: string, matterId: string): Promise<void> => {
+  const { error } = await supabase.rpc('vincular_consulta_asunto', {
+    p_consulta: consultationId,
+    p_matter: matterId,
+  });
+  if (error) throw error;
+};
+
+/** Vincula una consulta (y sus presupuestos/recibos sin persona) a una persona. */
+export const linkConsultationToClient = async (consultationId: string, clientId: string): Promise<void> => {
+  const { error } = await supabase
+    .from('consultations')
+    .update({ client_id: clientId })
+    .eq('id', consultationId);
+  if (error) throw error;
+  const { data: pres, error: e2 } = await supabase
     .from('presupuestos')
-    .select('*')
-    .eq('client_name', clientName)
-    .order('created_at', { ascending: false });
-  return (data ?? []).map(r => toPresupuesto(r, []));
+    .update({ client_id: clientId })
+    .eq('consultation_id', consultationId)
+    .is('client_id', null)
+    .select('id');
+  if (e2) throw e2;
+  const ids = (pres ?? []).map((p: any) => p.id);
+  if (ids.length > 0) {
+    const { error: e3 } = await supabase
+      .from('recibos')
+      .update({ client_id: clientId })
+      .in('presupuesto_id', ids)
+      .is('client_id', null);
+    if (e3) throw e3;
+  }
 };
 
 // ── Matter Milestones ────────────────────────────────────────

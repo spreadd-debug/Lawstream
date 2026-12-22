@@ -9,24 +9,27 @@ import { es } from 'date-fns/locale';
 
 interface ClientAccountStatementProps {
   clientName: string;
+  /** Persona (migración 059). Con id se busca por la persona; las filas
+   *  viejas sin persona se suman por nombre. */
+  clientId?: string;
 }
 
-export const ClientAccountStatement: React.FC<ClientAccountStatementProps> = ({ clientName }) => {
+export const ClientAccountStatement: React.FC<ClientAccountStatementProps> = ({ clientName, clientId }) => {
   const [presupuestos, setPresupuestos] = useState<Presupuesto[]>([]);
   const [recibos, setRecibos] = useState<Recibo[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!clientName) return;
+    if (!clientName && !clientId) return;
     setLoading(true);
     Promise.all([
-      fetchPresupuestosByClient(clientName),
-      fetchRecibosByClient(clientName),
+      fetchPresupuestosByClient(clientName, clientId),
+      fetchRecibosByClient(clientName, clientId),
     ]).then(([p, r]) => {
       setPresupuestos(p);
       setRecibos(r);
     }).finally(() => setLoading(false));
-  }, [clientName]);
+  }, [clientName, clientId]);
 
   const totals = useMemo(() => {
     const totalPresupuestado = presupuestos

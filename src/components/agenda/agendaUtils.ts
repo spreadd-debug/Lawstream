@@ -79,7 +79,7 @@ export function buildAgendaEvents(
     }));
 
   const consultationEvents: AgendaEvent[] = consultations
-    .filter(c => c.scheduledAt && !['Rechazada', 'Archivada', 'Aceptada'].includes(c.status))
+    .filter(c => c.scheduledAt && !['Rechazada', 'Archivada', 'Aceptada', 'Convertida'].includes(c.status))
     .map(c => ({
       id: c.id,
       title: `Entrevista: ${c.name}`,

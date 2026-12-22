@@ -39,7 +39,7 @@ export const OverdueInterviewBanner: React.FC<OverdueInterviewBannerProps> = ({
     return consultations.filter(c => {
       if (!c.scheduledAt) return false;
       if (c.consultationFeePaid) return false;
-      if (['Rechazada', 'Archivada', 'Aceptada'].includes(c.status)) return false;
+      if (['Rechazada', 'Archivada', 'Aceptada', 'Convertida'].includes(c.status)) return false;
       const interviewEnd = addHours(parseISO(c.scheduledAt), 1);
       return isBefore(interviewEnd, now);
     }).sort((a, b) => parseISO(a.scheduledAt!).getTime() - parseISO(b.scheduledAt!).getTime());
