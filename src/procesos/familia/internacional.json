@@ -79,6 +79,23 @@
           ]
         ]
       }
+    },
+    {
+      "codigo": "IN.6S",
+      "nombre": "Decisión sobre la restitución (6 semanas)",
+      "desde": "int_fecha_inicio",
+      "cantidad": 42,
+      "unidad": "dias_corridos",
+      "tipo": "procesal",
+      "base": "Convención de La Haya de 1980 art. 11: si no hay decisión en 6 semanas, se pueden pedir las razones de la demora",
+      "aplica_si": {
+        "in": [
+          "int_tipo",
+          [
+            "Restitución internacional (TRA-09)"
+          ]
+        ]
+      }
     }
   ],
   "etapas": [
@@ -88,6 +105,16 @@
       "pista": "principal",
       "hito": "Pedido presentado",
       "pasos": [
+        {
+          "codigo": "IN.00",
+          "titulo": "Definir el juzgado competente",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "base": "Restitución: juez del lugar donde está el niño (Convención de La Haya de 1980, art. 2642 CCyC); exequátur: juez del lugar donde se hará valer"
+        },
         {
           "codigo": "IN.01",
           "titulo": "Definir qué se pide",
@@ -151,6 +178,33 @@
             ]
           },
           "ayuda": "El proceso es urgente y solo discute la restitución, no el cuidado."
+        },
+        {
+          "codigo": "IN.03b",
+          "titulo": "Pedir medidas para que el niño no salga del país mientras dura el trámite",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "int_tipo",
+              [
+                "Restitución internacional (TRA-09)"
+              ]
+            ]
+          },
+          "completa_si": {
+            "key": "int_fecha_inicio"
+          },
+          "satisface": [
+            {
+              "key": "int_fecha_inicio",
+              "label": "Fecha de inicio"
+            }
+          ],
+          "base": "Convención de La Haya de 1980 art. 7 inc. b; art. 2642 CCyC"
         },
         {
           "codigo": "IN.04",
@@ -273,6 +327,59 @@
               "key": "int_fecha_traslado",
               "label": "Fecha del traslado o retención",
               "type": "date"
+            },
+            {
+              "key": "int_fecha_inicio",
+              "label": "Fecha de inicio del pedido de restitución",
+              "type": "date"
+            }
+          ]
+        },
+        {
+          "title": "Partes y tribunal",
+          "icon": "Building2",
+          "fields": [
+            {
+              "key": "partes_info",
+              "label": "Juzgado y expediente",
+              "type": "info",
+              "tone": "info",
+              "body": "El juzgado, la secretaría y el número de expediente se cargan en la pestaña Expediente."
+            },
+            {
+              "key": "conyuge2_nombre",
+              "label": "Otra parte: nombre y apellido",
+              "type": "text"
+            },
+            {
+              "key": "conyuge2_dni",
+              "label": "Otra parte: DNI",
+              "type": "text"
+            },
+            {
+              "key": "conyuge2_domicilio",
+              "label": "Otra parte: domicilio real",
+              "type": "domicilio"
+            },
+            {
+              "key": "conyuge2_abogado",
+              "label": "Abogado de la otra parte",
+              "type": "text"
+            },
+            {
+              "key": "conyuge2_abogado_matricula",
+              "label": "Matrícula del abogado de la otra parte",
+              "type": "matricula"
+            },
+            {
+              "key": "juez_nombre",
+              "label": "Juez o jueza",
+              "type": "text"
+            },
+            {
+              "key": "mp_nombre",
+              "label": "Ministerio Público interviniente (asesoría o defensoría)",
+              "type": "text"
             }
           ]
         }

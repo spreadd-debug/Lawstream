@@ -63,6 +63,16 @@
       "hito": "Fraude identificado",
       "pasos": [
         {
+          "codigo": "FRA.00",
+          "titulo": "Definir el juzgado competente",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "base": "Art. 717 CCyC: si hay o hubo divorcio o nulidad, el mismo juez; si no, el del último domicilio conyugal o el del demandado"
+        },
+        {
           "codigo": "FRA.01",
           "titulo": "Identificar el acto hecho para perjudicar al cliente: vaciamiento, ventas simuladas, sociedades",
           "pista": "principal",
@@ -118,6 +128,54 @@
               "key": "fra_fecha_conocimiento",
               "label": "Fecha en que conoció el fraude",
               "type": "date"
+            }
+          ]
+        },
+        {
+          "title": "Partes y tribunal",
+          "icon": "Building2",
+          "fields": [
+            {
+              "key": "partes_info",
+              "label": "Juzgado y expediente",
+              "type": "info",
+              "tone": "info",
+              "body": "El juzgado, la secretaría y el número de expediente se cargan en la pestaña Expediente."
+            },
+            {
+              "key": "conyuge2_nombre",
+              "label": "Otra parte: nombre y apellido",
+              "type": "text"
+            },
+            {
+              "key": "conyuge2_dni",
+              "label": "Otra parte: DNI",
+              "type": "text"
+            },
+            {
+              "key": "conyuge2_domicilio",
+              "label": "Otra parte: domicilio real",
+              "type": "domicilio"
+            },
+            {
+              "key": "conyuge2_abogado",
+              "label": "Abogado de la otra parte",
+              "type": "text"
+            },
+            {
+              "key": "conyuge2_abogado_matricula",
+              "label": "Matrícula del abogado de la otra parte",
+              "type": "matricula"
+            },
+            {
+              "key": "juez_nombre",
+              "label": "Juez o jueza",
+              "type": "text"
+            },
+            {
+              "key": "mp_nombre",
+              "label": "Ministerio Público interviniente (asesoría o defensoría)",
+              "type": "text"
             }
           ]
         }

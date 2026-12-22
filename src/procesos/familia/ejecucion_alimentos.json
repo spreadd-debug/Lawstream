@@ -64,13 +64,7 @@
       "cantidad": 5,
       "unidad": "dias_habiles",
       "tipo": "procesal",
-      "base": "Art. 645 CPCC PBA",
-      "aplica_si": {
-        "eq": [
-          "jurisdiccion",
-          "PBA"
-        ]
-      }
+      "base": "Art. 648 CPCCN; art. 645 CPCC PBA"
     }
   ],
   "etapas": [
@@ -80,6 +74,16 @@
       "pista": "principal",
       "hito": "Deuda liquidada",
       "pasos": [
+        {
+          "codigo": "EJA.00",
+          "titulo": "Definir el juzgado competente",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "base": "El juez que fijó la cuota: se ejecuta en el mismo expediente"
+        },
         {
           "codigo": "EJA.01",
           "titulo": "Definir qué se ejecuta: cuotas atrasadas, inscripción en el registro de deudores o un convenio no homologado",
@@ -164,6 +168,54 @@
               "type": "money"
             }
           ]
+        },
+        {
+          "title": "Partes y tribunal",
+          "icon": "Building2",
+          "fields": [
+            {
+              "key": "partes_info",
+              "label": "Juzgado y expediente",
+              "type": "info",
+              "tone": "info",
+              "body": "El juzgado, la secretaría y el número de expediente se cargan en la pestaña Expediente."
+            },
+            {
+              "key": "conyuge2_nombre",
+              "label": "Otra parte: nombre y apellido",
+              "type": "text"
+            },
+            {
+              "key": "conyuge2_dni",
+              "label": "Otra parte: DNI",
+              "type": "text"
+            },
+            {
+              "key": "conyuge2_domicilio",
+              "label": "Otra parte: domicilio real",
+              "type": "domicilio"
+            },
+            {
+              "key": "conyuge2_abogado",
+              "label": "Abogado de la otra parte",
+              "type": "text"
+            },
+            {
+              "key": "conyuge2_abogado_matricula",
+              "label": "Matrícula del abogado de la otra parte",
+              "type": "matricula"
+            },
+            {
+              "key": "juez_nombre",
+              "label": "Juez o jueza",
+              "type": "text"
+            },
+            {
+              "key": "mp_nombre",
+              "label": "Ministerio Público interviniente (asesoría o defensoría)",
+              "type": "text"
+            }
+          ]
         }
       ],
       "fichaTitulo": "Título y deuda"
@@ -182,14 +234,14 @@
           "tipo": "tarea",
           "prioridad": "crítico",
           "bloquea": true,
-          "base": "Art. 645 CPCC PBA; art. 648 CPCCN ⚑",
+          "base": "Art. 648 CPCCN; art. 645 CPCC PBA",
           "completa_si": {
             "key": "eja_intimacion_fecha"
           },
           "satisface": [
             {
               "key": "eja_intimacion_fecha",
-              "label": "Fecha de la intimación de pago"
+              "label": "Fecha de la intimación"
             }
           ]
         },

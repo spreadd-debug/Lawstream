@@ -114,6 +114,11 @@ export interface EtapaIncluida {
   prefijo: string;
   pista: string;
   aplica_si?: Expr;
+  /** Si está, solo se incluyen esas etapas de la pieza (por código). Sirve
+   *  para intercalar etapas propias, p. ej. la escucha del niño entre la
+   *  demanda y la prueba: { incluir: juicio, etapas: [JDEM] }, luego la
+   *  etapa propia, luego { incluir: juicio, etapas: [JPRU, JSEN] }. */
+  etapas?: string[];
 }
 
 export interface FragmentoDef {

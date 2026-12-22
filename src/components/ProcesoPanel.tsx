@@ -1,8 +1,10 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, Scale, Clock, HelpCircle, ChevronDown, ChevronUp, CheckCircle2, GitBranch, Loader2 } from 'lucide-react';
+import { ArrowRight, Scale, Clock, HelpCircle, ChevronDown, ChevronUp, CheckCircle2, GitBranch, Loader2, Check } from 'lucide-react';
 import { Matter, MatterTemplate, Task, Plazo } from '../types';
 import { procesoPorId, procesoPorAccion, pasosSiguientes } from '../procesos';
+import type { ProcesoDef } from '../procesos';
 import { useAppContext } from '../lib/AppContext';
+import { useAuth } from '../lib/auth';
 import { diasRestantes } from '../lib/plazos';
 import { cn } from '../lib/utils';
 
@@ -32,6 +34,83 @@ function codigoDeTarea(t: Task): string | undefined {
   return i >= 0 ? t.triggerEstado!.slice(i + 1) : undefined;
 }
 
+/** Cómo se carga un dato del caso: tipo y opciones, tomados de la ficha
+ *  de alguna etapa o, si no tiene ficha, de las variables o decisiones. */
+interface CampoInfo { key: string; label: string; type: string; options?: string[]; placeholder?: string }
+
+function campoDe(def: ProcesoDef, key: string): CampoInfo {
+  for (const e of def.etapas) for (const g of e.ficha ?? []) for (const f of g.fields) {
+    if (f.key === key) return { key, label: f.label, type: f.type, options: f.options, placeholder: f.placeholder };
+  }
+  const d = def.decisiones.find(x => x.variable === key);
+  const v = def.variables.find(x => x.key === key);
+  const options = (d?.opciones ?? v?.opciones)?.filter(o => o !== 'Por definir');
+  return { key, label: d?.pregunta ?? key, type: options?.length ? 'select' : (v?.tipo ?? 'text'), options };
+}
+
+/** Decisiones que tienen su propio flujo en la ficha del caso (con deshacer). */
+const CON_FLUJO_PROPIO = new Set(['tipo_divorcio']);
+
+const vacio = (v: string | undefined) => v === undefined || v === '' || v === 'Por definir';
+
+/**
+ * Carga uno o más datos del caso sin salir del panel. Al guardar, el caso se
+ * actualiza igual que desde la ficha: se crean o cancelan tareas y nacen los
+ * plazos que dependen de esos datos.
+ */
+const CargaInline: React.FC<{ campos: CampoInfo[]; boton: string; onGuardar: (datos: Record<string, string>) => Promise<void> }> = ({ campos, boton, onGuardar }) => {
+  const [valores, setValores] = useState<Record<string, string>>({});
+  const [guardando, setGuardando] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const completos = campos.every(c => !vacio(valores[c.key]));
+  const guardar = async () => {
+    setGuardando(true);
+    setError(null);
+    try {
+      await onGuardar(valores);
+      setValores({});
+    } catch {
+      setError('No se pudo guardar. Probá de nuevo.');
+    } finally {
+      setGuardando(false);
+    }
+  };
+  const base = 'h-9 w-full rounded-lg border border-border bg-background px-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30';
+  return (
+    <div className="mt-2 space-y-2">
+      {campos.map(c => (
+        <label key={c.key} className="block text-xs font-bold text-foreground">
+          {c.label}
+          {c.type === 'select' && c.options ? (
+            <select className={cn(base, 'mt-1')} value={valores[c.key] ?? ''} onChange={e => setValores(v => ({ ...v, [c.key]: e.target.value }))}>
+              <option value="">Elegir…</option>
+              {c.options.map(o => <option key={o} value={o}>{o}</option>)}
+            </select>
+          ) : (
+            <input
+              className={cn(base, 'mt-1')}
+              type={c.type === 'date' ? 'date' : c.type === 'number' || c.type === 'money' ? 'number' : 'text'}
+              placeholder={c.placeholder}
+              value={valores[c.key] ?? ''}
+              onChange={e => setValores(v => ({ ...v, [c.key]: e.target.value }))}
+            />
+          )}
+        </label>
+      ))}
+      <button
+        type="button"
+        disabled={!completos || guardando}
+        onClick={guardar}
+        className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground disabled:opacity-50"
+      >
+        {guardando ? <Loader2 size={12} className="animate-spin" /> : <Check size={12} />}
+        {boton}
+      </button>
+      {error && <p className="text-xs font-bold text-rose-600">{error}</p>}
+    </div>
+  );
+};
+
 interface Props {
   matter: Matter;
   template: MatterTemplate | undefined;
@@ -44,7 +123,13 @@ export const ProcesoPanel: React.FC<Props> = ({ matter, template, tasks, plazos 
   const [abierto, setAbierto] = useState<string | null>(null);
   const [abriendo, setAbriendo] = useState<string | null>(null);
   const [errorAbrir, setErrorAbrir] = useState<string | null>(null);
-  const { matters: todos, handleCreateSubProceso } = useAppContext();
+  const { matters: todos, handleCreateSubProceso, handleUpdateMatterDirect, handleCompleteTask } = useAppContext();
+  const { profile } = useAuth();
+  const [marcando, setMarcando] = useState<string | null>(null);
+
+  const guardarDatos = async (datos: Record<string, string>) => {
+    await handleUpdateMatterDirect(matter.id, { caseData: { ...(matter.caseData ?? {}), ...datos } });
+  };
 
   // Procesos vinculados ya abiertos desde este caso.
   const hijos = todos.filter(m => m.parentMatterId === matter.id && m.flowTemplateId);
@@ -77,10 +162,12 @@ export const ProcesoPanel: React.FC<Props> = ({ matter, template, tasks, plazos 
     // Un paso está hecho si su tarea está completada o cancelada. Se busca
     // por código (casos nuevos) o por etapa + título (casos anteriores).
     const hechos = new Set<string>();
+    const tareaDe = new Map<string, Task>();
     for (const etapa of def.etapas) {
       for (const paso of etapa.pasos) {
         const t = matterTasks.find(x => codigoDeTarea(x) === paso.codigo)
           ?? matterTasks.find(x => x.etapa === etapa.nombre && x.title === paso.titulo);
+        if (t) tareaDe.set(paso.codigo, t);
         if (t && (t.status === 'Completada' || t.status === 'Cancelada')) hechos.add(paso.codigo);
       }
     }
@@ -95,7 +182,7 @@ export const ProcesoPanel: React.FC<Props> = ({ matter, template, tasks, plazos 
     const plazosProceso = def.plazos.map(p => ({ def: p, creado: matterPlazos.find(x => x.tipo === p.nombre) }));
 
     const pistasActivas = def.pistas.filter(p => !p.aplica_si || siguientes.some(s => s.pista === p.codigo));
-    return { siguientes, decisionesPendientes, plazosProceso, pistasActivas };
+    return { siguientes, decisionesPendientes, plazosProceso, pistasActivas, tareaDe, vars };
   }, [def, template, matter, tasks, plazos]);
 
   if (!def || !datos) return null;
@@ -118,10 +205,18 @@ export const ProcesoPanel: React.FC<Props> = ({ matter, template, tasks, plazos 
           <p className="font-bold text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
             <HelpCircle size={14} /> Falta decidir
           </p>
-          <ul className="mt-1 space-y-0.5 text-foreground">
-            {datos.decisionesPendientes.map(d => (
-              <li key={d.codigo}>{d.pregunta}{d.opciones ? ` (${d.opciones.filter(o => o !== 'Por definir').join(' o ')})` : ''}</li>
-            ))}
+          <ul className="mt-1 space-y-3 text-foreground">
+            {datos.decisionesPendientes.map(d => {
+              const c = campoDe(def, d.variable);
+              if (CON_FLUJO_PROPIO.has(d.variable)) {
+                return <li key={d.codigo}>{d.pregunta}{c.options ? ` (${c.options.join(' o ')})` : ''}. Se define desde el botón del caso.</li>;
+              }
+              return (
+                <li key={d.codigo}>
+                  <CargaInline campos={[{ ...c, label: d.pregunta }]} boton="Guardar decisión" onGuardar={guardarDatos} />
+                </li>
+              );
+            })}
           </ul>
         </div>
       )}
@@ -155,6 +250,37 @@ export const ProcesoPanel: React.FC<Props> = ({ matter, template, tasks, plazos 
                       >
                         {abriendo === s.paso.subproceso ? <Loader2 size={12} className="animate-spin" /> : <GitBranch size={12} />}
                         Abrir {d.nombre.toLowerCase()}
+                      </button>
+                    );
+                  })()}
+                  {(() => {
+                    const faltan = (s.paso.satisface ?? []).filter(f => vacio(datos.vars[f.key]));
+                    if (faltan.length > 0) {
+                      return (
+                        <div className="mt-2 rounded-lg border border-border bg-muted/30 p-2.5">
+                          <p className="text-xs text-muted-foreground">Para darlo por hecho, cargá:</p>
+                          <CargaInline
+                            campos={faltan.map(f => ({ ...campoDe(def, f.key), label: f.label }))}
+                            boton="Guardar y seguir"
+                            onGuardar={guardarDatos}
+                          />
+                        </div>
+                      );
+                    }
+                    const t = datos.tareaDe.get(s.paso.codigo);
+                    if (!t || t.status === 'Completada' || t.status === 'Cancelada') return null;
+                    return (
+                      <button
+                        type="button"
+                        disabled={marcando !== null}
+                        onClick={async () => {
+                          setMarcando(s.paso.codigo);
+                          try { await handleCompleteTask(t.id, profile?.fullName || 'Sistema'); } finally { setMarcando(null); }
+                        }}
+                        className="mt-2 mr-3 inline-flex items-center gap-1.5 rounded-lg border border-primary/40 px-3 py-1.5 text-xs font-bold text-primary disabled:opacity-60"
+                      >
+                        {marcando === s.paso.codigo ? <Loader2 size={12} className="animate-spin" /> : <Check size={12} />}
+                        Marcar como hecho
                       </button>
                     );
                   })()}
@@ -220,9 +346,18 @@ export const ProcesoPanel: React.FC<Props> = ({ matter, template, tasks, plazos 
                     ? creado.estado === 'cumplido'
                       ? 'Cumplido'
                       : `Vence ${creado.fechaVencimiento}${dias !== undefined ? (dias >= 0 ? ` · faltan ${dias} días` : ` · vencido hace ${-dias} días`) : ''}`
-                    : `Se crea al cargar "${campoLabel(p.desde)}"`}
+                    : `Se calcula desde "${campoLabel(p.desde)}"`}
                   {' · '}{p.base}
                 </span>
+                {!creado && vacio(datos.vars[p.desde]) && (
+                  <div className="w-full">
+                    <CargaInline
+                      campos={[campoDe(def, p.desde), ...(p.cantidadDe && vacio(datos.vars[p.cantidadDe]) && !(p.cantidad > 0) ? [campoDe(def, p.cantidadDe)] : [])]}
+                      boton="Cargar y calcular el plazo"
+                      onGuardar={guardarDatos}
+                    />
+                  </div>
+                )}
               </div>
             );
           })}

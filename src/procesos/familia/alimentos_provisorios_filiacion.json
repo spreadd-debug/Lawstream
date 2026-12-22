@@ -43,7 +43,19 @@
       "origen": "caso"
     }
   ],
-  "plazos": [],
+  "plazos": [
+    {
+      "codigo": "AP.FIL",
+      "nombre": "Iniciar el juicio de filiación (art. 586)",
+      "desde": "ap_fecha_resolucion",
+      "cantidad": 0,
+      "unidad": "dias_corridos",
+      "tipo": "caducidad",
+      "base": "Art. 586 CCyC",
+      "cantidadDe": "ap_plazo_demanda_dias",
+      "nota": "Si no se inicia, la cuota deja de deberse"
+    }
+  ],
   "etapas": [
     {
       "codigo": "AP1",
@@ -51,6 +63,16 @@
       "pista": "principal",
       "hito": "Cuota provisoria fijada",
       "pasos": [
+        {
+          "codigo": "AP.00",
+          "titulo": "Definir el juzgado competente",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "base": "Art. 581 CCyC: si el actor es menor de edad o con capacidad restringida, a su elección el juez de su centro de vida o el del demandado"
+        },
         {
           "codigo": "AP.01",
           "titulo": "Acreditar sumariamente el vínculo invocado (antes o durante el juicio de filiación)",
@@ -80,14 +102,30 @@
           "prioridad": "crítico",
           "bloquea": true,
           "completa_si": {
-            "key": "ap_cuota"
+            "key": "ap_fecha_resolucion"
           },
           "satisface": [
             {
+              "key": "ap_fecha_resolucion",
+              "label": "Fecha de la resolución"
+            },
+            {
               "key": "ap_cuota",
-              "label": "Cuota provisoria"
+              "label": "Cuota fijada"
             }
           ]
+        },
+        {
+          "codigo": "AP.04",
+          "titulo": "Iniciar el juicio de filiación dentro del plazo que fijó el juez",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Art. 586 CCyC: si no se inicia, la cuota deja de deberse mientras dure el incumplimiento",
+          "ayuda": "Solo si la cuota se pidió antes del juicio de filiación.",
+          "subproceso": "FIL-02"
         }
       ],
       "documentos": [
@@ -106,6 +144,70 @@
               "key": "ap_cuota",
               "label": "Cuota provisoria",
               "type": "money"
+            }
+          ]
+        },
+        {
+          "title": "Cuota provisoria",
+          "icon": "Banknote",
+          "fields": [
+            {
+              "key": "ap_fecha_resolucion",
+              "label": "Fecha de la resolución que fijó la cuota",
+              "type": "date"
+            },
+            {
+              "key": "ap_plazo_demanda_dias",
+              "label": "Plazo para iniciar la filiación que fijó el juez (días)",
+              "type": "number"
+            }
+          ]
+        },
+        {
+          "title": "Partes y tribunal",
+          "icon": "Building2",
+          "fields": [
+            {
+              "key": "partes_info",
+              "label": "Juzgado y expediente",
+              "type": "info",
+              "tone": "info",
+              "body": "El juzgado, la secretaría y el número de expediente se cargan en la pestaña Expediente."
+            },
+            {
+              "key": "conyuge2_nombre",
+              "label": "Otra parte: nombre y apellido",
+              "type": "text"
+            },
+            {
+              "key": "conyuge2_dni",
+              "label": "Otra parte: DNI",
+              "type": "text"
+            },
+            {
+              "key": "conyuge2_domicilio",
+              "label": "Otra parte: domicilio real",
+              "type": "domicilio"
+            },
+            {
+              "key": "conyuge2_abogado",
+              "label": "Abogado de la otra parte",
+              "type": "text"
+            },
+            {
+              "key": "conyuge2_abogado_matricula",
+              "label": "Matrícula del abogado de la otra parte",
+              "type": "matricula"
+            },
+            {
+              "key": "juez_nombre",
+              "label": "Juez o jueza",
+              "type": "text"
+            },
+            {
+              "key": "mp_nombre",
+              "label": "Ministerio Público interviniente (asesoría o defensoría)",
+              "type": "text"
             }
           ]
         }

@@ -66,6 +66,16 @@
       "hito": "Pedido presentado",
       "pasos": [
         {
+          "codigo": "AUT.00",
+          "titulo": "Definir el juzgado competente",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "base": "Art. 716 CCyC: juez del lugar donde el niño, niña o adolescente tiene su centro de vida"
+        },
+        {
           "codigo": "AUT.01",
           "titulo": "Definir qué se pide",
           "pista": "principal",
@@ -149,13 +159,47 @@
         },
         {
           "codigo": "AUT.06",
-          "titulo": "Presentar con pedido de trámite urgente si corresponde",
+          "titulo": "Redactar el pedido, con trámite urgente si corresponde",
           "pista": "principal",
           "quien": "abogado",
           "tipo": "escrito",
           "prioridad": "crítico",
           "bloquea": true,
           "ayuda": "Viajes y actos médicos suelen tramitarse sin etapa previa por urgencia (art. 828 CPCC PBA)."
+        },
+        {
+          "codigo": "AUT.PRES.c",
+          "titulo": "Presentar el pedido por el Portal del PJN y pagar el bono de derecho fijo del CPACF",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "jurisdiccion",
+              "CABA"
+            ]
+          },
+          "base": "Ley 23.187 (bono CPACF); Ley 23.898 art. 13 inc. i (tasa: exentas las cuestiones de familia no patrimoniales)",
+          "ayuda": "Si ya hay una causa de familia entre las mismas personas, pedir que se radique en ese juzgado (conexidad)."
+        },
+        {
+          "codigo": "AUT.PRES.p",
+          "titulo": "Presentar el pedido en la Receptoría General de Expedientes y pagar el Bono Ley 8480 y los aportes a la Caja",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "jurisdiccion",
+              "PBA"
+            ]
+          },
+          "base": "Arts. 829 y 830 CPCC PBA; Leyes 8480 y 6716",
+          "ayuda": "Si ya hay una causa de familia entre las mismas personas, se radica en ese juzgado. Verificar si corresponde tasa de justicia."
         }
       ],
       "documentos": [
@@ -217,6 +261,65 @@
                 "Autoriza con condiciones",
                 "Rechaza"
               ]
+            }
+          ]
+        },
+        {
+          "title": "Pedido",
+          "icon": "FileText",
+          "fields": [
+            {
+              "key": "aut_fecha_resolucion",
+              "label": "Fecha de la resolución",
+              "type": "date"
+            }
+          ]
+        },
+        {
+          "title": "Partes y tribunal",
+          "icon": "Building2",
+          "fields": [
+            {
+              "key": "partes_info",
+              "label": "Juzgado y expediente",
+              "type": "info",
+              "tone": "info",
+              "body": "El juzgado, la secretaría y el número de expediente se cargan en la pestaña Expediente."
+            },
+            {
+              "key": "conyuge2_nombre",
+              "label": "Otra parte: nombre y apellido",
+              "type": "text"
+            },
+            {
+              "key": "conyuge2_dni",
+              "label": "Otra parte: DNI",
+              "type": "text"
+            },
+            {
+              "key": "conyuge2_domicilio",
+              "label": "Otra parte: domicilio real",
+              "type": "domicilio"
+            },
+            {
+              "key": "conyuge2_abogado",
+              "label": "Abogado de la otra parte",
+              "type": "text"
+            },
+            {
+              "key": "conyuge2_abogado_matricula",
+              "label": "Matrícula del abogado de la otra parte",
+              "type": "matricula"
+            },
+            {
+              "key": "juez_nombre",
+              "label": "Juez o jueza",
+              "type": "text"
+            },
+            {
+              "key": "mp_nombre",
+              "label": "Ministerio Público interviniente (asesoría o defensoría)",
+              "type": "text"
             }
           ]
         }
@@ -289,8 +392,28 @@
             {
               "key": "aut_resolucion",
               "label": "Resolución"
+            },
+            {
+              "key": "aut_fecha_resolucion",
+              "label": "Fecha"
             }
           ]
+        },
+        {
+          "codigo": "AUT.11",
+          "titulo": "Entregar la autorización a Migraciones o a la aerolínea antes del viaje",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "aut_tipo",
+              "Autorización para viajar al exterior"
+            ]
+          },
+          "base": "Art. 645 inc. c CCyC"
         }
       ],
       "documentos": [

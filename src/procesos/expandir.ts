@@ -23,11 +23,14 @@ export function expandirProceso(fuente: ProcesoFuente, fragmentos: FragmentoDef[
     const frag = fragmentos.find(f => f.id === e.incluir);
     if (!frag) throw new Error(`${fuente.id}: la pieza "${e.incluir}" no existe`);
     const copia = reemplazar(frag, e.prefijo, e.pista);
-    for (const et of copia.etapas) {
+    const elegidas = e.etapas ? copia.etapas.filter(et => e.etapas!.includes(et.codigo)) : copia.etapas;
+    if (e.etapas && elegidas.length !== e.etapas.length) throw new Error(`${fuente.id}: la pieza "${e.incluir}" no tiene todas las etapas ${e.etapas.join(', ')}`);
+    for (const et of elegidas) {
       const cond = e.aplica_si && et.aplica_si ? { all: [e.aplica_si, et.aplica_si] } : (e.aplica_si ?? et.aplica_si);
       etapas.push({ ...et, ...(cond ? { aplica_si: cond } : {}) });
     }
-    for (const p of copia.plazos ?? []) plazos.push(p);
+    // Una pieza incluida en partes aporta sus plazos una sola vez.
+    for (const p of copia.plazos ?? []) if (!plazos.some(x => x.codigo === p.codigo)) plazos.push(p);
   }
   return { ...fuente, etapas, plazos };
 }

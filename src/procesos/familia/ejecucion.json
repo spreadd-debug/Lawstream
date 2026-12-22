@@ -52,6 +52,16 @@
       "hito": "Título listo",
       "pasos": [
         {
+          "codigo": "EJ.00",
+          "titulo": "Definir el juzgado competente",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "base": "El juez que dictó la sentencia o homologó el acuerdo (art. 501 CPCCN y CPCC PBA)"
+        },
+        {
           "codigo": "EJ.01",
           "titulo": "Verificar que la sentencia o el acuerdo estén firmes u homologados y sean exigibles",
           "pista": "principal",
@@ -76,7 +86,58 @@
           "origen": "juzgado",
           "requerido": true
         }
-      ]
+      ],
+      "ficha": [
+        {
+          "title": "Partes y tribunal",
+          "icon": "Building2",
+          "fields": [
+            {
+              "key": "partes_info",
+              "label": "Juzgado y expediente",
+              "type": "info",
+              "tone": "info",
+              "body": "El juzgado, la secretaría y el número de expediente se cargan en la pestaña Expediente."
+            },
+            {
+              "key": "conyuge2_nombre",
+              "label": "Otra parte: nombre y apellido",
+              "type": "text"
+            },
+            {
+              "key": "conyuge2_dni",
+              "label": "Otra parte: DNI",
+              "type": "text"
+            },
+            {
+              "key": "conyuge2_domicilio",
+              "label": "Otra parte: domicilio real",
+              "type": "domicilio"
+            },
+            {
+              "key": "conyuge2_abogado",
+              "label": "Abogado de la otra parte",
+              "type": "text"
+            },
+            {
+              "key": "conyuge2_abogado_matricula",
+              "label": "Matrícula del abogado de la otra parte",
+              "type": "matricula"
+            },
+            {
+              "key": "juez_nombre",
+              "label": "Juez o jueza",
+              "type": "text"
+            },
+            {
+              "key": "mp_nombre",
+              "label": "Ministerio Público interviniente (asesoría o defensoría)",
+              "type": "text"
+            }
+          ]
+        }
+      ],
+      "fichaTitulo": "Título"
     },
     {
       "incluir": "ejecucion",

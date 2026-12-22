@@ -53,6 +53,15 @@
       "unidad": "dias_corridos",
       "tipo": "procesal",
       "base": "Ley 26.061 art. 39; art. 607 inc. c CCyC"
+    },
+    {
+      "codigo": "CL.72",
+      "nombre": "Resolución sobre la legalidad (72 horas)",
+      "desde": "cl_fecha_comunicacion",
+      "cantidad": 3,
+      "unidad": "dias_corridos",
+      "tipo": "procesal",
+      "base": "Ley 26.061 art. 40 ⚑"
     }
   ],
   "etapas": [
@@ -63,6 +72,16 @@
       "hito": "Medida controlada",
       "pasos": [
         {
+          "codigo": "CL.00",
+          "titulo": "Definir el juzgado competente",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "base": "Art. 716 CCyC: juez del lugar donde el niño, niña o adolescente tiene su centro de vida"
+        },
+        {
           "codigo": "CL.01",
           "titulo": "Registrar la medida excepcional del organismo administrativo y su fecha",
           "pista": "principal",
@@ -70,7 +89,7 @@
           "tipo": "tarea",
           "prioridad": "crítico",
           "bloquea": true,
-          "base": "PBA: Ley 13.298; CABA: Ley 26.061 art. 40 y Ley 114",
+          "base": "Ley 26.061 arts. 39 y 40 (comunicación en 24 horas); PBA: Ley 13.298 art. 35 bis; CABA: Ley 114",
           "completa_si": {
             "key": "cl_fecha_medida"
           },
@@ -78,6 +97,10 @@
             {
               "key": "cl_fecha_medida",
               "label": "Fecha de la medida"
+            },
+            {
+              "key": "cl_fecha_comunicacion",
+              "label": "Fecha de comunicación al juzgado"
             }
           ]
         },
@@ -115,7 +138,7 @@
           "satisface": [
             {
               "key": "cl_resultado",
-              "label": "Resultado"
+              "label": "Resultado del control"
             }
           ]
         },
@@ -157,6 +180,34 @@
                 "Ilegal",
                 "Modificada"
               ]
+            },
+            {
+              "key": "cl_fecha_comunicacion",
+              "label": "Fecha en que el organismo comunicó la medida al juzgado",
+              "type": "date"
+            }
+          ]
+        },
+        {
+          "title": "Partes y tribunal",
+          "icon": "Building2",
+          "fields": [
+            {
+              "key": "partes_info",
+              "label": "Juzgado y expediente",
+              "type": "info",
+              "tone": "info",
+              "body": "El juzgado, la secretaría y el número de expediente se cargan en la pestaña Expediente."
+            },
+            {
+              "key": "juez_nombre",
+              "label": "Juez o jueza",
+              "type": "text"
+            },
+            {
+              "key": "mp_nombre",
+              "label": "Ministerio Público interviniente (asesoría o defensoría)",
+              "type": "text"
             }
           ]
         }

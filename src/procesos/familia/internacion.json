@@ -52,6 +52,24 @@
       "unidad": "dias_corridos",
       "tipo": "procesal",
       "base": "Ley 26.657 art. 21"
+    },
+    {
+      "codigo": "INT.30",
+      "nombre": "Primer informe periódico del equipo tratante (30 días)",
+      "desde": "int_comunicada",
+      "cantidad": 30,
+      "unidad": "dias_corridos",
+      "tipo": "procesal",
+      "base": "Ley 26.657 art. 24"
+    },
+    {
+      "codigo": "INT.90",
+      "nombre": "Revisión por equipo externo si sigue internada (90 días)",
+      "desde": "int_comunicada",
+      "cantidad": 90,
+      "unidad": "dias_corridos",
+      "tipo": "procesal",
+      "base": "Ley 26.657 art. 24: a los 90 días el juez pide al Órgano de Revisión un equipo interdisciplinario que no haya intervenido ⚑"
     }
   ],
   "etapas": [
@@ -61,6 +79,16 @@
       "pista": "principal",
       "hito": "Internación controlada",
       "pasos": [
+        {
+          "codigo": "INT.00",
+          "titulo": "Definir el juzgado competente",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "base": "Ley 26.657 art. 21: juez del lugar de la internación"
+        },
         {
           "codigo": "INT.01",
           "titulo": "Registrar la comunicación de la internación al juez (dentro de 10 horas)",
@@ -118,6 +146,32 @@
               "label": "Estado"
             }
           ]
+        },
+        {
+          "codigo": "INT.05",
+          "titulo": "Si pasan 90 días, pedir la evaluación del equipo del Órgano de Revisión",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "base": "Ley 26.657 art. 24 ⚑"
+        },
+        {
+          "codigo": "INT.06",
+          "titulo": "Registrar el alta o la externación y comunicarla al juzgado",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "int_estado",
+              "Alta"
+            ]
+          },
+          "base": "Ley 26.657 art. 23: el alta la decide el equipo de salud y se comunica al juez"
         }
       ],
       "documentos": [
@@ -145,6 +199,29 @@
                 "Vigente",
                 "Alta"
               ]
+            }
+          ]
+        },
+        {
+          "title": "Partes y tribunal",
+          "icon": "Building2",
+          "fields": [
+            {
+              "key": "partes_info",
+              "label": "Juzgado y expediente",
+              "type": "info",
+              "tone": "info",
+              "body": "El juzgado, la secretaría y el número de expediente se cargan en la pestaña Expediente."
+            },
+            {
+              "key": "juez_nombre",
+              "label": "Juez o jueza",
+              "type": "text"
+            },
+            {
+              "key": "mp_nombre",
+              "label": "Ministerio Público interviniente (asesoría o defensoría)",
+              "type": "text"
             }
           ]
         }

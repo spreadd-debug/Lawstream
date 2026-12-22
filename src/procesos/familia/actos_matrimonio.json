@@ -68,7 +68,41 @@
       "origen": "caso"
     }
   ],
-  "plazos": [],
+  "plazos": [
+    {
+      "codigo": "AM.VIC",
+      "nombre": "Caducidad de la nulidad por vicio del consentimiento (30 días de convivencia)",
+      "desde": "am_fecha_conocimiento",
+      "cantidad": 30,
+      "unidad": "dias_corridos",
+      "tipo": "caducidad",
+      "base": "Art. 425 inc. c CCyC",
+      "nota": "Caduca si siguen conviviendo 30 días después de conocer el error o de cesar la violencia",
+      "aplica_si": {
+        "eq": [
+          "am_causa_relativa",
+          "Vicio del consentimiento (error, dolo o violencia)"
+        ]
+      }
+    },
+    {
+      "codigo": "AM.CE",
+      "nombre": "Caducidad de la compensación por nulidad (6 meses)",
+      "desde": "am_nulidad_fecha",
+      "cantidad": 6,
+      "unidad": "meses",
+      "tipo": "caducidad",
+      "base": "Art. 428 CCyC, que remite al art. 442 ⚑",
+      "aplica_si": {
+        "in": [
+          "mat_tipo",
+          [
+            "Compensación por nulidad (MAT-07)"
+          ]
+        ]
+      }
+    }
+  ],
   "etapas": [
     {
       "codigo": "AM1",
@@ -76,6 +110,16 @@
       "pista": "principal",
       "hito": "Pedido presentado",
       "pasos": [
+        {
+          "codigo": "AM.00",
+          "titulo": "Definir el juzgado competente",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "base": "Art. 717 CCyC (nulidad: último domicilio conyugal o el del demandado); dispensas y oposición: juez del domicilio de los contrayentes ⚑"
+        },
         {
           "codigo": "AM.01",
           "titulo": "Definir qué se pide",
@@ -221,6 +265,162 @@
             ]
           },
           "base": "Art. 423 CCyC"
+        },
+        {
+          "codigo": "AM.04b",
+          "titulo": "Deducir la oposición ante el oficial del Registro Civil antes de la celebración, por escrito y con la prueba",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "mat_tipo",
+              [
+                "Oposición a la celebración (MAT-04)"
+              ]
+            ]
+          },
+          "base": "Arts. 410 a 412 CCyC",
+          "ayuda": "Si el oficial no la acepta por sí, remite lo actuado al juez, que resuelve por el trámite más breve (art. 413)."
+        },
+        {
+          "codigo": "AM.06b",
+          "titulo": "Definir la causa de la nulidad relativa y controlar quién puede pedirla y hasta cuándo",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "mat_tipo",
+              [
+                "Nulidad relativa (MAT-06)"
+              ]
+            ]
+          },
+          "completa_si": {
+            "key": "am_causa_relativa"
+          },
+          "satisface": [
+            {
+              "key": "am_causa_relativa",
+              "label": "Causa"
+            }
+          ],
+          "base": "Art. 425 CCyC",
+          "ayuda": "Por vicio del consentimiento solo la pide el cónyuge que lo sufrió, y caduca si convivieron 30 días después de conocer el error o de cesar la violencia."
+        },
+        {
+          "codigo": "AM.07b",
+          "titulo": "Controlar los 6 meses desde la sentencia de nulidad para pedir la compensación",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "mat_tipo",
+              [
+                "Compensación por nulidad (MAT-07)"
+              ]
+            ]
+          },
+          "completa_si": {
+            "key": "am_nulidad_fecha"
+          },
+          "satisface": [
+            {
+              "key": "am_nulidad_fecha",
+              "label": "Fecha de la sentencia de nulidad"
+            }
+          ],
+          "base": "Art. 428 CCyC, que remite a los arts. 441 y 442 ⚑"
+        },
+        {
+          "codigo": "AM.08b",
+          "titulo": "Ofrecer testigos y pedir al Registro Civil el informe de que no hay acta",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "mat_tipo",
+              [
+                "Prueba supletoria del matrimonio (MAT-08)"
+              ]
+            ]
+          },
+          "base": "Art. 423 CCyC"
+        },
+        {
+          "codigo": "AM.PRES.c",
+          "titulo": "Presentar el pedido por el Portal del PJN y pagar el bono de derecho fijo del CPACF",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "all": [
+              {
+                "eq": [
+                  "jurisdiccion",
+                  "CABA"
+                ]
+              },
+              {
+                "in": [
+                  "mat_tipo",
+                  [
+                    "Dispensa por edad (MAT-01)",
+                    "Autorización supletoria 16 y 17 años (MAT-02)",
+                    "Dispensa por salud mental (MAT-03)",
+                    "Prueba supletoria del matrimonio (MAT-08)"
+                  ]
+                ]
+              }
+            ]
+          },
+          "base": "Ley 23.187 (bono CPACF); Ley 23.898 art. 13 inc. i (tasa: exentas las cuestiones de familia no patrimoniales)",
+          "ayuda": "Si ya hay una causa de familia entre las mismas personas, pedir que se radique en ese juzgado (conexidad)."
+        },
+        {
+          "codigo": "AM.PRES.p",
+          "titulo": "Presentar el pedido en la Receptoría General de Expedientes y pagar el Bono Ley 8480 y los aportes a la Caja",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "all": [
+              {
+                "eq": [
+                  "jurisdiccion",
+                  "PBA"
+                ]
+              },
+              {
+                "in": [
+                  "mat_tipo",
+                  [
+                    "Dispensa por edad (MAT-01)",
+                    "Autorización supletoria 16 y 17 años (MAT-02)",
+                    "Dispensa por salud mental (MAT-03)",
+                    "Prueba supletoria del matrimonio (MAT-08)"
+                  ]
+                ]
+              }
+            ]
+          },
+          "base": "Arts. 829 y 830 CPCC PBA; Leyes 8480 y 6716",
+          "ayuda": "Si ya hay una causa de familia entre las mismas personas, se radica en ese juzgado. Verificar si corresponde tasa de justicia."
         }
       ],
       "documentos": [
@@ -249,6 +449,80 @@
                 "Compensación por nulidad (MAT-07)",
                 "Prueba supletoria del matrimonio (MAT-08)"
               ]
+            }
+          ]
+        },
+        {
+          "title": "Datos del pedido",
+          "icon": "FileText",
+          "fields": [
+            {
+              "key": "am_causa_relativa",
+              "label": "Causa de la nulidad relativa",
+              "type": "select",
+              "options": [
+                "Falta de edad nupcial",
+                "Falta de salud mental",
+                "Vicio del consentimiento (error, dolo o violencia)"
+              ]
+            },
+            {
+              "key": "am_fecha_conocimiento",
+              "label": "Fecha en que conoció el error o cesó la violencia",
+              "type": "date"
+            },
+            {
+              "key": "am_nulidad_fecha",
+              "label": "Fecha de la sentencia de nulidad (para la compensación)",
+              "type": "date"
+            }
+          ]
+        },
+        {
+          "title": "Partes y tribunal",
+          "icon": "Building2",
+          "fields": [
+            {
+              "key": "partes_info",
+              "label": "Juzgado y expediente",
+              "type": "info",
+              "tone": "info",
+              "body": "El juzgado, la secretaría y el número de expediente se cargan en la pestaña Expediente."
+            },
+            {
+              "key": "conyuge2_nombre",
+              "label": "Otra parte: nombre y apellido",
+              "type": "text"
+            },
+            {
+              "key": "conyuge2_dni",
+              "label": "Otra parte: DNI",
+              "type": "text"
+            },
+            {
+              "key": "conyuge2_domicilio",
+              "label": "Otra parte: domicilio real",
+              "type": "domicilio"
+            },
+            {
+              "key": "conyuge2_abogado",
+              "label": "Abogado de la otra parte",
+              "type": "text"
+            },
+            {
+              "key": "conyuge2_abogado_matricula",
+              "label": "Matrícula del abogado de la otra parte",
+              "type": "matricula"
+            },
+            {
+              "key": "juez_nombre",
+              "label": "Juez o jueza",
+              "type": "text"
+            },
+            {
+              "key": "mp_nombre",
+              "label": "Ministerio Público interviniente (asesoría o defensoría)",
+              "type": "text"
             }
           ]
         }
@@ -318,7 +592,7 @@
         },
         {
           "codigo": "AM.12",
-          "titulo": "Comunicar al Registro Civil",
+          "titulo": "Comunicar la resolución al Registro Civil (dispensa, autorización o anotación de la nulidad)",
           "pista": "principal",
           "quien": "abogado",
           "tipo": "tarea",
@@ -356,6 +630,39 @@
             ]
           },
           "subproceso": "PAT-07"
+        },
+        {
+          "codigo": "AM.14",
+          "titulo": "Si se anuló, evaluar la compensación para el cónyuge de buena fe (MAT-07)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "aplica_si": {
+            "all": [
+              {
+                "in": [
+                  "mat_tipo",
+                  [
+                    "Nulidad absoluta (MAT-05)",
+                    "Nulidad relativa (MAT-06)"
+                  ]
+                ]
+              },
+              {
+                "in": [
+                  "am_sentencia_resultado",
+                  [
+                    "Hace lugar",
+                    "Hace lugar en parte"
+                  ]
+                ]
+              }
+            ]
+          },
+          "base": "Arts. 428 a 430 CCyC",
+          "subproceso": "MAT-07"
         }
       ],
       "documentos": [],

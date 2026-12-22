@@ -239,6 +239,12 @@
               "jurisdicciones": [
                 "PBA"
               ]
+            },
+            {
+              "key": "hijos_menores",
+              "label": "Cantidad de hijos menores de edad",
+              "type": "number",
+              "placeholder": "0"
             }
           ]
         },

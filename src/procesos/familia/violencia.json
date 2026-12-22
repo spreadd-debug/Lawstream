@@ -108,6 +108,16 @@
       "hito": "Denuncia presentada",
       "pasos": [
         {
+          "codigo": "VIO.00",
+          "titulo": "Definir el juzgado competente",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "base": "PBA: Juzgado de Familia o de Paz del domicilio de la víctima (Ley 12.569 art. 6); CABA: juzgado nacional civil con competencia en familia (Ley 24.417)"
+        },
+        {
           "codigo": "VIO.01",
           "titulo": "Evaluar el riesgo y la urgencia con la persona afectada; si hay peligro inmediato, llamar al 911",
           "pista": "principal",
@@ -167,6 +177,32 @@
             ]
           },
           "base": "Ley 24.417; Acordada CSJN 33/2004 ⚑"
+        },
+        {
+          "codigo": "VIO.03c2",
+          "titulo": "Pedir copia del informe de riesgo de la OVD y verificar a qué juzgado se derivó",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "aplica_si": {
+            "eq": [
+              "jurisdiccion",
+              "CABA"
+            ]
+          },
+          "base": "Acordada CSJN 33/2004 ⚑"
+        },
+        {
+          "codigo": "VIO.03b",
+          "titulo": "Verificar si hay una causa penal por los mismos hechos y coordinar las medidas",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "base": "Ley 26.485 art. 42 y ss.; Ley 12.569 art. 7 bis ⚑"
         },
         {
           "codigo": "VIO.04",
@@ -232,6 +268,54 @@
               "type": "number"
             }
           ]
+        },
+        {
+          "title": "Partes y tribunal",
+          "icon": "Building2",
+          "fields": [
+            {
+              "key": "partes_info",
+              "label": "Juzgado y expediente",
+              "type": "info",
+              "tone": "info",
+              "body": "El juzgado, la secretaría y el número de expediente se cargan en la pestaña Expediente."
+            },
+            {
+              "key": "conyuge2_nombre",
+              "label": "Otra parte: nombre y apellido",
+              "type": "text"
+            },
+            {
+              "key": "conyuge2_dni",
+              "label": "Otra parte: DNI",
+              "type": "text"
+            },
+            {
+              "key": "conyuge2_domicilio",
+              "label": "Otra parte: domicilio real",
+              "type": "domicilio"
+            },
+            {
+              "key": "conyuge2_abogado",
+              "label": "Abogado de la otra parte",
+              "type": "text"
+            },
+            {
+              "key": "conyuge2_abogado_matricula",
+              "label": "Matrícula del abogado de la otra parte",
+              "type": "matricula"
+            },
+            {
+              "key": "juez_nombre",
+              "label": "Juez o jueza",
+              "type": "text"
+            },
+            {
+              "key": "mp_nombre",
+              "label": "Ministerio Público interviniente (asesoría o defensoría)",
+              "type": "text"
+            }
+          ]
         }
       ],
       "fichaTitulo": "Violencia"
@@ -275,10 +359,24 @@
           },
           "satisface": [
             {
+              "key": "vio_fecha_medidas",
+              "label": "Fecha de las medidas"
+            },
+            {
               "key": "vio_duracion_dias",
               "label": "Duración (días)"
             }
           ]
+        },
+        {
+          "codigo": "VIO.07b",
+          "titulo": "Si el riesgo es alto, pedir botón antipánico o dispositivo de geolocalización",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "base": "Ley 26.485 art. 26 ⚑ disponibilidad según la jurisdicción"
         },
         {
           "codigo": "VIO.08",
