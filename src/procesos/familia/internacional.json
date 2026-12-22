@@ -1,0 +1,373 @@
+{
+  "$schema": "proceso-v1",
+  "id": "internacional",
+  "acciones": [
+    "TRA-09",
+    "TRA-10",
+    "TRA-11",
+    "TRA-12",
+    "TRA-13",
+    "TRA-14"
+  ],
+  "version": 1,
+  "nombre": "Internacional y otras acciones",
+  "rama": "Familia",
+  "subtipo": "Internacional y otras acciones",
+  "via": "Ordinaria",
+  "jurisdicciones": [
+    "CABA",
+    "PBA"
+  ],
+  "plantillasLegacy": {
+    "CABA": "proc-internacional-caba",
+    "PBA": "proc-internacional-pba"
+  },
+  "etapaInicial": "Pedido",
+  "fechaSeguimientoSugeridaDays": 7,
+  "prioridadSugerida": "Media",
+  "descripcion": {
+    "CABA": "Internacional y otras acciones",
+    "PBA": "Internacional y otras acciones"
+  },
+  "notasOperativas": {},
+  "pistas": [
+    {
+      "codigo": "principal",
+      "nombre": "Internacional y otras acciones"
+    }
+  ],
+  "decisiones": [
+    {
+      "codigo": "I1",
+      "pregunta": "¿Qué se pide?",
+      "variable": "int_tipo",
+      "opciones": [
+        "Restitución internacional (TRA-09)",
+        "Reintegro dentro del país (TRA-10)",
+        "Exequátur (TRA-11)",
+        "Exhorto internacional (TRA-12)",
+        "Intereses difusos de NNyA (TRA-13)",
+        "Daños en relaciones de familia (TRA-14)"
+      ]
+    }
+  ],
+  "variables": [
+    {
+      "key": "jurisdiccion",
+      "tipo": "select",
+      "opciones": [
+        "CABA",
+        "PBA"
+      ],
+      "origen": "caso"
+    }
+  ],
+  "plazos": [
+    {
+      "codigo": "IN.1A",
+      "nombre": "Un año desde el traslado o la retención (restitución inmediata)",
+      "desde": "int_fecha_traslado",
+      "cantidad": 12,
+      "unidad": "meses",
+      "tipo": "caducidad",
+      "base": "Convención de La Haya de 1980 art. 12",
+      "aplica_si": {
+        "in": [
+          "int_tipo",
+          [
+            "Restitución internacional (TRA-09)"
+          ]
+        ]
+      }
+    }
+  ],
+  "etapas": [
+    {
+      "codigo": "IN1",
+      "nombre": "Pedido",
+      "pista": "principal",
+      "hito": "Pedido presentado",
+      "pasos": [
+        {
+          "codigo": "IN.01",
+          "titulo": "Definir qué se pide",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "decision",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "decision": "I1",
+          "completa_si": {
+            "key": "int_tipo"
+          },
+          "satisface": [
+            {
+              "key": "int_tipo",
+              "label": "Qué se pide"
+            }
+          ]
+        },
+        {
+          "codigo": "IN.02",
+          "titulo": "Registrar la fecha del traslado o la retención: dentro de 1 año la restitución es inmediata",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "int_tipo",
+              [
+                "Restitución internacional (TRA-09)"
+              ]
+            ]
+          },
+          "base": "Convención de La Haya de 1980 art. 12; CCyC art. 2642",
+          "completa_si": {
+            "key": "int_fecha_traslado"
+          },
+          "satisface": [
+            {
+              "key": "int_fecha_traslado",
+              "label": "Fecha del traslado o retención"
+            }
+          ]
+        },
+        {
+          "codigo": "IN.03",
+          "titulo": "Contactar a la Autoridad Central (Cancillería) y acompañar la prueba de la residencia habitual",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "int_tipo",
+              [
+                "Restitución internacional (TRA-09)"
+              ]
+            ]
+          },
+          "ayuda": "El proceso es urgente y solo discute la restitución, no el cuidado."
+        },
+        {
+          "codigo": "IN.04",
+          "titulo": "Pedir el reintegro como protección de persona o cautelar",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "int_tipo",
+              [
+                "Reintegro dentro del país (TRA-10)"
+              ]
+            ]
+          },
+          "base": "CPCC arts. 234 a 237; arts. 645 y 721 CCyC",
+          "subproceso": "TRA-05"
+        },
+        {
+          "codigo": "IN.05",
+          "titulo": "Acompañar la sentencia extranjera legalizada o apostillada y traducida, y acreditar que está firme",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "int_tipo",
+              [
+                "Exequátur (TRA-11)"
+              ]
+            ]
+          },
+          "base": "CPCCN arts. 517 a 519; art. 827 inc. s CPCC PBA; CCyC arts. 2637 y 2638"
+        },
+        {
+          "codigo": "IN.06",
+          "titulo": "Redactar el exhorto o contestar el recibido por la vía de cooperación",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "int_tipo",
+              [
+                "Exhorto internacional (TRA-12)"
+              ]
+            ]
+          },
+          "base": "CCyC arts. 2611 y 2612"
+        },
+        {
+          "codigo": "IN.07",
+          "titulo": "Identificar el grupo de NNyA afectado y el derecho colectivo",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "int_tipo",
+              [
+                "Intereses difusos de NNyA (TRA-13)"
+              ]
+            ]
+          },
+          "base": "Art. 827 inc. w CPCC PBA"
+        },
+        {
+          "codigo": "IN.08",
+          "titulo": "Acreditar el daño causado en la relación familiar y su cuantía",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "int_tipo",
+              [
+                "Daños en relaciones de familia (TRA-14)"
+              ]
+            ]
+          },
+          "base": "Arts. 1716 y ss. CCyC"
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Documentación de base",
+          "origen": "cliente",
+          "requerido": true
+        }
+      ],
+      "ficha": [
+        {
+          "title": "Pedido",
+          "icon": "FileText",
+          "fields": [
+            {
+              "key": "int_tipo",
+              "label": "Qué se pide",
+              "type": "select",
+              "options": [
+                "Restitución internacional (TRA-09)",
+                "Reintegro dentro del país (TRA-10)",
+                "Exequátur (TRA-11)",
+                "Exhorto internacional (TRA-12)",
+                "Intereses difusos de NNyA (TRA-13)",
+                "Daños en relaciones de familia (TRA-14)"
+              ]
+            },
+            {
+              "key": "int_fecha_traslado",
+              "label": "Fecha del traslado o retención",
+              "type": "date"
+            }
+          ]
+        }
+      ],
+      "fichaTitulo": "Pedido"
+    },
+    {
+      "incluir": "juicio",
+      "prefijo": "IN",
+      "pista": "principal",
+      "aplica_si": {
+        "in": [
+          "int_tipo",
+          [
+            "Intereses difusos de NNyA (TRA-13)",
+            "Daños en relaciones de familia (TRA-14)"
+          ]
+        ]
+      }
+    },
+    {
+      "codigo": "IN9",
+      "nombre": "Resolución",
+      "pista": "principal",
+      "hito": "Resuelto",
+      "pasos": [
+        {
+          "codigo": "IN.10",
+          "titulo": "Seguir el dictamen del Ministerio Público",
+          "pista": "principal",
+          "quien": "ministerio_publico",
+          "tipo": "espera",
+          "prioridad": "crítico",
+          "bloquea": false,
+          "ayuda": "PBA: Asesoría de Incapaces o Fiscalía. CABA: Defensoría de Menores e Incapaces o Fiscalía (art. 103 CCyC)."
+        },
+        {
+          "codigo": "IN.11",
+          "titulo": "Registrar la resolución y ejecutarla (restitución, inscripción o cumplimiento del exhorto)",
+          "pista": "principal",
+          "quien": "juzgado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "not": {
+              "in": [
+                "int_tipo",
+                [
+                  "Intereses difusos de NNyA (TRA-13)",
+                  "Daños en relaciones de familia (TRA-14)"
+                ]
+              ]
+            }
+          },
+          "completa_si": {
+            "key": "in_resolucion"
+          },
+          "satisface": [
+            {
+              "key": "in_resolucion",
+              "label": "Resolución"
+            }
+          ]
+        }
+      ],
+      "documentos": [],
+      "ficha": [
+        {
+          "title": "Resolución",
+          "icon": "FileText",
+          "fields": [
+            {
+              "key": "in_resolucion",
+              "label": "Resolución",
+              "type": "select",
+              "options": [
+                "Hace lugar",
+                "Rechaza"
+              ]
+            }
+          ]
+        }
+      ],
+      "fichaTitulo": "Resolución"
+    }
+  ],
+  "legacy": {
+    "nombre": {
+      "CABA": "Internacional y otras acciones (CABA)",
+      "PBA": "Internacional y otras acciones (PBA)"
+    },
+    "checklistBase": [],
+    "documentosBase": [],
+    "bloqueantesTipicos": [],
+    "proximaAccionSugerida": "Revisar la documentación del cliente"
+  }
+}

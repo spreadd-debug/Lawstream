@@ -1,0 +1,348 @@
+{
+  "$schema": "proceso-v1",
+  "id": "capacidad",
+  "acciones": [
+    "CAP-01",
+    "CAP-02",
+    "CAP-03",
+    "CAP-04",
+    "CAP-05",
+    "CAP-06",
+    "CAP-07"
+  ],
+  "version": 1,
+  "nombre": "Capacidad, apoyos e inhabilitación",
+  "rama": "Familia",
+  "subtipo": "Capacidad",
+  "via": "Especial",
+  "jurisdicciones": [
+    "CABA",
+    "PBA"
+  ],
+  "plantillasLegacy": {
+    "CABA": "proc-capacidad-caba",
+    "PBA": "proc-capacidad-pba"
+  },
+  "etapaInicial": "Inicio",
+  "fechaSeguimientoSugeridaDays": 7,
+  "prioridadSugerida": "Media",
+  "descripcion": {
+    "CABA": "Capacidad, apoyos e inhabilitación",
+    "PBA": "Capacidad, apoyos e inhabilitación"
+  },
+  "notasOperativas": {
+    "CABA": "Excluida de la mediación (Ley 26.589 art. 5). CPCCN arts. 624 a 637.",
+    "PBA": "Juzgado de Familia."
+  },
+  "pistas": [
+    {
+      "codigo": "principal",
+      "nombre": "Capacidad, apoyos e inhabilitación"
+    }
+  ],
+  "decisiones": [
+    {
+      "codigo": "C1",
+      "pregunta": "¿Qué se pide sobre la capacidad?",
+      "variable": "cap_tipo",
+      "opciones": [
+        "Restricción de la capacidad (CAP-01)",
+        "Declaración de incapacidad (CAP-02)",
+        "Apoyos (CAP-03)",
+        "Revisión de la sentencia (CAP-04)",
+        "Cese de la restricción (CAP-05)",
+        "Inhabilitación por prodigalidad (CAP-06)",
+        "Cese de la inhabilitación (CAP-07)"
+      ]
+    }
+  ],
+  "variables": [
+    {
+      "key": "jurisdiccion",
+      "tipo": "select",
+      "opciones": [
+        "CABA",
+        "PBA"
+      ],
+      "origen": "caso"
+    }
+  ],
+  "plazos": [
+    {
+      "codigo": "CAP.REV",
+      "nombre": "Revisión obligatoria de la sentencia de capacidad (máximo 3 años)",
+      "desde": "cap_sentencia_fecha",
+      "cantidad": 36,
+      "unidad": "meses",
+      "tipo": "procesal",
+      "base": "Art. 40 CCyC",
+      "aplica_si": {
+        "in": [
+          "cap_tipo",
+          [
+            "Restricción de la capacidad (CAP-01)",
+            "Declaración de incapacidad (CAP-02)",
+            "Revisión de la sentencia (CAP-04)"
+          ]
+        ]
+      }
+    }
+  ],
+  "etapas": [
+    {
+      "codigo": "CAP1",
+      "nombre": "Inicio",
+      "pista": "principal",
+      "hito": "Pedido presentado",
+      "pasos": [
+        {
+          "codigo": "CAP.01",
+          "titulo": "Definir qué se pide",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "decision",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "decision": "C1",
+          "completa_si": {
+            "key": "cap_tipo"
+          },
+          "satisface": [
+            {
+              "key": "cap_tipo",
+              "label": "Qué se pide"
+            }
+          ]
+        },
+        {
+          "codigo": "CAP.02",
+          "titulo": "Verificar la legitimación: la persona, cónyuge o conviviente, parientes hasta el cuarto grado, Ministerio Público",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Art. 33 CCyC"
+        },
+        {
+          "codigo": "CAP.03",
+          "titulo": "Acompañar certificado médico o informe interdisciplinario",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Arts. 31 y 37 CCyC"
+        },
+        {
+          "codigo": "CAP.04",
+          "titulo": "Proponer apoyos y sus funciones",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "cap_tipo",
+              [
+                "Restricción de la capacidad (CAP-01)",
+                "Apoyos (CAP-03)"
+              ]
+            ]
+          },
+          "base": "Art. 43 CCyC"
+        },
+        {
+          "codigo": "CAP.05",
+          "titulo": "Acreditar la dilapidación que expone a la familia a la pérdida del patrimonio",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "cap_tipo",
+              [
+                "Inhabilitación por prodigalidad (CAP-06)",
+                "Cese de la inhabilitación (CAP-07)"
+              ]
+            ]
+          },
+          "base": "Art. 48 CCyC"
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Certificado médico",
+          "origen": "cliente",
+          "requerido": true
+        },
+        {
+          "nombre": "DNI y partidas",
+          "origen": "cliente",
+          "requerido": true
+        }
+      ],
+      "ficha": [
+        {
+          "title": "Capacidad",
+          "icon": "FileText",
+          "fields": [
+            {
+              "key": "cap_tipo",
+              "label": "Qué se pide",
+              "type": "select",
+              "options": [
+                "Restricción de la capacidad (CAP-01)",
+                "Declaración de incapacidad (CAP-02)",
+                "Apoyos (CAP-03)",
+                "Revisión de la sentencia (CAP-04)",
+                "Cese de la restricción (CAP-05)",
+                "Inhabilitación por prodigalidad (CAP-06)",
+                "Cese de la inhabilitación (CAP-07)"
+              ]
+            },
+            {
+              "key": "cap_sentencia_fecha",
+              "label": "Fecha de la sentencia",
+              "type": "date"
+            }
+          ]
+        }
+      ],
+      "fichaTitulo": "Capacidad"
+    },
+    {
+      "codigo": "CAP2",
+      "nombre": "Proceso",
+      "pista": "principal",
+      "hito": "Prueba producida",
+      "pasos": [
+        {
+          "codigo": "CAP.10",
+          "titulo": "Garantizar que la persona participe con abogado propio (o se le designa uno)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Art. 36 CCyC"
+        },
+        {
+          "codigo": "CAP.11",
+          "titulo": "Entrevista personal del juez con la persona",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "audiencia",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Art. 35 CCyC"
+        },
+        {
+          "codigo": "CAP.12",
+          "titulo": "Seguir el dictamen del equipo interdisciplinario",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "espera",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Art. 37 CCyC"
+        },
+        {
+          "codigo": "CAP.13",
+          "titulo": "Seguir el dictamen del Ministerio Público",
+          "pista": "principal",
+          "quien": "ministerio_publico",
+          "tipo": "espera",
+          "prioridad": "crítico",
+          "bloquea": false,
+          "ayuda": "PBA: Asesoría de Incapaces o Fiscalía. CABA: Defensoría de Menores e Incapaces o Fiscalía (art. 103 CCyC)."
+        },
+        {
+          "codigo": "CAP.14",
+          "titulo": "Pedir medidas cautelares para proteger a la persona o sus bienes durante el proceso",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "opcional",
+          "bloquea": false,
+          "base": "Art. 34 CCyC"
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Dictamen interdisciplinario",
+          "origen": "perito",
+          "requerido": false,
+          "categoria": "pericia"
+        }
+      ]
+    },
+    {
+      "codigo": "CAP3",
+      "nombre": "Sentencia",
+      "pista": "principal",
+      "hito": "Sentencia inscripta",
+      "pasos": [
+        {
+          "codigo": "CAP.20",
+          "titulo": "Registrar la sentencia: actos restringidos, apoyos o curador, y plazo de revisión",
+          "pista": "principal",
+          "quien": "juzgado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Arts. 37 y 38 CCyC",
+          "completa_si": {
+            "key": "cap_sentencia_fecha"
+          },
+          "satisface": [
+            {
+              "key": "cap_sentencia_fecha",
+              "label": "Fecha de la sentencia"
+            }
+          ]
+        },
+        {
+          "codigo": "CAP.21",
+          "titulo": "Inscribir la sentencia al margen de la partida de nacimiento",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Art. 39 CCyC"
+        },
+        {
+          "codigo": "CAP.22",
+          "titulo": "Aceptación del cargo de apoyo o curador y rendiciones que fije el juez",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Sentencia",
+          "origen": "juzgado",
+          "requerido": true,
+          "categoria": "sentencia"
+        }
+      ]
+    }
+  ],
+  "legacy": {
+    "nombre": {
+      "CABA": "Capacidad, apoyos e inhabilitación (CABA)",
+      "PBA": "Capacidad, apoyos e inhabilitación (PBA)"
+    },
+    "checklistBase": [],
+    "documentosBase": [],
+    "bloqueantesTipicos": [],
+    "proximaAccionSugerida": "Revisar la documentación del cliente"
+  }
+}

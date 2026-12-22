@@ -2128,11 +2128,21 @@ export const MATTER_TEMPLATES: MatterTemplate[] = [
  *  variante del template se usa, ya que el flujo procesal difiere. */
 export function findTemplate(rama: string, subtipo?: string, jurisdiccion?: string): MatterTemplate | undefined {
   if (subtipo) {
-    const sub = subtipo.toLowerCase();
+    const sub = subtipo.toLowerCase().trim();
+    const jurDe = (j: string) => (j.toUpperCase().includes('PBA') || j.toLowerCase().includes('provincia') ? 'PBA' : j.toUpperCase());
+    // Primero, nombre de subtipo idéntico: así "Alimentos" no toma
+    // "Alimentos provisorios (filiación)" ni "Ejecución de alimentos".
+    const iguales = MATTER_TEMPLATES.filter(t => t.rama === rama && t.subtipo.toLowerCase().trim() === sub);
+    if (iguales.length) {
+      if (jurisdiccion) {
+        const conJur = iguales.find(t => t.jurisdiccion === jurDe(jurisdiccion));
+        if (conJur) return conJur;
+      }
+      return iguales[0];
+    }
     // Si hay jurisdicción, buscar match exacto (rama + subtipo + jurisdiccion)
     if (jurisdiccion) {
-      const jur = jurisdiccion.toUpperCase().includes('PBA') || jurisdiccion.toLowerCase().includes('provincia')
-        ? 'PBA' : jurisdiccion.toUpperCase();
+      const jur = jurDe(jurisdiccion);
       const exactMatch = MATTER_TEMPLATES.find(
         t => t.rama === rama
           && t.subtipo.toLowerCase().includes(sub)

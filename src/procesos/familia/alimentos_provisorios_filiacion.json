@@ -1,0 +1,126 @@
+{
+  "$schema": "proceso-v1",
+  "id": "alimentos_provisorios_filiacion",
+  "acciones": [
+    "FIL-03"
+  ],
+  "version": 1,
+  "nombre": "Alimentos provisorios en filiación",
+  "rama": "Familia",
+  "subtipo": "Alimentos provisorios (filiación)",
+  "via": "Urgente",
+  "jurisdicciones": [
+    "CABA",
+    "PBA"
+  ],
+  "plantillasLegacy": {
+    "CABA": "proc-alimentos_provisorios_filiacion-caba",
+    "PBA": "proc-alimentos_provisorios_filiacion-pba"
+  },
+  "etapaInicial": "Pedido",
+  "fechaSeguimientoSugeridaDays": 7,
+  "prioridadSugerida": "Media",
+  "descripcion": {
+    "CABA": "Alimentos provisorios en filiación",
+    "PBA": "Alimentos provisorios en filiación"
+  },
+  "notasOperativas": {},
+  "pistas": [
+    {
+      "codigo": "principal",
+      "nombre": "Alimentos provisorios en filiación"
+    }
+  ],
+  "decisiones": [],
+  "variables": [
+    {
+      "key": "jurisdiccion",
+      "tipo": "select",
+      "opciones": [
+        "CABA",
+        "PBA"
+      ],
+      "origen": "caso"
+    }
+  ],
+  "plazos": [],
+  "etapas": [
+    {
+      "codigo": "AP1",
+      "nombre": "Pedido",
+      "pista": "principal",
+      "hito": "Cuota provisoria fijada",
+      "pasos": [
+        {
+          "codigo": "AP.01",
+          "titulo": "Acreditar sumariamente el vínculo invocado (antes o durante el juicio de filiación)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Arts. 586 y 664 CCyC"
+        },
+        {
+          "codigo": "AP.02",
+          "titulo": "Pedir la cuota provisoria; si es antes de la demanda, el juez fija plazo para iniciarla",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "escrito",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Art. 586 CCyC"
+        },
+        {
+          "codigo": "AP.03",
+          "titulo": "Registrar la cuota fijada y cargarla en Hijos > Cuotas",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "completa_si": {
+            "key": "ap_cuota"
+          },
+          "satisface": [
+            {
+              "key": "ap_cuota",
+              "label": "Cuota provisoria"
+            }
+          ]
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Prueba sumaria del vínculo",
+          "origen": "cliente",
+          "requerido": true
+        }
+      ],
+      "ficha": [
+        {
+          "title": "Cuota",
+          "icon": "FileText",
+          "fields": [
+            {
+              "key": "ap_cuota",
+              "label": "Cuota provisoria",
+              "type": "money"
+            }
+          ]
+        }
+      ],
+      "fichaTitulo": "Pedido"
+    }
+  ],
+  "legacy": {
+    "nombre": {
+      "CABA": "Alimentos provisorios en filiación (CABA)",
+      "PBA": "Alimentos provisorios en filiación (PBA)"
+    },
+    "checklistBase": [],
+    "documentosBase": [],
+    "bloqueantesTipicos": [],
+    "proximaAccionSugerida": "Revisar la documentación del cliente"
+  }
+}

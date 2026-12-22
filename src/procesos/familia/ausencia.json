@@ -1,0 +1,263 @@
+{
+  "$schema": "proceso-v1",
+  "id": "ausencia",
+  "acciones": [
+    "CAP-09",
+    "CAP-10"
+  ],
+  "version": 1,
+  "nombre": "Ausencia y presunción de fallecimiento",
+  "rama": "Familia",
+  "subtipo": "Ausencia",
+  "via": "Especial",
+  "jurisdicciones": [
+    "CABA",
+    "PBA"
+  ],
+  "plantillasLegacy": {
+    "CABA": "proc-ausencia-caba",
+    "PBA": "proc-ausencia-pba"
+  },
+  "etapaInicial": "Pedido",
+  "fechaSeguimientoSugeridaDays": 7,
+  "prioridadSugerida": "Media",
+  "descripcion": {
+    "CABA": "Ausencia y presunción de fallecimiento",
+    "PBA": "Ausencia y presunción de fallecimiento"
+  },
+  "notasOperativas": {
+    "PBA": "⚑ Verificar si la competencia es del Juzgado de Familia o del Civil y Comercial en cada departamento.",
+    "CABA": "Juzgado civil con competencia en estado y capacidad."
+  },
+  "pistas": [
+    {
+      "codigo": "principal",
+      "nombre": "Ausencia y presunción de fallecimiento"
+    }
+  ],
+  "decisiones": [
+    {
+      "codigo": "AU1",
+      "pregunta": "¿Ausencia simple o presunción de fallecimiento?",
+      "variable": "aus_tipo",
+      "opciones": [
+        "Ausencia simple (CAP-09)",
+        "Presunción de fallecimiento (CAP-10)"
+      ]
+    }
+  ],
+  "variables": [
+    {
+      "key": "jurisdiccion",
+      "tipo": "select",
+      "opciones": [
+        "CABA",
+        "PBA"
+      ],
+      "origen": "caso"
+    }
+  ],
+  "plazos": [
+    {
+      "codigo": "AUS.ED",
+      "nombre": "Fin de los 6 meses de edictos",
+      "desde": "aus_primer_edicto",
+      "cantidad": 6,
+      "unidad": "meses",
+      "tipo": "procesal",
+      "base": "Art. 88 CCyC",
+      "aplica_si": {
+        "eq": [
+          "aus_tipo",
+          "Presunción de fallecimiento (CAP-10)"
+        ]
+      }
+    }
+  ],
+  "etapas": [
+    {
+      "codigo": "AUS1",
+      "nombre": "Pedido",
+      "pista": "principal",
+      "hito": "Pedido presentado",
+      "pasos": [
+        {
+          "codigo": "AUS.01",
+          "titulo": "Definir qué se pide",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "decision",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "decision": "AU1",
+          "completa_si": {
+            "key": "aus_tipo"
+          },
+          "satisface": [
+            {
+              "key": "aus_tipo",
+              "label": "Qué se pide"
+            }
+          ]
+        },
+        {
+          "codigo": "AUS.02",
+          "titulo": "Acreditar la desaparición, la falta de noticias y los bienes que necesitan administración",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "aus_tipo",
+              "Ausencia simple (CAP-09)"
+            ]
+          },
+          "base": "Arts. 79 a 81 CCyC"
+        },
+        {
+          "codigo": "AUS.03",
+          "titulo": "Acreditar 3 años sin noticias (o los plazos menores de casos extraordinarios)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "aus_tipo",
+              "Presunción de fallecimiento (CAP-10)"
+            ]
+          },
+          "base": "Arts. 85 y 86 CCyC"
+        },
+        {
+          "codigo": "AUS.04",
+          "titulo": "Publicar edictos (en presunción de fallecimiento, una vez por mes durante 6 meses)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Arts. 81 y 88 CCyC",
+          "completa_si": {
+            "key": "aus_primer_edicto"
+          },
+          "satisface": [
+            {
+              "key": "aus_primer_edicto",
+              "label": "Fecha del primer edicto"
+            }
+          ]
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Prueba de la desaparición",
+          "origen": "cliente",
+          "requerido": true
+        }
+      ],
+      "ficha": [
+        {
+          "title": "Ausencia",
+          "icon": "FileText",
+          "fields": [
+            {
+              "key": "aus_tipo",
+              "label": "Qué se pide",
+              "type": "select",
+              "options": [
+                "Ausencia simple (CAP-09)",
+                "Presunción de fallecimiento (CAP-10)"
+              ]
+            },
+            {
+              "key": "aus_primer_edicto",
+              "label": "Fecha del primer edicto",
+              "type": "date"
+            }
+          ]
+        }
+      ],
+      "fichaTitulo": "Pedido"
+    },
+    {
+      "codigo": "AUS2",
+      "nombre": "Resolución",
+      "pista": "principal",
+      "hito": "Sentencia dictada",
+      "pasos": [
+        {
+          "codigo": "AUS.05",
+          "titulo": "Intervención del Ministerio Público y del defensor del ausente",
+          "pista": "principal",
+          "quien": "ministerio_publico",
+          "tipo": "espera",
+          "prioridad": "crítico",
+          "bloquea": false,
+          "ayuda": "PBA: Asesoría de Incapaces o Fiscalía. CABA: Defensoría de Menores e Incapaces o Fiscalía (art. 103 CCyC)."
+        },
+        {
+          "codigo": "AUS.06",
+          "titulo": "Registrar la sentencia: curador de bienes o fecha presunta de fallecimiento",
+          "pista": "principal",
+          "quien": "juzgado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "completa_si": {
+            "key": "aus_sentencia"
+          },
+          "satisface": [
+            {
+              "key": "aus_sentencia",
+              "label": "Fecha de la sentencia"
+            }
+          ]
+        },
+        {
+          "codigo": "AUS.07",
+          "titulo": "Inscribir y abrir la sucesión si corresponde",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "aplica_si": {
+            "eq": [
+              "aus_tipo",
+              "Presunción de fallecimiento (CAP-10)"
+            ]
+          }
+        }
+      ],
+      "documentos": [],
+      "ficha": [
+        {
+          "title": "Sentencia",
+          "icon": "FileText",
+          "fields": [
+            {
+              "key": "aus_sentencia",
+              "label": "Fecha de la sentencia",
+              "type": "date"
+            }
+          ]
+        }
+      ],
+      "fichaTitulo": "Resolución"
+    }
+  ],
+  "legacy": {
+    "nombre": {
+      "CABA": "Ausencia y presunción de fallecimiento (CABA)",
+      "PBA": "Ausencia y presunción de fallecimiento (PBA)"
+    },
+    "checklistBase": [],
+    "documentosBase": [],
+    "bloqueantesTipicos": [],
+    "proximaAccionSugerida": "Revisar la documentación del cliente"
+  }
+}

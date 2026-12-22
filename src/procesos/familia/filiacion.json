@@ -1,0 +1,445 @@
+{
+  "$schema": "proceso-v1",
+  "id": "filiacion",
+  "acciones": [
+    "FIL-01",
+    "FIL-02",
+    "FIL-05",
+    "FIL-06",
+    "FIL-07",
+    "FIL-08",
+    "FIL-09",
+    "FIL-10",
+    "FIL-11"
+  ],
+  "version": 1,
+  "nombre": "Filiación",
+  "rama": "Familia",
+  "subtipo": "Filiación",
+  "via": "Ordinaria",
+  "jurisdicciones": [
+    "CABA",
+    "PBA"
+  ],
+  "plantillasLegacy": {
+    "CABA": "proc-filiacion-caba",
+    "PBA": "proc-filiacion-pba"
+  },
+  "etapaInicial": "Inicio",
+  "fechaSeguimientoSugeridaDays": 7,
+  "prioridadSugerida": "Media",
+  "descripcion": {
+    "CABA": "Filiación",
+    "PBA": "Filiación"
+  },
+  "notasOperativas": {
+    "CABA": "Excluida de la mediación (Ley 26.589 art. 5).",
+    "PBA": "Juzgado de Familia; el juez decide si hay etapa previa."
+  },
+  "pistas": [
+    {
+      "codigo": "principal",
+      "nombre": "Filiación"
+    }
+  ],
+  "decisiones": [
+    {
+      "codigo": "F1",
+      "pregunta": "¿Qué acción de filiación es?",
+      "variable": "fil_tipo",
+      "opciones": [
+        "Reclamación matrimonial (FIL-01)",
+        "Reclamación extramatrimonial (FIL-02)",
+        "Impugnación de la maternidad (FIL-05)",
+        "Impugnación de la filiación presumida (FIL-06)",
+        "Negación de la filiación presumida (FIL-07)",
+        "Impugnación preventiva (FIL-08)",
+        "Impugnación del reconocimiento (FIL-09)",
+        "Identidad del donante en TRHA (FIL-10)",
+        "Gestación por sustitución (FIL-11)"
+      ]
+    }
+  ],
+  "variables": [
+    {
+      "key": "jurisdiccion",
+      "tipo": "select",
+      "opciones": [
+        "CABA",
+        "PBA"
+      ],
+      "origen": "caso"
+    }
+  ],
+  "plazos": [
+    {
+      "codigo": "FIL.CAD",
+      "nombre": "Caducidad de la acción de filiación para el legitimado (1 año)",
+      "desde": "fil_fecha_inicio_plazo",
+      "cantidad": 12,
+      "unidad": "meses",
+      "tipo": "caducidad",
+      "base": "Arts. 588, 590, 591 y 593 CCyC ⚑ cómputo de cada acción",
+      "aplica_si": {
+        "ne": [
+          "fil_legitimado",
+          "El hijo"
+        ]
+      }
+    }
+  ],
+  "etapas": [
+    {
+      "codigo": "FIL1",
+      "nombre": "Inicio",
+      "pista": "principal",
+      "hito": "Acción definida",
+      "pasos": [
+        {
+          "codigo": "FIL.01",
+          "titulo": "Definir la acción",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "decision",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "decision": "F1",
+          "completa_si": {
+            "key": "fil_tipo"
+          },
+          "satisface": [
+            {
+              "key": "fil_tipo",
+              "label": "Acción"
+            }
+          ]
+        },
+        {
+          "codigo": "FIL.02",
+          "titulo": "Verificar si hubo técnicas de reproducción asistida con consentimiento: en ese caso no se puede reclamar ni impugnar",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Art. 577 CCyC"
+        },
+        {
+          "codigo": "FIL.03",
+          "titulo": "Definir quién demanda: el hijo (no caduca) u otro legitimado (1 año)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Arts. 582, 588, 590, 591 y 593 CCyC",
+          "completa_si": {
+            "key": "fil_legitimado"
+          },
+          "satisface": [
+            {
+              "key": "fil_legitimado",
+              "label": "Quién demanda"
+            }
+          ]
+        },
+        {
+          "codigo": "FIL.04",
+          "titulo": "Registrar desde cuándo corre el año: inscripción del nacimiento o fecha en que supo",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "all": [
+              {
+                "in": [
+                  "fil_tipo",
+                  [
+                    "Impugnación de la maternidad (FIL-05)",
+                    "Impugnación de la filiación presumida (FIL-06)",
+                    "Negación de la filiación presumida (FIL-07)",
+                    "Impugnación del reconocimiento (FIL-09)"
+                  ]
+                ]
+              },
+              {
+                "ne": [
+                  "fil_legitimado",
+                  "El hijo"
+                ]
+              }
+            ]
+          },
+          "completa_si": {
+            "key": "fil_fecha_inicio_plazo"
+          },
+          "satisface": [
+            {
+              "key": "fil_fecha_inicio_plazo",
+              "label": "Fecha desde la que corre el año"
+            }
+          ]
+        },
+        {
+          "codigo": "FIL.05",
+          "titulo": "Pedir alimentos provisorios durante el juicio o antes (FIL-03)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "aplica_si": {
+            "in": [
+              "fil_tipo",
+              [
+                "Reclamación matrimonial (FIL-01)",
+                "Reclamación extramatrimonial (FIL-02)"
+              ]
+            ]
+          },
+          "base": "Art. 586 CCyC",
+          "subproceso": "FIL-03"
+        },
+        {
+          "codigo": "FIL.06",
+          "titulo": "Evaluar el reclamo de daños por falta de reconocimiento (FIL-04)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "opcional",
+          "bloquea": false,
+          "aplica_si": {
+            "in": [
+              "fil_tipo",
+              [
+                "Reclamación extramatrimonial (FIL-02)"
+              ]
+            ]
+          },
+          "base": "Art. 587 CCyC",
+          "subproceso": "FIL-04"
+        },
+        {
+          "codigo": "FIL.07",
+          "titulo": "Fundar las razones para revelar la identidad del donante (salud u otras razones fundadas)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "fil_tipo",
+              [
+                "Identidad del donante en TRHA (FIL-10)"
+              ]
+            ]
+          },
+          "base": "Art. 564 CCyC"
+        },
+        {
+          "codigo": "FIL.08",
+          "titulo": "Reunir los consentimientos y el contrato de gestación; no hay norma específica y se resuelve por jurisprudencia",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "fil_tipo",
+              [
+                "Gestación por sustitución (FIL-11)"
+              ]
+            ]
+          },
+          "ayuda": "⚑ Pedir criterio del juzgado: autorización previa o emplazamiento después del nacimiento."
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Partida de nacimiento",
+          "origen": "cliente",
+          "requerido": true
+        },
+        {
+          "nombre": "Prueba del vínculo o de su falta",
+          "origen": "cliente",
+          "requerido": true
+        },
+        {
+          "nombre": "Constancia de TRHA y consentimientos",
+          "origen": "cliente",
+          "requerido": false,
+          "aplica_si": {
+            "in": [
+              "fil_tipo",
+              [
+                "Identidad del donante en TRHA (FIL-10)",
+                "Gestación por sustitución (FIL-11)"
+              ]
+            ]
+          }
+        }
+      ],
+      "ficha": [
+        {
+          "title": "Filiación",
+          "icon": "FileText",
+          "fields": [
+            {
+              "key": "fil_tipo",
+              "label": "Acción",
+              "type": "select",
+              "options": [
+                "Reclamación matrimonial (FIL-01)",
+                "Reclamación extramatrimonial (FIL-02)",
+                "Impugnación de la maternidad (FIL-05)",
+                "Impugnación de la filiación presumida (FIL-06)",
+                "Negación de la filiación presumida (FIL-07)",
+                "Impugnación preventiva (FIL-08)",
+                "Impugnación del reconocimiento (FIL-09)",
+                "Identidad del donante en TRHA (FIL-10)",
+                "Gestación por sustitución (FIL-11)"
+              ]
+            },
+            {
+              "key": "fil_legitimado",
+              "label": "Quién demanda",
+              "type": "select",
+              "options": [
+                "El hijo",
+                "Otro legitimado"
+              ]
+            },
+            {
+              "key": "fil_fecha_inicio_plazo",
+              "label": "Fecha desde la que corre el año",
+              "type": "date"
+            }
+          ]
+        }
+      ],
+      "fichaTitulo": "Filiación"
+    },
+    {
+      "incluir": "juicio",
+      "prefijo": "FIL",
+      "pista": "principal"
+    },
+    {
+      "codigo": "FIL8",
+      "nombre": "Pericia genética",
+      "pista": "principal",
+      "hito": "ADN producido",
+      "pasos": [
+        {
+          "codigo": "FIL.10",
+          "titulo": "Pedir la prueba genética (ADN); la negativa a hacerla es un indicio en contra",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Art. 579 CCyC"
+        },
+        {
+          "codigo": "FIL.11",
+          "titulo": "Coordinar la extracción en el laboratorio o el Banco Nacional de Datos Genéticos y seguir el dictamen",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true
+        },
+        {
+          "codigo": "FIL.12",
+          "titulo": "Seguir el dictamen del Ministerio Público",
+          "pista": "principal",
+          "quien": "ministerio_publico",
+          "tipo": "espera",
+          "prioridad": "crítico",
+          "bloquea": false,
+          "ayuda": "PBA: Asesoría de Incapaces o Fiscalía. CABA: Defensoría de Menores e Incapaces o Fiscalía (art. 103 CCyC)."
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Dictamen genético",
+          "origen": "perito",
+          "requerido": false,
+          "categoria": "pericia"
+        }
+      ],
+      "aplica_si": {
+        "not": {
+          "in": [
+            "fil_tipo",
+            [
+              "Identidad del donante en TRHA (FIL-10)",
+              "Gestación por sustitución (FIL-11)"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "codigo": "FIL9",
+      "nombre": "Inscripción",
+      "pista": "principal",
+      "hito": "Partida rectificada",
+      "pasos": [
+        {
+          "codigo": "FIL.13",
+          "titulo": "Oficiar al Registro Civil para inscribir la sentencia y emitir la nueva partida",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "fil_sentencia_resultado",
+              [
+                "Hace lugar",
+                "Hace lugar en parte"
+              ]
+            ]
+          }
+        },
+        {
+          "codigo": "FIL.14",
+          "titulo": "Revisar apellido, alimentos, cuidado y comunicación que siguen de la nueva filiación",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "aplica_si": {
+            "in": [
+              "fil_sentencia_resultado",
+              [
+                "Hace lugar",
+                "Hace lugar en parte"
+              ]
+            ]
+          },
+          "subproceso": "ALI-01"
+        }
+      ],
+      "documentos": []
+    }
+  ],
+  "legacy": {
+    "nombre": {
+      "CABA": "Filiación (CABA)",
+      "PBA": "Filiación (PBA)"
+    },
+    "checklistBase": [],
+    "documentosBase": [],
+    "bloqueantesTipicos": [],
+    "proximaAccionSugerida": "Revisar la documentación del cliente"
+  }
+}

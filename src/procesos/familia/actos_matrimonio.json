@@ -1,0 +1,392 @@
+{
+  "$schema": "proceso-v1",
+  "id": "actos_matrimonio",
+  "acciones": [
+    "MAT-01",
+    "MAT-02",
+    "MAT-03",
+    "MAT-04",
+    "MAT-05",
+    "MAT-06",
+    "MAT-07",
+    "MAT-08"
+  ],
+  "version": 1,
+  "nombre": "Actos sobre el matrimonio",
+  "rama": "Familia",
+  "subtipo": "Actos sobre el matrimonio",
+  "via": "Ordinaria",
+  "jurisdicciones": [
+    "CABA",
+    "PBA"
+  ],
+  "plantillasLegacy": {
+    "CABA": "proc-actos_matrimonio-caba",
+    "PBA": "proc-actos_matrimonio-pba"
+  },
+  "etapaInicial": "Pedido",
+  "fechaSeguimientoSugeridaDays": 7,
+  "prioridadSugerida": "Media",
+  "descripcion": {
+    "CABA": "Actos sobre el matrimonio",
+    "PBA": "Actos sobre el matrimonio"
+  },
+  "notasOperativas": {
+    "CABA": "La nulidad está excluida de la mediación (Ley 26.589 art. 5)."
+  },
+  "pistas": [
+    {
+      "codigo": "principal",
+      "nombre": "Actos sobre el matrimonio"
+    }
+  ],
+  "decisiones": [
+    {
+      "codigo": "M1",
+      "pregunta": "¿Qué se pide sobre el matrimonio?",
+      "variable": "mat_tipo",
+      "opciones": [
+        "Dispensa por edad (MAT-01)",
+        "Autorización supletoria 16 y 17 años (MAT-02)",
+        "Dispensa por salud mental (MAT-03)",
+        "Oposición a la celebración (MAT-04)",
+        "Nulidad absoluta (MAT-05)",
+        "Nulidad relativa (MAT-06)",
+        "Compensación por nulidad (MAT-07)",
+        "Prueba supletoria del matrimonio (MAT-08)"
+      ]
+    }
+  ],
+  "variables": [
+    {
+      "key": "jurisdiccion",
+      "tipo": "select",
+      "opciones": [
+        "CABA",
+        "PBA"
+      ],
+      "origen": "caso"
+    }
+  ],
+  "plazos": [],
+  "etapas": [
+    {
+      "codigo": "AM1",
+      "nombre": "Pedido",
+      "pista": "principal",
+      "hito": "Pedido presentado",
+      "pasos": [
+        {
+          "codigo": "AM.01",
+          "titulo": "Definir qué se pide",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "decision",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "decision": "M1",
+          "completa_si": {
+            "key": "mat_tipo"
+          },
+          "satisface": [
+            {
+              "key": "mat_tipo",
+              "label": "Qué se pide"
+            }
+          ]
+        },
+        {
+          "codigo": "AM.02",
+          "titulo": "Pedir la entrevista personal del juez con los contrayentes y sus representantes",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "mat_tipo",
+              [
+                "Dispensa por edad (MAT-01)",
+                "Autorización supletoria 16 y 17 años (MAT-02)"
+              ]
+            ]
+          },
+          "base": "Art. 404 CCyC"
+        },
+        {
+          "codigo": "AM.03",
+          "titulo": "Acompañar el dictamen interdisciplinario sobre la comprensión del acto",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "mat_tipo",
+              [
+                "Dispensa por salud mental (MAT-03)"
+              ]
+            ]
+          },
+          "base": "Art. 405 CCyC"
+        },
+        {
+          "codigo": "AM.04",
+          "titulo": "Seguir la remisión del Registro Civil y probar el impedimento",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "mat_tipo",
+              [
+                "Oposición a la celebración (MAT-04)"
+              ]
+            ]
+          },
+          "base": "Arts. 410 a 413 CCyC"
+        },
+        {
+          "codigo": "AM.05",
+          "titulo": "Probar el impedimento (parentesco, ligamen, homicidio del cónyuge)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "mat_tipo",
+              [
+                "Nulidad absoluta (MAT-05)"
+              ]
+            ]
+          },
+          "base": "Arts. 403 incs. a a e y 424 CCyC"
+        },
+        {
+          "codigo": "AM.06",
+          "titulo": "Probar la causa y verificar que no se perdió la acción por seguir conviviendo",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "mat_tipo",
+              [
+                "Nulidad relativa (MAT-06)"
+              ]
+            ]
+          },
+          "base": "Art. 425 CCyC ⚑ plazos de cada inciso"
+        },
+        {
+          "codigo": "AM.07",
+          "titulo": "Acreditar la buena fe y el desequilibrio tras la nulidad",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "mat_tipo",
+              [
+                "Compensación por nulidad (MAT-07)"
+              ]
+            ]
+          },
+          "base": "Arts. 428 a 430 CCyC"
+        },
+        {
+          "codigo": "AM.08",
+          "titulo": "Acreditar que no se puede obtener el acta y ofrecer otros medios de prueba",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "mat_tipo",
+              [
+                "Prueba supletoria del matrimonio (MAT-08)"
+              ]
+            ]
+          },
+          "base": "Art. 423 CCyC"
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Partidas y DNI",
+          "origen": "cliente",
+          "requerido": true
+        }
+      ],
+      "ficha": [
+        {
+          "title": "Pedido",
+          "icon": "FileText",
+          "fields": [
+            {
+              "key": "mat_tipo",
+              "label": "Qué se pide",
+              "type": "select",
+              "options": [
+                "Dispensa por edad (MAT-01)",
+                "Autorización supletoria 16 y 17 años (MAT-02)",
+                "Dispensa por salud mental (MAT-03)",
+                "Oposición a la celebración (MAT-04)",
+                "Nulidad absoluta (MAT-05)",
+                "Nulidad relativa (MAT-06)",
+                "Compensación por nulidad (MAT-07)",
+                "Prueba supletoria del matrimonio (MAT-08)"
+              ]
+            }
+          ]
+        }
+      ],
+      "fichaTitulo": "Pedido"
+    },
+    {
+      "incluir": "juicio",
+      "prefijo": "AM",
+      "pista": "principal",
+      "aplica_si": {
+        "in": [
+          "mat_tipo",
+          [
+            "Nulidad absoluta (MAT-05)",
+            "Nulidad relativa (MAT-06)",
+            "Compensación por nulidad (MAT-07)"
+          ]
+        ]
+      }
+    },
+    {
+      "codigo": "AM9",
+      "nombre": "Resolución",
+      "pista": "principal",
+      "hito": "Resuelto",
+      "pasos": [
+        {
+          "codigo": "AM.10",
+          "titulo": "Seguir el dictamen del Ministerio Público",
+          "pista": "principal",
+          "quien": "ministerio_publico",
+          "tipo": "espera",
+          "prioridad": "crítico",
+          "bloquea": false,
+          "ayuda": "PBA: Asesoría de Incapaces o Fiscalía. CABA: Defensoría de Menores e Incapaces o Fiscalía (art. 103 CCyC)."
+        },
+        {
+          "codigo": "AM.11",
+          "titulo": "Registrar la resolución",
+          "pista": "principal",
+          "quien": "juzgado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "not": {
+              "in": [
+                "mat_tipo",
+                [
+                  "Nulidad absoluta (MAT-05)",
+                  "Nulidad relativa (MAT-06)",
+                  "Compensación por nulidad (MAT-07)"
+                ]
+              ]
+            }
+          },
+          "completa_si": {
+            "key": "am_resolucion"
+          },
+          "satisface": [
+            {
+              "key": "am_resolucion",
+              "label": "Resolución"
+            }
+          ]
+        },
+        {
+          "codigo": "AM.12",
+          "titulo": "Comunicar al Registro Civil",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false
+        },
+        {
+          "codigo": "AM.13",
+          "titulo": "Si se anuló, abrir la liquidación de bienes (PAT-07)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "aplica_si": {
+            "all": [
+              {
+                "in": [
+                  "mat_tipo",
+                  [
+                    "Nulidad absoluta (MAT-05)",
+                    "Nulidad relativa (MAT-06)"
+                  ]
+                ]
+              },
+              {
+                "in": [
+                  "am_sentencia_resultado",
+                  [
+                    "Hace lugar",
+                    "Hace lugar en parte"
+                  ]
+                ]
+              }
+            ]
+          },
+          "subproceso": "PAT-07"
+        }
+      ],
+      "documentos": [],
+      "ficha": [
+        {
+          "title": "Resolución",
+          "icon": "FileText",
+          "fields": [
+            {
+              "key": "am_resolucion",
+              "label": "Resolución",
+              "type": "select",
+              "options": [
+                "Hace lugar",
+                "Rechaza"
+              ]
+            }
+          ]
+        }
+      ],
+      "fichaTitulo": "Resolución"
+    }
+  ],
+  "legacy": {
+    "nombre": {
+      "CABA": "Actos sobre el matrimonio (CABA)",
+      "PBA": "Actos sobre el matrimonio (PBA)"
+    },
+    "checklistBase": [],
+    "documentosBase": [],
+    "bloqueantesTipicos": [],
+    "proximaAccionSugerida": "Revisar la documentación del cliente"
+  }
+}

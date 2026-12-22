@@ -1,0 +1,445 @@
+{
+  "$schema": "proceso-v1",
+  "id": "adopcion",
+  "acciones": [
+    "ADO-02",
+    "ADO-03",
+    "ADO-04",
+    "ADO-05",
+    "ADO-06",
+    "ADO-07",
+    "ADO-08",
+    "ADO-09",
+    "ADO-10",
+    "ADO-11"
+  ],
+  "version": 1,
+  "nombre": "Adopción",
+  "rama": "Familia",
+  "subtipo": "Adopción",
+  "via": "Especial",
+  "jurisdicciones": [
+    "CABA",
+    "PBA"
+  ],
+  "plantillasLegacy": {
+    "CABA": "proc-adopcion-caba",
+    "PBA": "proc-adopcion-pba"
+  },
+  "etapaInicial": "Inicio",
+  "fechaSeguimientoSugeridaDays": 7,
+  "prioridadSugerida": "Media",
+  "descripcion": {
+    "CABA": "Adopción",
+    "PBA": "Adopción"
+  },
+  "notasOperativas": {
+    "PBA": "Ley 14.528 y su reforma sancionada el 16/12/2025 ⚑ verificar cambios de procedimiento.",
+    "CABA": "Excluida de la mediación (Ley 26.589 art. 5)."
+  },
+  "pistas": [
+    {
+      "codigo": "principal",
+      "nombre": "Adopción"
+    }
+  ],
+  "decisiones": [
+    {
+      "codigo": "AD1",
+      "pregunta": "¿Qué etapa o acción de adopción es?",
+      "variable": "ado_tipo",
+      "opciones": [
+        "Declaración de adoptabilidad (ADO-02)",
+        "Guarda con fines de adopción (ADO-03)",
+        "Adopción plena (ADO-04)",
+        "Adopción simple (ADO-05)",
+        "Adopción de integración (ADO-06)",
+        "Adopción de persona mayor (ADO-07)",
+        "Conversión de simple a plena (ADO-08)",
+        "Revocación (ADO-09)",
+        "Nulidad (ADO-10)",
+        "Conocer los orígenes (ADO-11)"
+      ]
+    }
+  ],
+  "variables": [
+    {
+      "key": "jurisdiccion",
+      "tipo": "select",
+      "opciones": [
+        "CABA",
+        "PBA"
+      ],
+      "origen": "caso"
+    }
+  ],
+  "plazos": [
+    {
+      "codigo": "ADO.GUARDA",
+      "nombre": "Fin de la guarda con fines de adopción (máximo 6 meses)",
+      "desde": "ado_guarda_fecha",
+      "cantidad": 6,
+      "unidad": "meses",
+      "tipo": "procesal",
+      "base": "Art. 614 CCyC",
+      "aplica_si": {
+        "in": [
+          "ado_tipo",
+          [
+            "Guarda con fines de adopción (ADO-03)"
+          ]
+        ]
+      }
+    }
+  ],
+  "etapas": [
+    {
+      "codigo": "ADO1",
+      "nombre": "Inicio",
+      "pista": "principal",
+      "hito": "Pedido presentado",
+      "pasos": [
+        {
+          "codigo": "ADO.01",
+          "titulo": "Definir la etapa o acción",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "decision",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "decision": "AD1",
+          "completa_si": {
+            "key": "ado_tipo"
+          },
+          "satisface": [
+            {
+              "key": "ado_tipo",
+              "label": "Etapa o acción"
+            }
+          ]
+        },
+        {
+          "codigo": "ADO.02",
+          "titulo": "Acreditar el supuesto: sin filiación, decisión libre de los progenitores, o medidas excepcionales sin resultado en 90 días",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "ado_tipo",
+              [
+                "Declaración de adoptabilidad (ADO-02)"
+              ]
+            ]
+          },
+          "base": "Art. 607 CCyC"
+        },
+        {
+          "codigo": "ADO.03",
+          "titulo": "Pedir al registro de adoptantes los legajos y seleccionar guardadores",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "ado_tipo",
+              [
+                "Guarda con fines de adopción (ADO-03)"
+              ]
+            ]
+          },
+          "base": "Arts. 612 y 613 CCyC",
+          "completa_si": {
+            "key": "ado_guarda_fecha"
+          },
+          "satisface": [
+            {
+              "key": "ado_guarda_fecha",
+              "label": "Fecha de la guarda con fines de adopción"
+            }
+          ]
+        },
+        {
+          "codigo": "ADO.04",
+          "titulo": "Verificar requisitos de los adoptantes: edad, residencia, inscripción en el registro, diferencia de edad",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "ado_tipo",
+              [
+                "Adopción plena (ADO-04)",
+                "Adopción simple (ADO-05)",
+                "Adopción de persona mayor (ADO-07)"
+              ]
+            ]
+          },
+          "base": "Arts. 599 a 603 CCyC"
+        },
+        {
+          "codigo": "ADO.05",
+          "titulo": "Acreditar el vínculo con el progenitor del adoptado (cónyuge o conviviente)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "ado_tipo",
+              [
+                "Adopción de integración (ADO-06)"
+              ]
+            ]
+          },
+          "base": "Arts. 630 a 633 CCyC"
+        },
+        {
+          "codigo": "ADO.06",
+          "titulo": "Fundar la conversión, la revocación o la nulidad",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "ado_tipo",
+              [
+                "Conversión de simple a plena (ADO-08)",
+                "Revocación (ADO-09)",
+                "Nulidad (ADO-10)"
+              ]
+            ]
+          },
+          "base": "Arts. 622, 629, 633 a 635 CCyC"
+        },
+        {
+          "codigo": "ADO.07",
+          "titulo": "Pedir el acceso al expediente y a los datos de origen (desde los 13 años con abogado)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "ado_tipo",
+              [
+                "Conocer los orígenes (ADO-11)"
+              ]
+            ]
+          },
+          "base": "Art. 596 CCyC"
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Legajo del registro de adoptantes",
+          "origen": "tercero",
+          "requerido": false,
+          "aplica_si": {
+            "in": [
+              "ado_tipo",
+              [
+                "Guarda con fines de adopción (ADO-03)"
+              ]
+            ]
+          }
+        },
+        {
+          "nombre": "Partidas y documentación",
+          "origen": "cliente",
+          "requerido": true
+        }
+      ],
+      "ficha": [
+        {
+          "title": "Adopción",
+          "icon": "FileText",
+          "fields": [
+            {
+              "key": "ado_tipo",
+              "label": "Etapa o acción",
+              "type": "select",
+              "options": [
+                "Declaración de adoptabilidad (ADO-02)",
+                "Guarda con fines de adopción (ADO-03)",
+                "Adopción plena (ADO-04)",
+                "Adopción simple (ADO-05)",
+                "Adopción de integración (ADO-06)",
+                "Adopción de persona mayor (ADO-07)",
+                "Conversión de simple a plena (ADO-08)",
+                "Revocación (ADO-09)",
+                "Nulidad (ADO-10)",
+                "Conocer los orígenes (ADO-11)"
+              ]
+            },
+            {
+              "key": "ado_guarda_fecha",
+              "label": "Fecha de la guarda con fines de adopción",
+              "type": "date"
+            },
+            {
+              "key": "ado_resultado",
+              "label": "Resultado",
+              "type": "select",
+              "options": [
+                "Hace lugar",
+                "Rechaza"
+              ]
+            }
+          ]
+        }
+      ],
+      "fichaTitulo": "Adopción"
+    },
+    {
+      "codigo": "ADO2",
+      "nombre": "Proceso",
+      "pista": "principal",
+      "hito": "Prueba producida",
+      "pasos": [
+        {
+          "codigo": "ADO.10",
+          "titulo": "Escuchar al NNyA; desde los 10 años debe consentir la adopción",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Arts. 595 inc. f y 617 CCyC"
+        },
+        {
+          "codigo": "ADO.11",
+          "titulo": "Citar a los progenitores de origen cuando corresponde",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "ado_tipo",
+              [
+                "Declaración de adoptabilidad (ADO-02)"
+              ]
+            ]
+          },
+          "base": "Art. 608 CCyC"
+        },
+        {
+          "codigo": "ADO.12",
+          "titulo": "Seguir el dictamen del Ministerio Público",
+          "pista": "principal",
+          "quien": "ministerio_publico",
+          "tipo": "espera",
+          "prioridad": "crítico",
+          "bloquea": false,
+          "ayuda": "PBA: Asesoría de Incapaces o Fiscalía. CABA: Defensoría de Menores e Incapaces o Fiscalía (art. 103 CCyC)."
+        },
+        {
+          "codigo": "ADO.13",
+          "titulo": "Seguir los informes del equipo técnico sobre la vinculación",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false
+        }
+      ],
+      "documentos": []
+    },
+    {
+      "codigo": "ADO3",
+      "nombre": "Sentencia",
+      "pista": "principal",
+      "hito": "Sentencia inscripta",
+      "pasos": [
+        {
+          "codigo": "ADO.20",
+          "titulo": "Registrar la sentencia y el tipo de adopción otorgado",
+          "pista": "principal",
+          "quien": "juzgado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "completa_si": {
+            "key": "ado_resultado"
+          },
+          "satisface": [
+            {
+              "key": "ado_resultado",
+              "label": "Resultado"
+            }
+          ]
+        },
+        {
+          "codigo": "ADO.21",
+          "titulo": "Iniciar el juicio de adopción al vencer la guarda (máximo 6 meses)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "ado_tipo",
+              [
+                "Guarda con fines de adopción (ADO-03)"
+              ]
+            ]
+          },
+          "base": "Art. 616 CCyC",
+          "subproceso": "ADO-04"
+        },
+        {
+          "codigo": "ADO.22",
+          "titulo": "Inscribir la adopción y emitir la nueva partida",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "aplica_si": {
+            "in": [
+              "ado_tipo",
+              [
+                "Adopción plena (ADO-04)",
+                "Adopción simple (ADO-05)",
+                "Adopción de integración (ADO-06)",
+                "Adopción de persona mayor (ADO-07)",
+                "Conversión de simple a plena (ADO-08)"
+              ]
+            ]
+          }
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Sentencia",
+          "origen": "juzgado",
+          "requerido": true,
+          "categoria": "sentencia"
+        }
+      ]
+    }
+  ],
+  "legacy": {
+    "nombre": {
+      "CABA": "Adopción (CABA)",
+      "PBA": "Adopción (PBA)"
+    },
+    "checklistBase": [],
+    "documentosBase": [],
+    "bloqueantesTipicos": [],
+    "proximaAccionSugerida": "Revisar la documentación del cliente"
+  }
+}

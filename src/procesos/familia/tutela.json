@@ -1,0 +1,338 @@
+{
+  "$schema": "proceso-v1",
+  "id": "tutela",
+  "acciones": [
+    "TUT-01",
+    "TUT-02",
+    "TUT-03",
+    "TUT-04",
+    "TUT-05",
+    "TUT-06"
+  ],
+  "version": 1,
+  "nombre": "Tutela, curatela y guarda",
+  "rama": "Familia",
+  "subtipo": "Tutela",
+  "via": "Voluntaria",
+  "jurisdicciones": [
+    "CABA",
+    "PBA"
+  ],
+  "plantillasLegacy": {
+    "CABA": "proc-tutela-caba",
+    "PBA": "proc-tutela-pba"
+  },
+  "etapaInicial": "Pedido",
+  "fechaSeguimientoSugeridaDays": 7,
+  "prioridadSugerida": "Media",
+  "descripcion": {
+    "CABA": "Tutela, curatela y guarda",
+    "PBA": "Tutela, curatela y guarda"
+  },
+  "notasOperativas": {},
+  "pistas": [
+    {
+      "codigo": "principal",
+      "nombre": "Tutela, curatela y guarda"
+    }
+  ],
+  "decisiones": [
+    {
+      "codigo": "T1",
+      "pregunta": "¿Qué se pide sobre la tutela o curatela?",
+      "variable": "tut_tipo",
+      "opciones": [
+        "Discernimiento de tutela (TUT-01)",
+        "Autorización al tutor (TUT-02)",
+        "Rendición de cuentas (TUT-03)",
+        "Remoción del tutor (TUT-04)",
+        "Designación de curador (TUT-05)",
+        "Guarda de personas (TUT-06)"
+      ]
+    }
+  ],
+  "variables": [
+    {
+      "key": "jurisdiccion",
+      "tipo": "select",
+      "opciones": [
+        "CABA",
+        "PBA"
+      ],
+      "origen": "caso"
+    }
+  ],
+  "plazos": [
+    {
+      "codigo": "TUT.REND",
+      "nombre": "Rendición de cuentas anual del tutor o curador",
+      "desde": "tut_discernimiento",
+      "cantidad": 12,
+      "unidad": "meses",
+      "tipo": "procesal",
+      "base": "Art. 130 CCyC ⚑ periodicidad",
+      "aplica_si": {
+        "in": [
+          "tut_tipo",
+          [
+            "Discernimiento de tutela (TUT-01)",
+            "Designación de curador (TUT-05)"
+          ]
+        ]
+      }
+    }
+  ],
+  "etapas": [
+    {
+      "codigo": "TUT1",
+      "nombre": "Pedido",
+      "pista": "principal",
+      "hito": "Pedido presentado",
+      "pasos": [
+        {
+          "codigo": "TUT.01",
+          "titulo": "Definir qué se pide",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "decision",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "decision": "T1",
+          "completa_si": {
+            "key": "tut_tipo"
+          },
+          "satisface": [
+            {
+              "key": "tut_tipo",
+              "label": "Qué se pide"
+            }
+          ]
+        },
+        {
+          "codigo": "TUT.02",
+          "titulo": "Acreditar que el NNyA no tiene progenitores en ejercicio y proponer tutor (o la designación testamentaria)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "tut_tipo",
+              [
+                "Discernimiento de tutela (TUT-01)"
+              ]
+            ]
+          },
+          "base": "Arts. 104 a 112 CCyC"
+        },
+        {
+          "codigo": "TUT.03",
+          "titulo": "Fundar la necesidad o utilidad del acto que requiere autorización",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "tut_tipo",
+              [
+                "Autorización al tutor (TUT-02)"
+              ]
+            ]
+          },
+          "base": "Art. 121 CCyC"
+        },
+        {
+          "codigo": "TUT.04",
+          "titulo": "Presentar la rendición de cuentas con comprobantes",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "tut_tipo",
+              [
+                "Rendición de cuentas (TUT-03)"
+              ]
+            ]
+          },
+          "base": "Arts. 130 a 133 CCyC"
+        },
+        {
+          "codigo": "TUT.05",
+          "titulo": "Acreditar el incumplimiento o la inconducta del tutor",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "tut_tipo",
+              [
+                "Remoción del tutor (TUT-04)"
+              ]
+            ]
+          },
+          "base": "Arts. 136 y 137 CCyC"
+        },
+        {
+          "codigo": "TUT.06",
+          "titulo": "Proponer curador para la persona declarada incapaz",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "tut_tipo",
+              [
+                "Designación de curador (TUT-05)"
+              ]
+            ]
+          },
+          "base": "Arts. 138 a 140 CCyC"
+        },
+        {
+          "codigo": "TUT.07",
+          "titulo": "Fundar la guarda de la persona",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "tut_tipo",
+              [
+                "Guarda de personas (TUT-06)"
+              ]
+            ]
+          },
+          "base": "⚑ base legal según el caso"
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Partidas y documentación del NNyA o de la persona",
+          "origen": "cliente",
+          "requerido": true
+        }
+      ],
+      "ficha": [
+        {
+          "title": "Tutela",
+          "icon": "FileText",
+          "fields": [
+            {
+              "key": "tut_tipo",
+              "label": "Qué se pide",
+              "type": "select",
+              "options": [
+                "Discernimiento de tutela (TUT-01)",
+                "Autorización al tutor (TUT-02)",
+                "Rendición de cuentas (TUT-03)",
+                "Remoción del tutor (TUT-04)",
+                "Designación de curador (TUT-05)",
+                "Guarda de personas (TUT-06)"
+              ]
+            },
+            {
+              "key": "tut_discernimiento",
+              "label": "Fecha del discernimiento",
+              "type": "date"
+            }
+          ]
+        }
+      ],
+      "fichaTitulo": "Pedido"
+    },
+    {
+      "codigo": "TUT2",
+      "nombre": "Resolución",
+      "pista": "principal",
+      "hito": "Resuelto",
+      "pasos": [
+        {
+          "codigo": "TUT.10",
+          "titulo": "Escuchar al NNyA o a la persona",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Arts. 26 y 707 CCyC"
+        },
+        {
+          "codigo": "TUT.11",
+          "titulo": "Seguir el dictamen del Ministerio Público",
+          "pista": "principal",
+          "quien": "ministerio_publico",
+          "tipo": "espera",
+          "prioridad": "crítico",
+          "bloquea": false,
+          "ayuda": "PBA: Asesoría de Incapaces o Fiscalía. CABA: Defensoría de Menores e Incapaces o Fiscalía (art. 103 CCyC)."
+        },
+        {
+          "codigo": "TUT.12",
+          "titulo": "Registrar la resolución, la aceptación del cargo y el discernimiento",
+          "pista": "principal",
+          "quien": "juzgado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "completa_si": {
+            "key": "tut_discernimiento"
+          },
+          "satisface": [
+            {
+              "key": "tut_discernimiento",
+              "label": "Fecha del discernimiento"
+            }
+          ]
+        },
+        {
+          "codigo": "TUT.13",
+          "titulo": "Hacer el inventario de bienes al asumir",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "aplica_si": {
+            "in": [
+              "tut_tipo",
+              [
+                "Discernimiento de tutela (TUT-01)",
+                "Designación de curador (TUT-05)"
+              ]
+            ]
+          },
+          "base": "Art. 115 CCyC ⚑"
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Resolución y discernimiento",
+          "origen": "juzgado",
+          "requerido": true
+        }
+      ]
+    }
+  ],
+  "legacy": {
+    "nombre": {
+      "CABA": "Tutela, curatela y guarda (CABA)",
+      "PBA": "Tutela, curatela y guarda (PBA)"
+    },
+    "checklistBase": [],
+    "documentosBase": [],
+    "bloqueantesTipicos": [],
+    "proximaAccionSugerida": "Revisar la documentación del cliente"
+  }
+}
