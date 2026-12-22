@@ -1,0 +1,467 @@
+{
+  "$schema": "proceso-v1",
+  "id": "violencia",
+  "acciones": [
+    "VIO-01",
+    "VIO-02",
+    "VIO-03",
+    "VIO-04",
+    "VIO-05",
+    "VIO-06",
+    "VIO-07"
+  ],
+  "version": 1,
+  "nombre": "Violencia familiar y de género",
+  "rama": "Familia",
+  "subtipo": "Violencia familiar",
+  "via": "Urgente",
+  "jurisdicciones": [
+    "CABA",
+    "PBA"
+  ],
+  "plantillasLegacy": {
+    "CABA": "proc-violencia-caba",
+    "PBA": "proc-violencia-pba"
+  },
+  "etapaInicial": "Denuncia",
+  "fechaSeguimientoSugeridaDays": 7,
+  "prioridadSugerida": "Media",
+  "descripcion": {
+    "CABA": "Violencia familiar y de género",
+    "PBA": "Violencia familiar y de género"
+  },
+  "notasOperativas": {
+    "PBA": "Ley 12.569: Juzgado de Familia o de Paz del domicilio de la víctima; medidas en 48 horas; audiencias separadas; prohibida la mediación.",
+    "CABA": "Ley 24.417 y Ley 26.485: denuncia en la OVD; juzgado civil con competencia en familia; prohibida la mediación (Ley 26.485 art. 28)."
+  },
+  "pistas": [
+    {
+      "codigo": "principal",
+      "nombre": "Violencia familiar y de género"
+    }
+  ],
+  "decisiones": [
+    {
+      "codigo": "V1",
+      "pregunta": "¿Es violencia contra una mujer (Ley 26.485)?",
+      "variable": "vio_victima_mujer",
+      "opciones": [
+        "Sí",
+        "No"
+      ]
+    }
+  ],
+  "variables": [
+    {
+      "key": "jurisdiccion",
+      "tipo": "select",
+      "opciones": [
+        "CABA",
+        "PBA"
+      ],
+      "origen": "caso"
+    }
+  ],
+  "plazos": [
+    {
+      "codigo": "VIO.VTO",
+      "nombre": "Vencimiento de las medidas de protección",
+      "desde": "vio_fecha_medidas",
+      "cantidad": 0,
+      "cantidadDe": "vio_duracion_dias",
+      "unidad": "dias_corridos",
+      "tipo": "procesal",
+      "base": "Ley 12.569 art. 12; Ley 26.485 art. 27 ⚑",
+      "nota": "Pedir la prórroga antes si el riesgo sigue."
+    },
+    {
+      "codigo": "VIO.PRO",
+      "nombre": "Vencimiento de la prórroga de las medidas",
+      "desde": "vio_prorroga_fecha",
+      "cantidad": 0,
+      "cantidadDe": "vio_prorroga_dias",
+      "unidad": "dias_corridos",
+      "tipo": "procesal",
+      "base": "Ley 12.569 art. 12"
+    },
+    {
+      "codigo": "VIO.APEL",
+      "nombre": "Apelar las medidas (3 días, PBA)",
+      "desde": "vio_fecha_medidas",
+      "cantidad": 3,
+      "unidad": "dias_habiles",
+      "tipo": "procesal",
+      "base": "Ley 12.569 art. 10",
+      "aplica_si": {
+        "eq": [
+          "jurisdiccion",
+          "PBA"
+        ]
+      }
+    }
+  ],
+  "etapas": [
+    {
+      "codigo": "VIO1",
+      "nombre": "Denuncia",
+      "pista": "principal",
+      "hito": "Denuncia presentada",
+      "pasos": [
+        {
+          "codigo": "VIO.01",
+          "titulo": "Evaluar el riesgo y la urgencia con la persona afectada; si hay peligro inmediato, llamar al 911",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "ayuda": "Este proceso nunca pasa por mediación ni conciliación (Ley 12.569 art. 11; Ley 26.485 art. 28)."
+        },
+        {
+          "codigo": "VIO.02",
+          "titulo": "Definir si se aplica la ley de violencia contra las mujeres (Ley 26.485) además de la de violencia familiar",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "decision",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "decision": "V1",
+          "completa_si": {
+            "key": "vio_victima_mujer"
+          },
+          "satisface": [
+            {
+              "key": "vio_victima_mujer",
+              "label": "¿Violencia contra una mujer (Ley 26.485)?"
+            }
+          ]
+        },
+        {
+          "codigo": "VIO.03p",
+          "titulo": "Denunciar ante el Juzgado de Familia o de Paz del domicilio de la víctima (sin abogado si la víctima es mujer)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "jurisdiccion",
+              "PBA"
+            ]
+          },
+          "base": "Ley 12.569 arts. 6 y 6 bis"
+        },
+        {
+          "codigo": "VIO.03c",
+          "titulo": "Denunciar en la Oficina de Violencia Doméstica (OVD) de la Corte Suprema, que hace el informe de riesgo y deriva al juzgado civil",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "jurisdiccion",
+              "CABA"
+            ]
+          },
+          "base": "Ley 24.417; Acordada CSJN 33/2004 ⚑"
+        },
+        {
+          "codigo": "VIO.04",
+          "titulo": "Pedir las medidas: prohibición de acercamiento, exclusión del hogar, reintegro, restitución de efectos, secuestro de armas",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "escrito",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Ley 12.569 art. 7; Ley 24.417 art. 4; Ley 26.485 art. 26"
+        },
+        {
+          "codigo": "VIO.05",
+          "titulo": "Pedir alimentos, cuidado y comunicación provisorios si hay hijos (VIO-04)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "aplica_si": {
+            "gt": [
+              "hijos_menores",
+              0
+            ]
+          },
+          "base": "Ley 12.569 art. 7 incs. h a j; Ley 26.485 art. 26 inc. b"
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Relato de los hechos con fechas",
+          "origen": "cliente",
+          "requerido": true
+        },
+        {
+          "nombre": "Prueba: fotos, mensajes, certificados médicos, denuncias anteriores",
+          "origen": "cliente",
+          "requerido": false
+        }
+      ],
+      "ficha": [
+        {
+          "title": "Denuncia",
+          "icon": "AlertCircle",
+          "fields": [
+            {
+              "key": "vio_victima_mujer",
+              "label": "¿Violencia contra una mujer (Ley 26.485)?",
+              "type": "select",
+              "options": [
+                "Sí",
+                "No"
+              ]
+            },
+            {
+              "key": "vio_fecha_denuncia",
+              "label": "Fecha de la denuncia",
+              "type": "date"
+            },
+            {
+              "key": "hijos_menores",
+              "label": "Cantidad de hijos menores",
+              "type": "number"
+            }
+          ]
+        }
+      ],
+      "fichaTitulo": "Violencia"
+    },
+    {
+      "codigo": "VIO2",
+      "nombre": "Medidas",
+      "pista": "principal",
+      "hito": "Medidas vigentes",
+      "pasos": [
+        {
+          "codigo": "VIO.06",
+          "titulo": "Controlar que el juez resuelva las medidas dentro de las 48 horas",
+          "pista": "principal",
+          "quien": "juzgado",
+          "tipo": "espera",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Ley 12.569 art. 7 inc. n; Ley 26.485 art. 26 ⚑ plazo en CABA",
+          "completa_si": {
+            "key": "vio_fecha_medidas"
+          },
+          "satisface": [
+            {
+              "key": "vio_fecha_medidas",
+              "label": "Fecha de las medidas"
+            }
+          ]
+        },
+        {
+          "codigo": "VIO.07",
+          "titulo": "Registrar qué medidas se dictaron y por cuántos días",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Ley 12.569 art. 12: el juez fija la duración",
+          "completa_si": {
+            "key": "vio_duracion_dias"
+          },
+          "satisface": [
+            {
+              "key": "vio_duracion_dias",
+              "label": "Duración (días)"
+            }
+          ]
+        },
+        {
+          "codigo": "VIO.08",
+          "titulo": "Notificar las medidas al denunciado y a la policía; oficiar al Registro de Armas",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "jurisdiccion",
+              "PBA"
+            ]
+          },
+          "base": "Ley 12.569 art. 7 ter"
+        },
+        {
+          "codigo": "VIO.08c",
+          "titulo": "Notificar las medidas al denunciado y a la comisaría",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "jurisdiccion",
+              "CABA"
+            ]
+          }
+        },
+        {
+          "codigo": "VIO.09",
+          "titulo": "Asistir a la audiencia: en PBA son separadas para cada parte y dentro de las 48 horas de las medidas",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "audiencia",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Ley 12.569 art. 11; Ley 26.485 art. 28"
+        },
+        {
+          "codigo": "VIO.10",
+          "titulo": "Seguir el informe interdisciplinario o de riesgo",
+          "pista": "principal",
+          "quien": "juzgado",
+          "tipo": "espera",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "base": "Ley 12.569 art. 8 (48 horas)"
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Resolución de las medidas",
+          "origen": "juzgado",
+          "requerido": true,
+          "categoria": "resolucion"
+        }
+      ],
+      "ficha": [
+        {
+          "title": "Medidas",
+          "icon": "FileText",
+          "fields": [
+            {
+              "key": "vio_fecha_medidas",
+              "label": "Fecha de las medidas",
+              "type": "date"
+            },
+            {
+              "key": "vio_duracion_dias",
+              "label": "Duración (días)",
+              "type": "number"
+            },
+            {
+              "key": "vio_medidas",
+              "label": "Medidas dictadas",
+              "type": "textarea"
+            }
+          ]
+        }
+      ],
+      "fichaTitulo": "Medidas"
+    },
+    {
+      "codigo": "VIO3",
+      "nombre": "Seguimiento",
+      "pista": "principal",
+      "hito": "Riesgo superado",
+      "pasos": [
+        {
+          "codigo": "VIO.11",
+          "titulo": "Pedir la prórroga antes del vencimiento si el riesgo sigue (VIO-05)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": false,
+          "base": "Ley 12.569 art. 12",
+          "ayuda": "Lawstream crea el plazo de vencimiento con la fecha y la duración de las medidas."
+        },
+        {
+          "codigo": "VIO.12",
+          "titulo": "Informar cada incumplimiento y pedir sanciones: advertencia, comunicación al empleador, programas, trabajo comunitario; o denuncia penal por desobediencia (VIO-06)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "base": "Ley 12.569 art. 7 bis; Ley 26.485 art. 32"
+        },
+        {
+          "codigo": "VIO.13",
+          "titulo": "Asistir a las comparecencias o enviar los informes periódicos de control (VIO-07)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Ley 12.569 art. 14",
+          "completa_si": {
+            "key": "vio_estado"
+          },
+          "satisface": [
+            {
+              "key": "vio_estado",
+              "label": "Estado"
+            }
+          ]
+        },
+        {
+          "codigo": "VIO.14",
+          "titulo": "Abrir los procesos de fondo que hagan falta: alimentos, cuidado, divorcio",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "opcional",
+          "bloquea": false,
+          "subproceso": "ALI-01"
+        }
+      ],
+      "documentos": [],
+      "ficha": [
+        {
+          "title": "Seguimiento",
+          "icon": "FileText",
+          "fields": [
+            {
+              "key": "vio_estado",
+              "label": "Estado",
+              "type": "select",
+              "options": [
+                "Medidas vigentes",
+                "Prorrogadas",
+                "Riesgo superado"
+              ]
+            },
+            {
+              "key": "vio_prorroga_fecha",
+              "label": "Fecha de la prórroga",
+              "type": "date"
+            },
+            {
+              "key": "vio_prorroga_dias",
+              "label": "Prórroga (días)",
+              "type": "number"
+            }
+          ]
+        }
+      ],
+      "fichaTitulo": "Seguimiento"
+    }
+  ],
+  "legacy": {
+    "nombre": {
+      "CABA": "Violencia familiar y de género (CABA)",
+      "PBA": "Violencia familiar y de género (PBA)"
+    },
+    "checklistBase": [],
+    "documentosBase": [],
+    "bloqueantesTipicos": [],
+    "proximaAccionSugerida": "Revisar la documentación del cliente"
+  }
+}

@@ -685,7 +685,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const def = procesoPorId(template?.procesoId);
     if (!def) return;
     const tipos = new Set(plazos.filter(p => p.matterId === matter.id && p.estado !== 'cancelado').map(p => p.tipo));
-    const nuevos = plazosDisparados(def, matter.caseData ?? {}, nuevoCaseData, tipos);
+    const j = { jurisdiccion: template!.jurisdiccion };
+    const nuevos = plazosDisparados(def, { ...(matter.caseData ?? {}), ...j }, { ...nuevoCaseData, ...j }, tipos);
     if (nuevos.length === 0) return;
     let jurisdiccion: Jurisdiccion;
     try {

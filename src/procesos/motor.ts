@@ -169,14 +169,17 @@ export function plazosDisparados(def: ProcesoDef, antes: Vars, despues: Vars, ti
   const out: PlazoNuevo[] = [];
   for (const p of def.plazos) {
     const fecha = despues[p.desde];
-    if (!esFecha(fecha) || antes[p.desde] === fecha) continue;
+    const cambioCantidad = p.cantidadDe ? antes[p.cantidadDe] !== despues[p.cantidadDe] : false;
+    if (!esFecha(fecha) || (antes[p.desde] === fecha && !cambioCantidad)) continue;
     if (!aplica(p, despues) || tiposExistentes.has(p.nombre)) continue;
+    const cantidad = p.cantidadDe && Number(despues[p.cantidadDe]) > 0 ? Number(despues[p.cantidadDe]) : p.cantidad;
+    if (p.cantidadDe && !(Number(despues[p.cantidadDe]) > 0) && !(p.cantidad > 0)) continue;
     const descripcion = `${p.base}${p.nota ? ' — ' + p.nota : ''} [${def.id}:${p.codigo}]`;
     if (p.unidad === 'meses') {
-      const vence = sumarMeses(fecha, p.cantidad);
+      const vence = sumarMeses(fecha, cantidad);
       out.push({ def: p, tipo: p.nombre, descripcion, fechaInicio: fecha, fechaVencimiento: vence, dias: diasEntre(fecha, vence), diasHabiles: false });
     } else {
-      out.push({ def: p, tipo: p.nombre, descripcion, fechaInicio: fecha, dias: p.cantidad, diasHabiles: p.unidad === 'dias_habiles' });
+      out.push({ def: p, tipo: p.nombre, descripcion, fechaInicio: fecha, dias: cantidad, diasHabiles: p.unidad === 'dias_habiles' });
     }
   }
   return out;

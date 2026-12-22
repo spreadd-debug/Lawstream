@@ -50,7 +50,8 @@ export function validarProceso(def: ProcesoDef): string[] {
 
   for (const p of def.plazos) {
     if (!claves.has(p.desde)) err(`plazo ${p.codigo}: corre desde "${p.desde}", que no existe`);
-    if (!(p.cantidad > 0)) err(`plazo ${p.codigo}: cantidad inválida`);
+    if (!(p.cantidad > 0) && !p.cantidadDe) err(`plazo ${p.codigo}: cantidad inválida`);
+    if (p.cantidadDe && !claves.has(p.cantidadDe)) err(`plazo ${p.codigo}: toma la cantidad de "${p.cantidadDe}", que no existe`);
     revisarExpr(`plazo ${p.codigo}`, p.aplica_si);
   }
   for (const d of def.decisiones) if (!claves.has(d.variable)) err(`decisión ${d.codigo}: variable "${d.variable}" no existe`);

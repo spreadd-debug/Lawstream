@@ -131,6 +131,9 @@ export interface PlazoDef {
   /** Clave de caseData con la fecha (YYYY-MM-DD) desde la que corre. */
   desde: string;
   cantidad: number;
+  /** Si está, la cantidad se toma de este campo del caso (p. ej. la duración
+   *  que fijó el juez para una medida); `cantidad` queda como valor por defecto. */
+  cantidadDe?: string;
   unidad: 'dias_habiles' | 'dias_corridos' | 'meses';
   tipo: 'procesal' | 'caducidad' | 'prescripcion';
   base: string;

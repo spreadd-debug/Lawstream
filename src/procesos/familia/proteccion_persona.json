@@ -1,0 +1,134 @@
+{
+  "$schema": "proceso-v1",
+  "id": "proteccion_persona",
+  "acciones": [
+    "TRA-05"
+  ],
+  "version": 1,
+  "nombre": "Protección de persona",
+  "rama": "Familia",
+  "subtipo": "Protección de persona",
+  "via": "Urgente",
+  "jurisdicciones": [
+    "CABA",
+    "PBA"
+  ],
+  "plantillasLegacy": {
+    "CABA": "proc-proteccion_persona-caba",
+    "PBA": "proc-proteccion_persona-pba"
+  },
+  "etapaInicial": "Pedido",
+  "fechaSeguimientoSugeridaDays": 7,
+  "prioridadSugerida": "Media",
+  "descripcion": {
+    "CABA": "Protección de persona",
+    "PBA": "Protección de persona"
+  },
+  "notasOperativas": {},
+  "pistas": [
+    {
+      "codigo": "principal",
+      "nombre": "Protección de persona"
+    }
+  ],
+  "decisiones": [],
+  "variables": [
+    {
+      "key": "jurisdiccion",
+      "tipo": "select",
+      "opciones": [
+        "CABA",
+        "PBA"
+      ],
+      "origen": "caso"
+    }
+  ],
+  "plazos": [],
+  "etapas": [
+    {
+      "codigo": "PP1",
+      "nombre": "Pedido",
+      "pista": "principal",
+      "hito": "Protección ordenada",
+      "pasos": [
+        {
+          "codigo": "PP.01",
+          "titulo": "Acreditar la situación de riesgo de la persona (malos tratos, abandono, incitación a actos ilícitos)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Arts. 234 a 237 CPCCN y CPCC PBA"
+        },
+        {
+          "codigo": "PP.02",
+          "titulo": "Pedir la guarda o protección urgente con designación de un guardador",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "escrito",
+          "prioridad": "crítico",
+          "bloquea": true
+        },
+        {
+          "codigo": "PP.03",
+          "titulo": "Registrar la resolución y su duración",
+          "pista": "principal",
+          "quien": "juzgado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "completa_si": {
+            "key": "pp_fecha"
+          },
+          "satisface": [
+            {
+              "key": "pp_fecha",
+              "label": "Fecha de la resolución"
+            }
+          ]
+        },
+        {
+          "codigo": "PP.04",
+          "titulo": "Iniciar el proceso de fondo dentro del plazo que fije el juez ⚑",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Prueba del riesgo",
+          "origen": "cliente",
+          "requerido": true
+        }
+      ],
+      "ficha": [
+        {
+          "title": "Protección",
+          "icon": "FileText",
+          "fields": [
+            {
+              "key": "pp_fecha",
+              "label": "Fecha de la resolución",
+              "type": "date"
+            }
+          ]
+        }
+      ],
+      "fichaTitulo": "Pedido"
+    }
+  ],
+  "legacy": {
+    "nombre": {
+      "CABA": "Protección de persona (CABA)",
+      "PBA": "Protección de persona (PBA)"
+    },
+    "checklistBase": [],
+    "documentosBase": [],
+    "bloqueantesTipicos": [],
+    "proximaAccionSugerida": "Revisar la documentación del cliente"
+  }
+}
