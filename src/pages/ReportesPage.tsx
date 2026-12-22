@@ -93,7 +93,7 @@ export const ReportesPage = () => {
 
   const tasaConversion = useMemo(() => {
     const nonArchived = consultations.filter((c) => c.status !== 'Archivada');
-    const accepted = nonArchived.filter((c) => c.status === 'Aceptada');
+    const accepted = nonArchived.filter((c) => c.status === 'Aceptada' || c.status === 'Convertida');
     return pct(accepted.length, nonArchived.length);
   }, [consultations]);
 
@@ -173,6 +173,7 @@ export const ReportesPage = () => {
       'Evaluando viabilidad',
       'Presupuestada',
       'Aceptada',
+      'Convertida',
       'Rechazada',
     ] as const;
     const map: Record<string, number> = {};

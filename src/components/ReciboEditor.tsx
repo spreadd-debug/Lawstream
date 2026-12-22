@@ -102,6 +102,7 @@ export const ReciboEditor: React.FC<ReciboEditorProps> = ({ presupuesto, onClose
     try {
       const saved = await createRecibo({
         presupuestoId: presupuesto.id,
+        clientId:      presupuesto.clientId,
         clientName:    presupuesto.clientName,
         montoPesos:    montoNum,
         formaPago,

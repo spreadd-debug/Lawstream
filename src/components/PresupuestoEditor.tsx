@@ -19,6 +19,8 @@ type DraftItem = Omit<PresupuestoItem, 'id' | 'presupuestoId' | 'subtotalPesos'>
 
 interface PresupuestoEditorProps {
   consultationId: string;
+  /** Persona (migración 059). El PDF sigue usando clientName. */
+  clientId?: string;
   clientName: string;
   clientEmail?: string;
   clientPhone?: string;
@@ -49,7 +51,7 @@ const DEFAULT_ITEMS: DraftItem[] = [
 // ── Component ────────────────────────────────────────────────────
 
 export const PresupuestoEditor: React.FC<PresupuestoEditorProps> = ({
-  consultationId, clientName, clientEmail, clientPhone, onClose, onSaved,
+  consultationId, clientId, clientName, clientEmail, clientPhone, onClose, onSaved,
 }) => {
   const [unidad, setUnidad]             = useState<'JUS' | 'UMA'>('JUS');
   const [valoresUnidad, setValoresUnidad] = useState<{ jus: number; uma: number }>({ jus: 0, uma: 0 });
@@ -161,6 +163,7 @@ export const PresupuestoEditor: React.FC<PresupuestoEditorProps> = ({
       let pres: Presupuesto;
       const payload = {
         consultationId,
+        clientId,
         clientName,
         status,
         unidad,

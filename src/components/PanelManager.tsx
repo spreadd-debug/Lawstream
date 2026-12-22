@@ -53,7 +53,7 @@ export const PanelManager = ({ matters, documents, consultations, profiles, onSe
     const closed30d = matters.filter(m => m.status === 'Cerrado' && m.lastActivity && differenceInDays(new Date(), parseISO(m.lastActivity)) <= 30);
     const critDocs = documents.filter(d => d.criticality === 'Crítico' && (d.status === 'Faltante' || d.status === 'Solicitado'));
 
-    const consultasAceptadas = consultations.filter(c => c.status === 'Aceptada').length;
+    const consultasAceptadas = consultations.filter(c => c.status === 'Aceptada' || c.status === 'Convertida').length;
     const consultasTotal = consultations.length;
     const conversionRate = consultasTotal > 0 ? Math.round((consultasAceptadas / consultasTotal) * 100) : 0;
 

@@ -45,6 +45,8 @@ const ACTION_META: Record<AuditAction, { label: string; icon: React.ElementType;
   editar_cliente:          { label: 'Editó cliente',            icon: Users,       color: 'text-blue-600' },
   crear_consulta:          { label: 'Creó consulta',            icon: Inbox,       color: 'text-emerald-600' },
   cambiar_estado_consulta: { label: 'Cambió estado consulta',   icon: Inbox,       color: 'text-violet-600' },
+  vincular_persona_consulta: { label: 'Vinculó persona a consulta', icon: Inbox,     color: 'text-violet-600' },
+  aceptar_consulta:        { label: 'Registró aceptación',      icon: Inbox,       color: 'text-emerald-600' },
   crear_tarea:             { label: 'Creó tarea',               icon: CheckSquare, color: 'text-emerald-600' },
   editar_tarea:            { label: 'Editó tarea',              icon: CheckSquare, color: 'text-blue-600' },
   completar_tarea:         { label: 'Completó tarea',           icon: CheckSquare, color: 'text-emerald-700' },

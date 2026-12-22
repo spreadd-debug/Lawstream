@@ -126,31 +126,53 @@ export const sortTimeline = (items: StoryItem[]): StoryItem[] =>
 
 export interface OrigenEntrevista {
   consultation: Consultation;
-  /** true si se encontró por el nombre del cliente y no por el vínculo guardado. */
+  /** true si se encontró por el nombre del cliente y no por un vínculo guardado. */
   porNombre: boolean;
 }
 
+const tieneEntrevista = (c: Consultation) =>
+  !!(getRelato(c) || c.diagnostico || c.solucionPropuesta || (c.notes?.length ?? 0) > 0);
+
+const masReciente = (a: Consultation, b: Consultation) => (b.date || '').localeCompare(a.date || '');
+
+/**
+ * La entrevista de la que salió el asunto. El relato es de la entrevista,
+ * la entrevista es de la persona, y el asunto apunta a las dos.
+ * Orden: matters.consultation_id → caseData.consulta_origen_id →
+ * la entrevista más reciente de la misma persona → por nombre (casos viejos).
+ */
 export const findConsultaOrigen = (
-  matter: Pick<Matter, 'client' | 'caseData'>,
+  matter: Pick<Matter, 'client' | 'caseData' | 'clientId' | 'consultationId'>,
   consultations: Consultation[],
 ): OrigenEntrevista | null => {
-  // matters.consultation_id llega con el PR de persona (migración 059);
-  // hasta entonces el vínculo vive en caseData.consulta_origen_id.
-  const id = (matter as { consultationId?: string }).consultationId || matter.caseData?.consulta_origen_id;
+  const id = matter.consultationId || matter.caseData?.consulta_origen_id;
   if (id) {
     const c = consultations.find(x => x.id === id);
     if (c) return { consultation: c, porNombre: false };
   }
-  // Asuntos creados antes de este cambio: buscar por nombre, la más reciente
-  // que tenga algo de la entrevista cargado.
+  if (matter.clientId) {
+    const dePersona = consultations
+      .filter(c => c.clientId === matter.clientId && tieneEntrevista(c))
+      .sort(masReciente);
+    if (dePersona[0]) return { consultation: dePersona[0], porNombre: false };
+  }
   const nombre = matter.client?.trim().toLowerCase();
   if (!nombre) return null;
   const candidatas = consultations
-    .filter(c => c.name?.trim().toLowerCase() === nombre)
-    .filter(c => getRelato(c) || c.diagnostico || c.solucionPropuesta || (c.notes?.length ?? 0) > 0)
-    .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    .filter(c => !c.clientId && c.name?.trim().toLowerCase() === nombre && tieneEntrevista(c))
+    .sort(masReciente);
   return candidatas[0] ? { consultation: candidatas[0], porNombre: true } : null;
 };
+
+/** Otras entrevistas de la misma persona (por ejemplo, una consulta anterior). */
+export const otrasEntrevistasDePersona = (
+  clientId: string | undefined,
+  excluirId: string,
+  consultations: Consultation[],
+): Consultation[] =>
+  !clientId ? [] : consultations
+    .filter(c => c.clientId === clientId && c.id !== excluirId && tieneEntrevista(c))
+    .sort(masReciente);
 
 // ── Hechos relevantes para una etapa / paso del caso ────────────
 //

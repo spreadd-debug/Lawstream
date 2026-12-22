@@ -7,6 +7,7 @@ import {
   StoryItem,
   STORY_TOPICS,
   findConsultaOrigen,
+  otrasEntrevistasDePersona,
   getRelato,
   getResumen,
   getStoryItems,
@@ -51,6 +52,7 @@ export const HistoriaPanel: React.FC<{ matter: Matter }> = ({ matter }) => {
   const relato = getRelato(c) || relatoDesdeNotas(c.notes);
   const resumen = getResumen(c);
   const items = getStoryItems(c);
+  const otras = otrasEntrevistasDePersona(matter.clientId ?? c.clientId, c.id, consultations);
   const fechas = sortTimeline(items.filter(i => i.kind === 'fecha'));
   const personas = items.filter(i => i.kind === 'persona');
   const alertas = items.filter(i => i.kind === 'alerta');
@@ -173,6 +175,27 @@ export const HistoriaPanel: React.FC<{ matter: Matter }> = ({ matter }) => {
               <p className="text-sm text-foreground whitespace-pre-wrap mt-1">{c.solucionPropuesta}</p>
             </div>
           )}
+        </section>
+      )}
+
+      {/* Otras entrevistas de la misma persona */}
+      {otras.length > 0 && (
+        <section className="space-y-2">
+          <h3 className="text-xs font-black uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+            <Users size={14} /> Otras entrevistas de esta persona
+          </h3>
+          <ul className="space-y-2">
+            {otras.map(o => (
+              <li key={o.id} className="p-3 rounded-xl border border-border bg-card">
+                <p className="text-xs font-black text-muted-foreground">
+                  {new Date(o.date).toLocaleDateString('es-AR')}{o.type ? ` · ${o.type}` : ''}{o.status ? ` · ${o.status}` : ''}
+                </p>
+                <p className="text-sm text-foreground mt-1 line-clamp-3 whitespace-pre-wrap">
+                  {getResumen(o) || o.diagnostico || getRelato(o) || relatoDesdeNotas(o.notes)}
+                </p>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 

@@ -2610,7 +2610,7 @@ export const MatterDetail = ({
             </section>
 
             {/* Movimientos financieros */}
-            <ClientAccountStatement clientName={matter.client} />
+            <ClientAccountStatement clientName={matter.client} clientId={matter.clientId} />
           </div>
         )}
 
