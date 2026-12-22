@@ -20,12 +20,18 @@ import separacionBienes from './familia/separacion_bienes.json';
 import asentimiento from './familia/asentimiento.json';
 import nulidadAsentimiento from './familia/nulidad_asentimiento.json';
 import fraude from './familia/fraude.json';
+import alimentos from './familia/alimentos.json';
+import litisexpensas from './familia/litisexpensas.json';
+import modificacionCuota from './familia/modificacion_cuota.json';
+import ejecucionAlimentos from './familia/ejecucion_alimentos.json';
+import beneficioLitigar from './familia/beneficio_litigar.json';
 
 export const FRAGMENTOS: FragmentoDef[] = [pasoPrevio, juicio, ejecucionFrag] as unknown as FragmentoDef[];
 
 const FUENTES = [
   divorcio, homologacion, revisionConvenio, compensacion, vivienda, medidasProvisionales, ejecucion,
   liquidacion, separacionBienes, asentimiento, nulidadAsentimiento, fraude,
+  alimentos, litisexpensas, modificacionCuota, ejecucionAlimentos, beneficioLitigar,
 ] as unknown as ProcesoFuente[];
 
 export const PROCESOS: ProcesoDef[] = FUENTES.map(f => expandirProceso(f, FRAGMENTOS));

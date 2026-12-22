@@ -1,0 +1,238 @@
+{
+  "$schema": "proceso-v1",
+  "id": "modificacion_cuota",
+  "acciones": [
+    "ALI-13",
+    "ALI-14",
+    "ALI-15",
+    "ALI-16"
+  ],
+  "version": 1,
+  "nombre": "Aumento, reducción o cese de cuota",
+  "rama": "Familia",
+  "subtipo": "Modificación de cuota alimentaria",
+  "via": "Incidental",
+  "jurisdicciones": [
+    "CABA",
+    "PBA"
+  ],
+  "plantillasLegacy": {
+    "CABA": "proc-modificacion_cuota-caba",
+    "PBA": "proc-modificacion_cuota-pba"
+  },
+  "etapaInicial": "Evaluación",
+  "fechaSeguimientoSugeridaDays": 7,
+  "prioridadSugerida": "Media",
+  "descripcion": {
+    "CABA": "Aumento, reducción o cese de cuota",
+    "PBA": "Aumento, reducción o cese de cuota"
+  },
+  "notasOperativas": {
+    "PBA": "Tramita como incidente en el mismo proceso y no interrumpe el cobro de las cuotas fijadas (art. 647 CPCC PBA). En el aumento, las costas son del demandado."
+  },
+  "pistas": [
+    {
+      "codigo": "principal",
+      "nombre": "Aumento, reducción o cese de cuota"
+    }
+  ],
+  "decisiones": [
+    {
+      "codigo": "MO1",
+      "pregunta": "¿Qué se pide sobre la cuota?",
+      "variable": "mod_tipo",
+      "opciones": [
+        "Aumento",
+        "Reducción",
+        "Cese",
+        "Reembolso al progenitor conviviente"
+      ]
+    }
+  ],
+  "variables": [
+    {
+      "key": "jurisdiccion",
+      "tipo": "select",
+      "opciones": [
+        "CABA",
+        "PBA"
+      ],
+      "origen": "caso"
+    }
+  ],
+  "plazos": [],
+  "etapas": [
+    {
+      "codigo": "MOD1",
+      "nombre": "Evaluación",
+      "pista": "principal",
+      "hito": "Pedido definido",
+      "pasos": [
+        {
+          "codigo": "MOD.01",
+          "titulo": "Definir qué se pide: aumento, reducción, cese o reembolso",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "decision",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "decision": "MO1",
+          "completa_si": {
+            "key": "mod_tipo"
+          },
+          "satisface": [
+            {
+              "key": "mod_tipo",
+              "label": "Qué se pide"
+            }
+          ]
+        },
+        {
+          "codigo": "MOD.02",
+          "titulo": "Reunir la prueba del cambio: más necesidades o más ingresos del alimentante",
+          "pista": "principal",
+          "quien": "cliente",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "mod_tipo",
+              "Aumento"
+            ]
+          }
+        },
+        {
+          "codigo": "MOD.03",
+          "titulo": "Reunir la prueba de la baja de ingresos o de las nuevas cargas",
+          "pista": "principal",
+          "quien": "cliente",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "mod_tipo",
+              "Reducción"
+            ]
+          }
+        },
+        {
+          "codigo": "MOD.04",
+          "titulo": "Acreditar la causa de cese: edad, recursos propios del alimentado, nueva unión del ex cónyuge",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "mod_tipo",
+              "Cese"
+            ]
+          },
+          "base": "Arts. 434, 554, 662 y 663 CCyC"
+        },
+        {
+          "codigo": "MOD.05",
+          "titulo": "Calcular lo aportado por el progenitor conviviente y pedir el reembolso",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "mod_tipo",
+              "Reembolso al progenitor conviviente"
+            ]
+          },
+          "base": "Art. 669 CCyC, último párrafo ⚑"
+        },
+        {
+          "codigo": "MOD.06",
+          "titulo": "Saber desde cuándo rige: el aumento desde el pedido (o la etapa previa); la reducción y el cese desde la sentencia",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Art. 647 CPCC PBA (Ley 15.513); art. 650 CPCCN ⚑"
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Sentencia o acuerdo de alimentos vigente",
+          "origen": "cliente",
+          "requerido": true
+        },
+        {
+          "nombre": "Prueba del cambio",
+          "origen": "cliente",
+          "requerido": true
+        }
+      ],
+      "ficha": [
+        {
+          "title": "Modificación",
+          "icon": "FileText",
+          "fields": [
+            {
+              "key": "mod_tipo",
+              "label": "Qué se pide",
+              "type": "select",
+              "options": [
+                "Aumento",
+                "Reducción",
+                "Cese",
+                "Reembolso al progenitor conviviente"
+              ]
+            },
+            {
+              "key": "mod_monto_pedido",
+              "label": "Monto pedido",
+              "type": "money"
+            }
+          ]
+        }
+      ],
+      "fichaTitulo": "Evaluación"
+    },
+    {
+      "incluir": "paso_previo",
+      "prefijo": "MOD",
+      "pista": "principal",
+      "aplica_si": {
+        "eq": [
+          "jurisdiccion",
+          "CABA"
+        ]
+      }
+    },
+    {
+      "incluir": "juicio",
+      "prefijo": "MOD",
+      "pista": "principal",
+      "aplica_si": {
+        "not": {
+          "in": [
+            "mod_previo_resultado",
+            [
+              "Acuerdo"
+            ]
+          ]
+        }
+      }
+    }
+  ],
+  "legacy": {
+    "nombre": {
+      "CABA": "Aumento, reducción o cese de cuota (CABA)",
+      "PBA": "Aumento, reducción o cese de cuota (PBA)"
+    },
+    "checklistBase": [],
+    "documentosBase": [],
+    "bloqueantesTipicos": [],
+    "proximaAccionSugerida": "Revisar la documentación del cliente"
+  }
+}
