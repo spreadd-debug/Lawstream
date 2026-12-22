@@ -551,6 +551,7 @@ export const Consultas = ({ consultations, profiles = [], onConvertToMatter, onU
       description:        consultation.description,
       fromConsultationId: consultation.id,
       checklistData:      consultation.checklistData,
+      jurisdiccion:       consultation.checklistData?.jurisdiccion,
       // Pasar también diagnóstico, solución y notas para que nada
       // se pierda al convertir la consulta en asunto.
       diagnostico:        consultation.diagnostico,
