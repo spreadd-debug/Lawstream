@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Consultation, UserProfile } from '../types';
+import { Client, Consultation, UserProfile } from '../types';
 import { Button } from './UI';
 import {
   X,
@@ -75,6 +75,10 @@ interface EntrevistaModalProps {
   consultation: Consultation;
   profiles: UserProfile[];
   onUpdate: (id: string, changes: Partial<Consultation>) => void;
+  /** Ficha de la persona (PR de persona, migración 059): el DNI y el
+   *  domicilio que se cargan acá completan la ficha si estaban vacíos. */
+  persona?: Client;
+  onUpdatePerson?: (clientId: string, changes: Partial<Client>) => Promise<void>;
   onFinish: (formaPago: FormaPago) => void;
   onClose: () => void;
 }
@@ -94,6 +98,8 @@ export const EntrevistaModal: React.FC<EntrevistaModalProps> = ({
   consultation,
   profiles,
   onUpdate,
+  persona,
+  onUpdatePerson,
   onFinish,
   onClose,
 }) => {
@@ -101,7 +107,13 @@ export const EntrevistaModal: React.FC<EntrevistaModalProps> = ({
 
   // checklistData es donde vive todo lo de la entrevista (ver lib/relato.ts)
   const [checklistData, setChecklistData] = useState<Record<string, string>>(() => {
-    const base = { ...(consultation.checklistData ?? {}) };
+    // Si la persona ya tiene DNI o domicilio (alguien que vuelve), se
+    // muestran de entrada en vez de volver a preguntarlos.
+    const base: Record<string, string> = {
+      ...(persona?.dni       ? { dni_cuit:  persona.dni }       : {}),
+      ...(persona?.domicilio ? { domicilio: persona.domicilio } : {}),
+      ...(consultation.checklistData ?? {}),
+    };
     // Entrevistas viejas: las notas sueltas arrancan como relato.
     if (!base.relato && consultation.notes?.length) {
       base.relato = relatoDesdeNotas(consultation.notes);
@@ -122,6 +134,28 @@ export const EntrevistaModal: React.FC<EntrevistaModalProps> = ({
   const ordenarRef = useRef<HTMLTextAreaElement>(null);
 
   const [draft, setDraft] = useState<Draft | null>(null);
+  const [personaMsg, setPersonaMsg] = useState<string | null>(null);
+
+  // Completa la ficha de la persona con lo relevado, sin pisar lo que ya tenía.
+  const syncPersona = async (data: Record<string, string>) => {
+    if (!persona || !onUpdatePerson) return;
+    const changes: Partial<Client> = {};
+    const dni = data.dni_cuit?.trim();
+    const dom = data.domicilio?.trim();
+    if (dni && !persona.dni) changes.dni = dni;
+    if (dom && !persona.domicilio) changes.domicilio = dom;
+    if (Object.keys(changes).length === 0) return;
+    try {
+      await onUpdatePerson(persona.id, changes);
+      setPersonaMsg(null);
+    } catch (err: any) {
+      setPersonaMsg(
+        err?.code === '23505'
+          ? 'Ese DNI ya está en otra ficha del estudio. Revisá si es la misma persona.'
+          : 'No se pudo guardar en la ficha de la persona.',
+      );
+    }
+  };
 
   // ── Timer ──
   useEffect(() => {
@@ -147,6 +181,9 @@ export const EntrevistaModal: React.FC<EntrevistaModalProps> = ({
     setChecklistData(updated);
     await updateConsultation(consultation.id, { checklistData: updated });
     onUpdate(consultation.id, { checklistData: updated });
+    if ('dni_cuit' in patch || 'domicilio' in patch || Object.keys(patch).length === 0) {
+      await syncPersona(updated);
+    }
   };
 
   // Autoguardado del relato mientras se escribe (1,5 s sin teclear)
@@ -480,6 +517,12 @@ export const EntrevistaModal: React.FC<EntrevistaModalProps> = ({
               <p className="text-sm text-muted-foreground">
                 Solo lo que hace falta para crear el caso. Si todavía no lo sabés, dejalo vacío.
               </p>
+              {persona && (
+                <p className="text-xs text-muted-foreground">
+                  El DNI y el domicilio también se guardan en la ficha de {persona.name}.
+                </p>
+              )}
+              {personaMsg && <p className="text-sm font-bold text-rose-600">{personaMsg}</p>}
 
               <div className="space-y-2">
                 <label className="text-xs font-black uppercase tracking-widest text-muted-foreground">Jurisdicción</label>

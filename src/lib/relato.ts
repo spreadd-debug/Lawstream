@@ -134,7 +134,9 @@ export const findConsultaOrigen = (
   matter: Pick<Matter, 'client' | 'caseData'>,
   consultations: Consultation[],
 ): OrigenEntrevista | null => {
-  const id = matter.caseData?.consulta_origen_id;
+  // matters.consultation_id llega con el PR de persona (migración 059);
+  // hasta entonces el vínculo vive en caseData.consulta_origen_id.
+  const id = (matter as { consultationId?: string }).consultationId || matter.caseData?.consulta_origen_id;
   if (id) {
     const c = consultations.find(x => x.id === id);
     if (c) return { consultation: c, porNombre: false };
