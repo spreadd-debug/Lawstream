@@ -54,6 +54,7 @@ interface CrearAsuntoProps {
     description?: string;
     fromConsultationId?: string;
     checklistData?: Record<string, string>;
+    jurisdiccion?: string;
     // Campos de la entrevista que ahora también se propagan al asunto
     diagnostico?: string;
     solucionPropuesta?: string;
@@ -81,6 +82,11 @@ export const CrearAsunto = ({ onBack, onSave, prefilledData, clients = [], onCre
   const [titleManuallyEdited, setTitleManuallyEdited] = useState(false);
   const [addingItem, setAddingItem] = useState<'checklist' | 'docs' | 'milestones' | null>(null);
   const [newItemName, setNewItemName] = useState('');
+
+  // Datos que trajo la entrevista. Se guardan aparte porque elegir tipo,
+  // jurisdicción o subtipo reinicia caseData: sin esto, todo lo que se
+  // cargó en la entrevista se perdía al crear el asunto.
+  const [interviewCaseData, setInterviewCaseData] = useState<Record<string, string>>({});
 
   const [formData, setFormData] = useState({
     title: '',
@@ -146,68 +152,83 @@ export const CrearAsunto = ({ onBack, onSave, prefilledData, clients = [], onCre
       // Map interview checklist data to wizard case data fields.
       // Todos los campos de la entrevista fluyen al asunto —
       // nada se pierde al convertir consulta → asunto.
+      const mapped: Record<string, string> = {};
+
+      // El asunto apunta a la consulta de origen: el relato, la línea de
+      // tiempo y las personas se leen desde ahí (pestaña Historia), sin copiar.
+      if (prefilledData.fromConsultationId) {
+        mapped.consulta_origen_id = prefilledData.fromConsultationId;
+      }
+
       if (prefilledData.checklistData) {
         const cl = prefilledData.checklistData;
-        const mapped: Record<string, string> = {};
 
         // ── Cliente ──
         if (cl.dni_cuit)     mapped.conyuge1_dni       = cl.dni_cuit;
         if (cl.domicilio)    mapped.conyuge1_domicilio  = cl.domicilio;
-        if (cl.estado_civil) mapped.estado_civil_cliente = cl.estado_civil;
         if (cl.hijos_menores) mapped.hijos_menores      = cl.hijos_menores;
 
-        // ── Contraparte — nuevo formato (campos separados) ──
+        // ── Contraparte ──
         if (cl.contraparte_nombre)    mapped.conyuge2_nombre    = cl.contraparte_nombre;
         if (cl.contraparte_dni)       mapped.conyuge2_dni       = cl.contraparte_dni;
         if (cl.contraparte_domicilio) mapped.conyuge2_domicilio = cl.contraparte_domicilio;
-        if (cl.contraparte_telefono)  mapped.conyuge2_telefono  = cl.contraparte_telefono;
-
-        // ── Contraparte — legacy (textarea libre, backward compat) ──
+        // Legacy: textarea libre de entrevistas viejas
         if (cl.datos_contraparte && !cl.contraparte_nombre) {
           mapped.conyuge2_nombre = cl.datos_contraparte;
         }
 
-        // ── Urgencia / cautelar ──
-        if (cl.urgencia_cautelar) {
+        // ── Urgencia / violencia ──
+        // La entrevista nueva guarda directamente uno de los valores del
+        // asunto. Las viejas tenían texto libre: solo "no..." cuenta como No.
+        const URGENCIA_OPTS = ['No', 'Sí — denuncia/medida vigente', 'Sí — sin denuncia aún'];
+        if (cl.urgencia && URGENCIA_OPTS.includes(cl.urgencia)) {
+          mapped.hay_urgencia = cl.urgencia;
+          if (cl.urgencia_cautelar) mapped.urgencia_detalle = cl.urgencia_cautelar;
+        } else if (cl.urgencia_cautelar) {
           const u = cl.urgencia_cautelar.toLowerCase().trim();
-          if (u.startsWith('no') || u === '') {
+          if (u.startsWith('no')) {
             mapped.hay_urgencia = 'No';
           } else {
-            mapped.hay_urgencia = 'Sí — sin denuncia aún';
+            mapped.hay_urgencia = /denuncia|medida|perimetral|restricci|exclusi/.test(u)
+              ? 'Sí — denuncia/medida vigente'
+              : 'Sí — sin denuncia aún';
             mapped.urgencia_detalle = cl.urgencia_cautelar;
           }
         }
 
-        // ── Campos que antes se perdían — ahora se guardan en caseData ──
-        if (cl.documentacion)     mapped.documentacion_entrevista = cl.documentacion;
-        if (cl.abogado_previo)    mapped.abogado_previo           = cl.abogado_previo;
-
-        setFormData(prev => ({
-          ...prev,
-          caseData: { ...prev.caseData, ...mapped },
-        }));
+        // El DNI y el domicilio también van a la ficha del cliente nuevo.
+        if (cl.dni_cuit || cl.domicilio) {
+          setNewClientData(prev => ({
+            ...prev,
+            dni:       prev.dni       || cl.dni_cuit  || '',
+            domicilio: prev.domicilio || cl.domicilio || '',
+          }));
+        }
       }
 
-      // ── Diagnóstico, solución y notas: van a description + caseData ──
-      if (prefilledData.diagnostico || prefilledData.solucionPropuesta || prefilledData.notes?.length) {
+      // La jurisdicción elegida en la entrevista llega preseleccionada.
+      const jur = prefilledData.jurisdiccion;
+      if (jur && ['CABA', 'PBA', 'Nacional'].includes(jur)) {
+        setFormData(prev => ({ ...prev, jurisdiction: prev.jurisdiction || jur }));
+      }
+
+      // Diagnóstico y propuesta: a la descripción si está vacía.
+      if (prefilledData.diagnostico || prefilledData.solucionPropuesta) {
         const partes: string[] = [];
         if (prefilledData.diagnostico) partes.push(`Diagnóstico: ${prefilledData.diagnostico}`);
         if (prefilledData.solucionPropuesta) partes.push(`Solución propuesta: ${prefilledData.solucionPropuesta}`);
         const descripcionExtra = partes.join('\n');
-
         setFormData(prev => ({
           ...prev,
           description: prev.description ? prev.description : descripcionExtra,
-          caseData: {
-            ...prev.caseData,
-            ...(prefilledData.diagnostico && { diagnostico_inicial: prefilledData.diagnostico }),
-            ...(prefilledData.solucionPropuesta && { solucion_propuesta: prefilledData.solucionPropuesta }),
-            ...(prefilledData.notes?.length && {
-              notas_entrevista: prefilledData.notes.join(' | '),
-            }),
-          },
         }));
       }
+
+      setInterviewCaseData(mapped);
+      setFormData(prev => ({
+        ...prev,
+        caseData: { ...mapped, ...prev.caseData },
+      }));
     }
   }, [prefilledData]);
 
@@ -818,7 +839,7 @@ export const CrearAsunto = ({ onBack, onSave, prefilledData, clients = [], onCre
                 ].map(t => (
                   <button
                     key={t.value}
-                    onClick={() => { setFormData({...formData, type: t.value, subtype: '', jurisdiction: '', title: '', caseData: buildClientCaseData(t.value, selectedClient), checklist: [], docs: [], milestones: [], blockers: [], selectedTemplateId: ''}); setTitleManuallyEdited(false); }}
+                    onClick={() => { setFormData({...formData, type: t.value, subtype: '', jurisdiction: '', title: '', caseData: { ...interviewCaseData, ...buildClientCaseData(t.value, selectedClient) }, checklist: [], docs: [], milestones: [], blockers: [], selectedTemplateId: ''}); setTitleManuallyEdited(false); }}
                     className={cn(
                       "relative group flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all duration-200",
                       formData.type === t.value
@@ -873,7 +894,7 @@ export const CrearAsunto = ({ onBack, onSave, prefilledData, clients = [], onCre
                         const resetTipoProceso = (j.value !== 'PBA' && formData.tipoProceso === 'sumario')
                           ? 'ordinario' as const
                           : formData.tipoProceso;
-                        setFormData({...formData, jurisdiction: j.value, tipoProceso: resetTipoProceso, subtype: '', title: '', caseData: buildClientCaseData(formData.type, selectedClient), checklist: [], docs: [], milestones: [], blockers: [], selectedTemplateId: ''});
+                        setFormData({...formData, jurisdiction: j.value, tipoProceso: resetTipoProceso, subtype: '', title: '', caseData: { ...interviewCaseData, ...buildClientCaseData(formData.type, selectedClient) }, checklist: [], docs: [], milestones: [], blockers: [], selectedTemplateId: ''});
                         setTitleManuallyEdited(false);
                       }}
                       title={j.hint}
@@ -1005,7 +1026,7 @@ export const CrearAsunto = ({ onBack, onSave, prefilledData, clients = [], onCre
                   {availableSubtypes.map(s => (
                     <button
                       key={s.value}
-                      onClick={() => { setFormData({...formData, subtype: s.value, title: '', caseData: buildClientCaseData(formData.type, selectedClient), checklist: [], docs: [], milestones: [], blockers: [], selectedTemplateId: ''}); setTitleManuallyEdited(false); }}
+                      onClick={() => { setFormData({...formData, subtype: s.value, title: '', caseData: { ...interviewCaseData, ...buildClientCaseData(formData.type, selectedClient) }, checklist: [], docs: [], milestones: [], blockers: [], selectedTemplateId: ''}); setTitleManuallyEdited(false); }}
                       className={cn(
                         "px-4 py-2.5 rounded-xl border-2 text-sm font-bold transition-all duration-200",
                         formData.subtype === s.value

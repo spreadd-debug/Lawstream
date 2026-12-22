@@ -32,6 +32,7 @@ import {
   Archive,
   Search,
   X,
+  BookOpen,
 } from 'lucide-react';
 import { Matter, TimelineEvent, Task, LegalDocument, Expediente, MatterMilestone, FlowSnapshot, Cautelar, INCIDENTE_TIPO_LABELS, ASPECTO_APELADO_LABELS, APELADO_POR_LABELS } from '../types';
 import { Badge, Card, Button, Modal, Input, Textarea, Select } from './UI';
@@ -78,6 +79,7 @@ import {
   diasHastaPlazo, severidadControversia, estaAbierta as controversiaEstaAbierta,
 } from '../lib/controversias';
 import { ControversiasPanel } from './ControversiasPanel';
+import { HistoriaPanel, RelatoParaEtapa } from './HistoriaPanel';
 import { CATEGORIA_CONTROVERSIA_LABELS } from '../types';
 import { proximosACumplir18, recienCumplio18 } from '../lib/hijosTransicion';
 
@@ -568,7 +570,7 @@ export const MatterDetail = ({
   const [isDeshacerMutacionOpen, setIsDeshacerMutacionOpen] = useState(false);
 
   // New navigation state
-  const [activeTab, setActiveTab] = useState<'flujo' | 'timeline' | 'hilos' | 'cobranzas' | 'expediente' | 'comunicaciones' | 'hijos' | 'reconvenciones' | 'patrimonio'>('flujo');
+  const [activeTab, setActiveTab] = useState<'flujo' | 'historia' | 'timeline' | 'hilos' | 'cobranzas' | 'expediente' | 'comunicaciones' | 'hijos' | 'reconvenciones' | 'patrimonio'>('flujo');
   // GAP UX-32: dentro del tab Hijos hay dos secciones grandes (datos de hijos
   // y cuotas alimentarias). Sub-tab para no apilarlas.
   const [hijosSubTab, setHijosSubTab] = useState<'datos' | 'cuotas'>('datos');
@@ -1891,6 +1893,7 @@ export const MatterDetail = ({
         <div className="flex border-b border-border overflow-x-auto">
           {([
             { key: 'flujo' as const, label: 'Flujo', icon: Zap },
+            { key: 'historia' as const, label: 'Historia', icon: BookOpen },
             { key: 'timeline' as const, label: 'Timeline', icon: Clock },
             ...(esFamilia ? [{ key: 'hijos' as const, label: 'Hijos', icon: User }] : []),
             ...(aplicaPatrimonio ? [{ key: 'patrimonio' as const, label: 'Patrimonio', icon: Coins }] : []),
@@ -1919,6 +1922,13 @@ export const MatterDetail = ({
         {/* ─────────── TAB: FLUJO ─────────── */}
         {activeTab === 'flujo' && (
           <div className="py-8 space-y-8">
+            {/* Lo que contó el cliente sobre esta etapa (desde la entrevista) */}
+            <RelatoParaEtapa
+              matter={matter}
+              etapa={selectedStage}
+              tareas={stageTasks.map(t => t.title)}
+              onVerHistoria={() => setActiveTab('historia')}
+            />
             {/* Stage summary */}
             {hasStages && (
               <div className="flex items-center justify-between flex-wrap gap-3">
@@ -2185,6 +2195,10 @@ export const MatterDetail = ({
         )}
 
         {/* ─────────── TAB: TIMELINE ─────────── */}
+        {activeTab === 'historia' && (
+          <HistoriaPanel matter={matter} />
+        )}
+
         {activeTab === 'timeline' && (
           <TimelinePanel matter={matter} />
         )}
