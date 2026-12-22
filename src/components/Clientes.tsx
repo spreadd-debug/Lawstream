@@ -20,14 +20,23 @@ export const Clientes = ({ clients, matters, onCreateClient, onUpdateClient, onS
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
   const [isNewClientOpen, setIsNewClientOpen] = useState(false);
+  // Etapa (migración 059): los leads del primer contacto también tienen ficha.
+  const [etapa, setEtapa] = useState<'Cliente' | 'Lead' | 'Todas'>('Cliente');
 
-  const filteredClients = clients.filter(c =>
+  const enEtapa = (c: Client) =>
+    etapa === 'Todas' || (c.etapa ?? 'Cliente') === etapa;
+
+  const filteredClients = clients.filter(c => enEtapa(c) && (
     c.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     c.email.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  ));
+
+  const contar = (e: 'Cliente' | 'Lead') => clients.filter(c => (c.etapa ?? 'Cliente') === e).length;
 
   const getClientCounts = (client: Client) => {
-    const clientMatters = matters.filter(m => m.client === client.name);
+    // Por persona; asuntos viejos sin persona, por nombre.
+    const clientMatters = matters.filter(m =>
+      m.clientId ? m.clientId === client.id : m.client === client.name);
     return {
       active: clientMatters.filter(m => m.status === 'Activo' || m.status === 'Pausado').length,
       closed: clientMatters.filter(m => m.status === 'Cerrado').length,
@@ -61,6 +70,27 @@ export const Clientes = ({ clients, matters, onCreateClient, onUpdateClient, onS
             value={searchTerm}
             onChange={e => setSearchTerm(e.target.value)}
           />
+        </div>
+        <div className="flex gap-2 mt-3">
+          {([
+            ['Cliente', `Clientes (${contar('Cliente')})`],
+            ['Lead',    `Leads (${contar('Lead')})`],
+            ['Todas',   `Todas (${clients.length})`],
+          ] as const).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setEtapa(key)}
+              className={cn(
+                'px-3 py-1.5 rounded-xl border text-xs font-bold transition-all',
+                etapa === key
+                  ? 'bg-primary border-primary text-primary-foreground'
+                  : 'border-border text-muted-foreground hover:text-foreground',
+              )}
+            >
+              {label}
+            </button>
+          ))}
         </div>
       </Card>
 
@@ -161,7 +191,10 @@ const ClientCard: React.FC<ClientCardProps> = ({ client, activeMatters, closedMa
             <h3 className="font-bold text-foreground group-hover:text-primary transition-colors text-base tracking-tight leading-tight">
               {client.name}
             </h3>
-            <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">{client.type}</span>
+            <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+              {client.type}
+              {client.etapa === 'Lead' && <span className="ml-2 text-amber-600">· Lead</span>}
+            </span>
           </div>
         </div>
       </div>

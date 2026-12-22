@@ -19,7 +19,12 @@ export type MatterHealth = 'Sano' | 'Trabado' | 'Roto' | 'En espera';
 export interface Matter {
   id: string;
   title: string;
+  /** Nombre del cliente tal como se muestra (copia). El vínculo real es clientId. */
   client: string;
+  /** Persona (tabla clients) a la que pertenece el asunto. Migración 059. */
+  clientId?: string;
+  /** Consulta de la que salió el asunto, si salió de una. Migración 059. */
+  consultationId?: string;
   type: MatterType;
   status: MatterStatus;
   health: MatterHealth;
@@ -162,8 +167,12 @@ export interface MatterAssignment {
 export interface Consultation {
   id: string;
   name: string;
-  status: 'Nueva' | 'Contactada' | 'Esperando info' | 'Evaluando viabilidad' | 'Presupuestada' | 'Aceptada' | 'Rechazada' | 'Archivada';
+  status: 'Nueva' | 'Contactada' | 'Esperando info' | 'Evaluando viabilidad' | 'Presupuestada' | 'Aceptada' | 'Convertida' | 'Rechazada' | 'Archivada';
   date: string;
+  /** Persona que hizo la consulta (tabla clients). Se crea en el primer contacto. */
+  clientId?: string;
+  /** Asunto abierto desde esta consulta (estado 'Convertida'). */
+  matterId?: string;
   origin: 'WhatsApp' | 'Web' | 'Referido' | 'Llamada' | 'Otro';
   nextStep: string;
   responsible?: string;
@@ -191,9 +200,17 @@ export interface Consultation {
   checklistData?: Record<string, string>;
 }
 
+/** Etapa de la persona con el estudio. 'Lead' = primer contacto,
+ *  'Cliente' = aceptó un presupuesto o tiene un asunto. */
+export type EtapaPersona = 'Lead' | 'Cliente';
+
+/** Ficha de PERSONA (tabla clients). Desde la migración 059 se crea en el
+ *  primer contacto (como Lead) y la consulta, el presupuesto, el recibo y
+ *  el asunto apuntan a ella por id. */
 export interface Client {
   id: string;
   name: string;
+  etapa?: EtapaPersona;
   email: string;
   phone: string;
   type: 'Persona' | 'Empresa';
@@ -423,6 +440,8 @@ export type UnidadArancelaria = 'JUS' | 'UMA';
 export interface Presupuesto {
   id: string;
   consultationId?: string;
+  /** Persona a la que se le emitió. clientName sigue siendo el nombre impreso. */
+  clientId?: string;
   matterId?: string;
   clientName: string;
   status: PresupuestoStatus;
@@ -451,6 +470,8 @@ export type ReciboStatus = 'Borrador' | 'Emitido';
 export interface Recibo {
   id: string;
   presupuestoId: string;
+  /** Persona a la que se le emitió. clientName sigue siendo el nombre impreso. */
+  clientId?: string;
   clientName: string;
   montoPesos: number;
   formaPago: FormaPago;
@@ -725,6 +746,7 @@ export type AuditAction =
   | 'crear_asunto' | 'editar_asunto' | 'cerrar_asunto'
   | 'crear_cliente' | 'editar_cliente'
   | 'crear_consulta' | 'cambiar_estado_consulta'
+  | 'vincular_persona_consulta' | 'aceptar_consulta'
   | 'crear_tarea' | 'editar_tarea' | 'completar_tarea'
   | 'crear_documento' | 'editar_documento'
   | 'asignar_abogados'

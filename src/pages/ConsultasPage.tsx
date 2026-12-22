@@ -4,7 +4,10 @@ import { Consultas } from '../components/Consultas';
 
 export const ConsultasPage = () => {
   const navigate = useNavigate();
-  const { consultations, profiles, handleUpdateConsultation, handleCreateConsultation, setPrefilledMatter } = useAppContext();
+  const {
+    consultations, profiles, handleUpdateConsultation, handleCreateConsultation, setPrefilledMatter,
+    clients, handleLinkConsultationPerson, handleAcceptConsultation, handleUpdateClient,
+  } = useAppContext();
 
   return (
     <Consultas
@@ -16,6 +19,11 @@ export const ConsultasPage = () => {
       }}
       onUpdateConsultation={handleUpdateConsultation}
       onCreateConsultation={handleCreateConsultation}
+      clients={clients}
+      onLinkPerson={handleLinkConsultationPerson}
+      onAcceptConsultation={handleAcceptConsultation}
+      onUpdatePerson={(id, changes) => handleUpdateClient(id, changes, { throwOnError: true })}
+      onOpenMatter={(id) => navigate(`/asuntos/${id}`)}
     />
   );
 };

@@ -28,7 +28,9 @@ export const ClientDrawer = ({ client, matters, onSave, onClose, onSelectMatter 
     notes: client.notes || '',
   });
 
-  const clientMatters = matters.filter(m => m.client === client.name);
+  // Por persona (migración 059); asuntos viejos sin persona, por nombre.
+  const clientMatters = matters.filter(m =>
+    m.clientId ? m.clientId === client.id : m.client === client.name);
   const activeCount = clientMatters.filter(m => m.status === 'Activo' || m.status === 'Pausado').length;
   const closedCount = clientMatters.filter(m => m.status === 'Cerrado').length;
 
@@ -232,7 +234,7 @@ export const ClientDrawer = ({ client, matters, onSave, onClose, onSelectMatter 
       </div>
 
       {/* Estado de cuenta */}
-      <ClientAccountStatement clientName={client.name} />
+      <ClientAccountStatement clientName={client.name} clientId={client.id} />
     </div>
   );
 };

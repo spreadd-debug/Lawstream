@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Card, Badge, Button, Input } from './UI';
-import { Consultation, Presupuesto, UserProfile } from '../types';
+import { Client, Consultation, Presupuesto, UserProfile } from '../types';
+import { buscarPersonasParecidas } from '../lib/personas';
 import {
   Search,
   Plus,
@@ -40,6 +41,15 @@ interface ConsultasProps {
   onConvertToMatter: (data: any) => void;
   onUpdateConsultation?: (id: string, changes: Partial<Consultation>) => void;
   onCreateConsultation?: (data: Omit<Consultation, 'id'>) => Promise<void>;
+  /** Fichas de personas (migración 059). */
+  clients?: Client[];
+  /** Vincular a una ficha existente, o crearla (clientId null). */
+  onLinkPerson?: (consultationId: string, clientId: string | null) => Promise<Client | undefined>;
+  /** "El cliente aceptó": consulta + presupuesto + persona en un solo paso. */
+  onAcceptConsultation?: (consultationId: string, nextStep: string) => Promise<void>;
+  /** Completar DNI/domicilio de la persona desde la entrevista. */
+  onUpdatePerson?: (clientId: string, changes: Partial<Client>) => Promise<void>;
+  onOpenMatter?: (matterId: string) => void;
 }
 
 // ── StatusBadge ──────────────────────────────────────────────────
@@ -53,6 +63,7 @@ const StatusBadge = ({ status }: { status: Consultation['status'] }) => {
     'Evaluando viabilidad': 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20',
     'Presupuestada': 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20',
     'Aceptada': 'bg-emerald-600 text-white border-emerald-600',
+    'Convertida': 'bg-primary text-primary-foreground border-primary',
     'Rechazada': 'bg-muted text-muted-foreground border-border',
     'Archivada': 'bg-muted text-muted-foreground border-border',
   };
@@ -75,6 +86,7 @@ export const NEXT_STEP_BY_STATUS: Record<Consultation['status'], string> = {
   'Evaluando viabilidad': 'Elaborar presupuesto de honorarios',
   'Presupuestada':        'Aguardar respuesta del cliente',
   'Aceptada':             'Convertir en asunto y comenzar',
+  'Convertida':           '',
   'Rechazada':            'Consulta cerrada',
   'Archivada':            'Consulta archivada',
 };
@@ -87,6 +99,7 @@ const PIPELINE_STAGES: { key: Consultation['status']; label: string }[] = [
   { key: 'Evaluando viabilidad', label: 'Evaluando' },
   { key: 'Presupuestada',        label: 'Presupuestada' },
   { key: 'Aceptada',             label: 'Aceptada' },
+  { key: 'Convertida',           label: 'Asunto' },
 ];
 
 const STATUS_TO_STAGE_IDX: Record<string, number> = {
@@ -96,12 +109,15 @@ const STATUS_TO_STAGE_IDX: Record<string, number> = {
   'Evaluando viabilidad': 2,
   'Presupuestada': 3,
   'Aceptada': 4,
+  'Convertida': 5,
 };
 
 interface PipelineProps {
   consultation: Consultation;
   presupuesto: Presupuesto | null;
   onStatusChange: (s: Consultation['status']) => void;
+  onAccept: () => void;
+  onOpenMatter?: (matterId: string) => void;
   onOpenPresupuesto: () => void;
   onConvertToMatter: () => void;
   onStartInterview: () => void;
@@ -150,16 +166,45 @@ function checkTransition(
     if (presupuesto.status === 'Borrador') {
       return { allowed: false, reason: 'El presupuesto debe estar al menos enviado al cliente' };
     }
+    if (!consultation.clientId) {
+      return { allowed: false, reason: 'Primero vinculá la consulta a una persona' };
+    }
     return { allowed: true };
+  }
+
+  // Convertida: solo al abrir el asunto desde la consulta
+  if (target === 'Convertida') {
+    return { allowed: false, reason: 'Se marca sola al abrir el asunto' };
   }
 
   return { allowed: true };
 }
 
 const ConsultationPipeline: React.FC<PipelineProps> = ({
-  consultation, presupuesto, onStatusChange, onOpenPresupuesto, onConvertToMatter, onStartInterview, onMarkFeePaid, onUnmarkFeePaid,
+  consultation, presupuesto, onStatusChange, onAccept, onOpenMatter, onOpenPresupuesto, onConvertToMatter, onStartInterview, onMarkFeePaid, onUnmarkFeePaid,
 }) => {
   const [showManual, setShowManual] = useState(false);
+
+  if (consultation.status === 'Convertida') {
+    return (
+      <div className="p-4 bg-primary/5 border border-primary/20 rounded-2xl space-y-3">
+        <div className="flex items-center gap-3">
+          <StatusBadge status={consultation.status} />
+          <span className="text-xs font-bold text-muted-foreground">
+            Ya se abrió el asunto. Esta consulta quedó cerrada.
+          </span>
+        </div>
+        {consultation.matterId && onOpenMatter && (
+          <button
+            onClick={() => onOpenMatter(consultation.matterId!)}
+            className="flex items-center gap-1.5 text-xs font-bold text-primary hover:underline"
+          >
+            <ExternalLink size={12} /> Ver el asunto
+          </button>
+        )}
+      </div>
+    );
+  }
 
   const isClosed = consultation.status === 'Rechazada' || consultation.status === 'Archivada';
   const stageIdx = STATUS_TO_STAGE_IDX[consultation.status] ?? 0;
@@ -228,7 +273,7 @@ const ConsultationPipeline: React.FC<PipelineProps> = ({
         return {
           desc: 'El presupuesto fue presentado al cliente. ¿Cuál fue su respuesta?',
           label: 'El cliente aceptó',
-          action: canAccept.allowed ? () => onStatusChange('Aceptada') : () => {},
+          action: canAccept.allowed ? onAccept : () => {},
           disabled: !canAccept.allowed,
           disabledReason: canAccept.reason,
           danger: { label: 'El cliente rechazó', action: () => onStatusChange('Rechazada') },
@@ -414,13 +459,14 @@ const ConsultationPipeline: React.FC<PipelineProps> = ({
         <div className="space-y-2">
           <div className="flex flex-wrap gap-1.5">
             {(['Nueva', 'Contactada', 'Esperando info', 'Evaluando viabilidad', 'Presupuestada', 'Aceptada', 'Rechazada', 'Archivada'] as Consultation['status'][]).map(s => {
+              // Aceptar por acá también pasa por onAccept (marca el presupuesto y la persona)
               const check = s === consultation.status
                 ? { allowed: true }
                 : checkTransition(s, consultation, presupuesto);
               return (
                 <div key={s} className="relative group">
                   <button
-                    onClick={() => check.allowed && onStatusChange(s)}
+                    onClick={() => check.allowed && (s === 'Aceptada' && consultation.status !== 'Aceptada' ? onAccept() : onStatusChange(s))}
                     disabled={!check.allowed}
                     className={cn(
                       'transition-all',
@@ -450,7 +496,10 @@ const ConsultationPipeline: React.FC<PipelineProps> = ({
 
 // ─────────────────────────────────────────────────────────────────
 
-export const Consultas = ({ consultations, profiles = [], onConvertToMatter, onUpdateConsultation, onCreateConsultation }: ConsultasProps) => {
+export const Consultas = ({
+  consultations, profiles = [], onConvertToMatter, onUpdateConsultation, onCreateConsultation,
+  clients = [], onLinkPerson, onAcceptConsultation, onUpdatePerson, onOpenMatter,
+}: ConsultasProps) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState<string>('Todas');
   const [selectedConsultation, setSelectedConsultation] = useState<Consultation | null>(null);
@@ -461,9 +510,49 @@ export const Consultas = ({ consultations, profiles = [], onConvertToMatter, onU
   const [showEntrevista, setShowEntrevista]           = useState(false);
   const [noteInput, setNoteInput]                     = useState('');
   const [savingNote, setSavingNote]                   = useState(false);
+  const [flowError, setFlowError]                     = useState<string | null>(null);
+  const [linking, setLinking]                         = useState(false);
+
+  // La consulta abierta siempre refleja la versión de la lista (por ej.
+  // después de vincular la persona o de abrir el asunto).
+  const personaDe = (c: Consultation | null) =>
+    c?.clientId ? clients.find(p => p.id === c.clientId) : undefined;
+
+  const handleAccept = async (consultation: Consultation) => {
+    setFlowError(null);
+    const nextStep = NEXT_STEP_BY_STATUS['Aceptada'];
+    try {
+      if (onAcceptConsultation) {
+        await onAcceptConsultation(consultation.id, nextStep);
+      } else {
+        await updateConsultation(consultation.id, { status: 'Aceptada', nextStep });
+        onUpdateConsultation?.(consultation.id, { status: 'Aceptada', nextStep });
+      }
+    } catch (err: any) {
+      setFlowError(err?.message || 'No se pudo registrar la aceptación');
+      return;
+    }
+    setSelectedConsultation({ ...consultation, status: 'Aceptada', nextStep });
+    fetchPresupuestoByConsultation(consultation.id).then(setPresupuesto);
+  };
+
+  const handleLinkPerson = async (consultation: Consultation, clientId: string | null) => {
+    if (!onLinkPerson) return;
+    setFlowError(null);
+    setLinking(true);
+    try {
+      const persona = await onLinkPerson(consultation.id, clientId);
+      if (persona) setSelectedConsultation({ ...consultation, clientId: persona.id });
+    } catch (err: any) {
+      setFlowError(err?.message || 'No se pudo vincular la persona');
+    } finally {
+      setLinking(false);
+    }
+  };
 
   useEffect(() => {
     setNoteInput('');
+    setFlowError(null);
     if (!selectedConsultation) { setPresupuesto(null); return; }
     setLoadingPresupuesto(true);
     fetchPresupuestoByConsultation(selectedConsultation.id)
@@ -545,6 +634,7 @@ export const Consultas = ({ consultations, profiles = [], onConvertToMatter, onU
     onConvertToMatter({
       title:              consultation.description || `Asunto: ${consultation.name}`,
       client:             consultation.name,
+      clientId:           consultation.clientId,
       clientEmail:        consultation.email,
       clientPhone:        consultation.phone,
       type:               consultation.type || 'Civil',
@@ -597,7 +687,7 @@ export const Consultas = ({ consultations, profiles = [], onConvertToMatter, onU
             />
           </div>
           <div className="flex items-center gap-2 w-full md:w-auto overflow-x-auto pb-2 md:pb-0">
-            {['Todas', 'Nueva', 'Contactada', 'Esperando info', 'Presupuestada', 'Aceptada', 'Rechazada'].map((status) => (
+            {['Todas', 'Nueva', 'Contactada', 'Esperando info', 'Presupuestada', 'Aceptada', 'Convertida', 'Rechazada'].map((status) => (
               <button
                 key={status}
                 onClick={() => setFilterStatus(status)}
@@ -707,10 +797,29 @@ export const Consultas = ({ consultations, profiles = [], onConvertToMatter, onU
                   onUpdateConsultation?.(selectedConsultation.id, { status: s, nextStep });
                 }}
                 onOpenPresupuesto={() => setShowPresupuestoForm(true)}
+                onAccept={() => handleAccept(selectedConsultation)}
+                onOpenMatter={onOpenMatter}
                 onConvertToMatter={() => handleConvert(selectedConsultation)}
                 onStartInterview={() => setShowEntrevista(true)}
                 onMarkFeePaid={(m) => handleMarkFeePaid(selectedConsultation, m)}
                 onUnmarkFeePaid={() => handleUnmarkFeePaid(selectedConsultation)}
+              />
+
+              {flowError && (
+                <div className="flex items-start gap-2 p-3 bg-rose-500/5 border border-rose-500/20 rounded-xl">
+                  <AlertCircle size={14} className="text-rose-600 shrink-0 mt-0.5" />
+                  <p className="text-xs font-medium text-rose-700">{flowError}</p>
+                </div>
+              )}
+
+              {/* ── Persona (migración 059) ── */}
+              <PersonaConsulta
+                consultation={selectedConsultation}
+                persona={personaDe(selectedConsultation)}
+                clients={clients}
+                linking={linking}
+                canLink={!!onLinkPerson}
+                onLink={(clientId) => handleLinkPerson(selectedConsultation, clientId)}
               />
 
               {/* Data Sufficiency Check */}
@@ -1043,6 +1152,7 @@ export const Consultas = ({ consultations, profiles = [], onConvertToMatter, onU
       {showPresupuestoForm && selectedConsultation && (
         <PresupuestoEditor
           consultationId={selectedConsultation.id}
+          clientId={selectedConsultation.clientId}
           clientName={selectedConsultation.name}
           clientEmail={selectedConsultation.email}
           clientPhone={selectedConsultation.phone}
@@ -1067,6 +1177,7 @@ export const Consultas = ({ consultations, profiles = [], onConvertToMatter, onU
         <NuevaConsultaForm
           profiles={profiles}
           onClose={() => setShowNuevaConsulta(false)}
+          clients={clients}
           onSave={async (data) => {
             await onCreateConsultation?.(data);
             setShowNuevaConsulta(false);
@@ -1079,6 +1190,8 @@ export const Consultas = ({ consultations, profiles = [], onConvertToMatter, onU
         <EntrevistaModal
           consultation={selectedConsultation}
           profiles={profiles}
+          persona={personaDe(selectedConsultation)}
+          onUpdatePerson={onUpdatePerson}
           onUpdate={(id, changes) => {
             const updated = { ...selectedConsultation, ...changes };
             setSelectedConsultation(updated);
@@ -1104,6 +1217,75 @@ export const Consultas = ({ consultations, profiles = [], onConvertToMatter, onU
         />
       )}
     </div>
+  );
+};
+
+// ── Persona de la consulta (migración 059) ───────────────────────
+
+interface PersonaConsultaProps {
+  consultation: Consultation;
+  persona?: Client;
+  clients: Client[];
+  linking: boolean;
+  canLink: boolean;
+  onLink: (clientId: string | null) => void;
+}
+
+const PersonaConsulta: React.FC<PersonaConsultaProps> = ({ consultation, persona, clients, linking, canLink, onLink }) => {
+  if (persona) {
+    return (
+      <section className="flex items-center justify-between gap-3 p-3 rounded-2xl border border-border bg-muted/20">
+        <div className="flex items-center gap-2 min-w-0">
+          <User size={14} className="text-muted-foreground shrink-0" />
+          <div className="min-w-0">
+            <p className="text-xs font-bold truncate">{persona.name}</p>
+            <p className="text-[10px] text-muted-foreground">
+              {persona.etapa ?? 'Persona'}{persona.dni ? ` · DNI ${persona.dni}` : ''}
+            </p>
+          </div>
+        </div>
+        <span className={cn(
+          'px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-[0.15em] border',
+          persona.etapa === 'Cliente'
+            ? 'bg-emerald-500/10 text-emerald-700 border-emerald-500/20'
+            : 'bg-amber-500/10 text-amber-700 border-amber-500/20',
+        )}>
+          {persona.etapa ?? 'Persona'}
+        </span>
+      </section>
+    );
+  }
+  if (consultation.clientId) return null; // vinculada, la ficha todavía está cargando
+  const candidatas = buscarPersonasParecidas(clients, consultation, 5);
+  return (
+    <section className="p-4 rounded-2xl border border-amber-500/30 bg-amber-500/5 space-y-3">
+      <div className="flex items-start gap-2">
+        <AlertCircle size={14} className="text-amber-600 shrink-0 mt-0.5" />
+        <p className="text-xs font-bold text-amber-800">
+          Esta consulta no está vinculada a una persona. Hace falta para aceptar el presupuesto y abrir el asunto.
+        </p>
+      </div>
+      {candidatas.map(c => (
+        <div key={c.client.id} className="flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <p className="text-xs font-semibold truncate">
+              {c.client.name}
+              {c.client.etapa && <span className="text-muted-foreground font-medium"> · {c.client.etapa}</span>}
+            </p>
+            <p className="text-[10px] text-muted-foreground">
+              Coincide: {c.motivos.join(', ')}
+              {c.client.phone ? ` · ${c.client.phone}` : ''}{c.client.email ? ` · ${c.client.email}` : ''}
+            </p>
+          </div>
+          <Button size="sm" variant="outline" disabled={!canLink || linking} onClick={() => onLink(c.client.id)}>
+            Es esta persona
+          </Button>
+        </div>
+      ))}
+      <Button size="sm" disabled={!canLink || linking} onClick={() => onLink(null)}>
+        {linking ? 'Guardando…' : 'Crear una ficha nueva'}
+      </Button>
+    </section>
   );
 };
 
