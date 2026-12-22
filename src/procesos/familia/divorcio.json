@@ -1,0 +1,2272 @@
+{
+  "$schema": "proceso-v1",
+  "id": "divorcio",
+  "acciones": [
+    "MAT-09",
+    "MAT-10"
+  ],
+  "version": 1,
+  "nombre": "Divorcio",
+  "rama": "Familia",
+  "subtipo": "Divorcio",
+  "via": "Ordinaria",
+  "jurisdicciones": [
+    "CABA",
+    "PBA"
+  ],
+  "plantillasLegacy": {
+    "CABA": "fam-divorcio",
+    "PBA": "fam-divorcio-pba"
+  },
+  "etapaInicial": "Inicio",
+  "fechaSeguimientoSugeridaDays": 5,
+  "prioridadSugerida": "Alta",
+  "descripcion": {
+    "CABA": "Divorcio ante Juzgado Nacional en lo Civil (CABA). Bilateral (presentación conjunta) o unilateral (petición con traslado de la propuesta). La sentencia se dicta aunque no haya acuerdo; lo pendiente sigue como procesos vinculados.",
+    "PBA": "Divorcio ante Juzgado de Familia del departamento judicial (PBA). Bilateral o unilateral; el juez decide si hay etapa previa ante el Consejero (art. 828 CPCC PBA). La sentencia se dicta aunque no haya acuerdo."
+  },
+  "notasOperativas": {
+    "CABA": "CABA: Juzgado Nacional en lo Civil con competencia en familia. Sin Consejero de Familia. El divorcio no va a mediación (Ley 26.589 art. 5 inc. b); sí sus cuestiones patrimoniales si se reclaman aparte. Tasa de justicia exenta (art. 13 inc. i Ley 23.898). No hay etapa de prueba en el divorcio: la prueba va en los procesos de efectos.",
+    "PBA": "PBA: Juzgado de Familia del departamento judicial. Entrada por Receptoría General de Expedientes. El juez decide si abre etapa previa ante el Consejero (art. 828 CPCC PBA; continuación máx. 15 días, art. 837). No hay etapa de prueba en el divorcio: la prueba va en los procesos de efectos."
+  },
+  "pistas": [
+    {
+      "codigo": "divorcio",
+      "nombre": "Divorcio"
+    },
+    {
+      "codigo": "efectos",
+      "nombre": "Efectos pendientes",
+      "aplica_si": {
+        "in": [
+          "audiencia_resultado",
+          [
+            "Acuerdo parcial",
+            "Sin acuerdo"
+          ]
+        ]
+      }
+    }
+  ],
+  "decisiones": [
+    {
+      "codigo": "D1",
+      "pregunta": "¿Los dos firman?",
+      "variable": "tipo_divorcio",
+      "opciones": [
+        "De común acuerdo",
+        "Unilateral",
+        "Por definir"
+      ]
+    },
+    {
+      "codigo": "D2",
+      "pregunta": "¿Hay hijos menores o con capacidad restringida?",
+      "variable": "hijos_menores"
+    },
+    {
+      "codigo": "D3",
+      "pregunta": "¿Hay violencia o urgencia?",
+      "variable": "hay_urgencia"
+    },
+    {
+      "codigo": "D6",
+      "pregunta": "Resultado de la audiencia del art. 438",
+      "variable": "audiencia_resultado",
+      "opciones": [
+        "Acuerdo total",
+        "Acuerdo parcial",
+        "Sin acuerdo",
+        "Se omitió la audiencia"
+      ]
+    }
+  ],
+  "variables": [
+    {
+      "key": "jurisdiccion",
+      "tipo": "select",
+      "opciones": [
+        "CABA",
+        "PBA"
+      ],
+      "origen": "caso"
+    },
+    {
+      "key": "tipo_divorcio",
+      "tipo": "select",
+      "opciones": [
+        "De común acuerdo",
+        "Unilateral",
+        "Por definir"
+      ],
+      "origen": "caso"
+    },
+    {
+      "key": "hijos_menores",
+      "tipo": "number",
+      "origen": "caso"
+    },
+    {
+      "key": "hay_urgencia",
+      "tipo": "text",
+      "origen": "caso"
+    },
+    {
+      "key": "fecha_matrimonio",
+      "tipo": "date",
+      "origen": "caso"
+    },
+    {
+      "key": "bienes_gananciales",
+      "tipo": "text",
+      "origen": "caso"
+    },
+    {
+      "key": "conyuge1_nombre",
+      "tipo": "text",
+      "origen": "persona"
+    },
+    {
+      "key": "conyuge1_dni",
+      "tipo": "text",
+      "origen": "persona"
+    },
+    {
+      "key": "conyuge1_domicilio",
+      "tipo": "text",
+      "origen": "persona"
+    }
+  ],
+  "plazos": [
+    {
+      "codigo": "CE.CAD",
+      "nombre": "Caducidad para pedir la compensación económica",
+      "desde": "sentencia_fecha",
+      "cantidad": 6,
+      "unidad": "meses",
+      "tipo": "caducidad",
+      "base": "Art. 442 CCyC",
+      "nota": "Se cuenta desde el dictado, que es la fecha más corta. La CNCiv, Sala E (21/8/2019) lo contó desde la firmeza; hay otras posturas.",
+      "aplica_si": {
+        "not": {
+          "in": [
+            "sentencia_compensacion_otorgada",
+            [
+              "Otorgada",
+              "Rechazada"
+            ]
+          ]
+        }
+      }
+    }
+  ],
+  "etapas": [
+    {
+      "codigo": "INI",
+      "nombre": "Inicio",
+      "pista": "divorcio",
+      "hito": "Instrucción completa",
+      "fichaTitulo": "Instrucción del Caso",
+      "ficha": [
+        {
+          "title": "Datos del Matrimonio",
+          "icon": "Calendar",
+          "fields": [
+            {
+              "key": "registro_civil",
+              "label": "Registro Civil",
+              "type": "text",
+              "placeholder": "Ej: Registro Civil de la jurisdicción"
+            },
+            {
+              "key": "registro_civil_circunscripcion",
+              "label": "Circunscripción",
+              "type": "text",
+              "placeholder": "Ej: 7ª"
+            },
+            {
+              "key": "acta_numero",
+              "label": "Acta N°",
+              "type": "text",
+              "placeholder": "Ej: 234"
+            },
+            {
+              "key": "acta_tomo",
+              "label": "Tomo",
+              "type": "text",
+              "placeholder": "Ej: 2B"
+            },
+            {
+              "key": "regimen_patrimonial",
+              "label": "Régimen patrimonial",
+              "type": "select",
+              "options": [
+                "Comunidad de ganancias",
+                "Separación de bienes",
+                "Sin convención matrimonial"
+              ]
+            },
+            {
+              "key": "fecha_separacion_hecho",
+              "label": "Fecha de separación de hecho",
+              "type": "date"
+            },
+            {
+              "key": "departamento_judicial",
+              "label": "Departamento judicial",
+              "type": "select",
+              "options": [
+                "La Plata",
+                "Lomas de Zamora",
+                "San Martín",
+                "San Isidro",
+                "Morón",
+                "Mercedes",
+                "Quilmes",
+                "La Matanza",
+                "Bahía Blanca",
+                "Mar del Plata",
+                "Junín",
+                "Pergamino",
+                "Necochea",
+                "Azul",
+                "Dolores",
+                "San Nicolás",
+                "Zárate-Campana",
+                "Trenque Lauquen",
+                "Otro"
+              ],
+              "jurisdicciones": [
+                "PBA"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Hijos en Común",
+          "icon": "User",
+          "fields": [
+            {
+              "key": "hijos_panel_info",
+              "label": "Hijos del caso",
+              "type": "info",
+              "tone": "info",
+              "body": "Los datos de cada hijo (incluyendo discapacidad, terapias y régimen propio) se gestionan en el tab \"Hijos\" del caso. Allí cargás, editás y ves alertas automáticas de cumple 18."
+            }
+          ]
+        },
+        {
+          "title": "Datos Laborales — Cónyuge 1 (Cliente)",
+          "icon": "Briefcase",
+          "fields": [
+            {
+              "key": "conyuge1_nacionalidad",
+              "label": "Nacionalidad",
+              "type": "text",
+              "placeholder": "Argentina"
+            },
+            {
+              "key": "conyuge1_fecha_nacimiento",
+              "label": "Fecha de nacimiento",
+              "type": "date"
+            },
+            {
+              "key": "conyuge1_profesion",
+              "label": "Profesión / Ocupación",
+              "type": "text",
+              "placeholder": "Ej: Ingeniero en sistemas"
+            },
+            {
+              "key": "conyuge1_situacion_laboral",
+              "label": "Situación laboral",
+              "type": "select",
+              "options": [
+                "Empleado en relación de dependencia",
+                "Monotributista",
+                "Autónomo",
+                "Desempleado",
+                "Jubilado/Pensionado",
+                "Otro"
+              ]
+            },
+            {
+              "key": "conyuge1_empleador",
+              "label": "Empleador / Actividad",
+              "type": "text",
+              "placeholder": "Nombre de empresa o actividad"
+            },
+            {
+              "key": "conyuge1_ingreso_mensual",
+              "label": "Ingreso mensual neto",
+              "type": "money"
+            }
+          ]
+        },
+        {
+          "title": "Datos del Otro Cónyuge",
+          "icon": "UserPlus",
+          "fields": [
+            {
+              "key": "conyuge2_nombre",
+              "label": "Nombre completo",
+              "type": "text",
+              "placeholder": "Apellido, Nombre"
+            },
+            {
+              "key": "conyuge2_dni",
+              "label": "DNI",
+              "type": "text",
+              "placeholder": "12.345.678"
+            },
+            {
+              "key": "conyuge2_domicilio",
+              "label": "Domicilio actual",
+              "type": "domicilio"
+            },
+            {
+              "key": "conyuge2_abogado",
+              "label": "Abogado/a de la contraparte",
+              "type": "text",
+              "placeholder": "Dr/Dra. Nombre"
+            },
+            {
+              "key": "conyuge2_abogado_matricula",
+              "label": "Matrícula (T°/F°/Colegio)",
+              "type": "matricula"
+            }
+          ]
+        },
+        {
+          "title": "Datos Laborales — Cónyuge 2",
+          "icon": "Briefcase",
+          "fields": [
+            {
+              "key": "conyuge2_nacionalidad",
+              "label": "Nacionalidad",
+              "type": "text",
+              "placeholder": "Argentina"
+            },
+            {
+              "key": "conyuge2_fecha_nacimiento",
+              "label": "Fecha de nacimiento",
+              "type": "date"
+            },
+            {
+              "key": "conyuge2_profesion",
+              "label": "Profesión / Ocupación",
+              "type": "text",
+              "placeholder": "Ej: Diseñadora gráfica"
+            },
+            {
+              "key": "conyuge2_situacion_laboral",
+              "label": "Situación laboral",
+              "type": "select",
+              "options": [
+                "Empleado en relación de dependencia",
+                "Monotributista",
+                "Autónomo",
+                "Desempleado",
+                "Jubilado/Pensionado",
+                "Otro"
+              ]
+            },
+            {
+              "key": "conyuge2_empleador",
+              "label": "Empleador / Actividad",
+              "type": "text",
+              "placeholder": "Nombre de empresa o actividad"
+            },
+            {
+              "key": "conyuge2_ingreso_mensual",
+              "label": "Ingreso mensual neto",
+              "type": "money"
+            }
+          ]
+        },
+        {
+          "title": "Violencia Familiar / Medidas de Protección",
+          "icon": "AlertCircle",
+          "fields": [
+            {
+              "key": "medida_tipo_denuncia",
+              "label": "Tipo / Organismo de denuncia",
+              "type": "text",
+              "placeholder": "Ej: Comisaría de la Mujer / Juzgado de Paz"
+            },
+            {
+              "key": "medida_fecha",
+              "label": "Fecha de denuncia/medida",
+              "type": "date"
+            },
+            {
+              "key": "medida_descripcion",
+              "label": "Medida vigente",
+              "type": "text",
+              "placeholder": "Ej: Exclusión del hogar"
+            },
+            {
+              "key": "medida_vigencia_hasta",
+              "label": "Vigencia hasta",
+              "type": "date"
+            }
+          ]
+        }
+      ],
+      "pasos": [
+        {
+          "codigo": "DIV.I.02",
+          "titulo": "Definir el juez competente: último domicilio conyugal o del demandado; si es conjunta, el de cualquiera",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "base": "Art. 717 CCyC",
+          "ayuda": "En PBA, además, elegir el departamento judicial."
+        },
+        {
+          "codigo": "DIV.I.03a",
+          "titulo": "Verificar datos del matrimonio (fecha, hijos, bienes)",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "satisface": [
+            {
+              "key": "fecha_matrimonio",
+              "label": "Fecha de matrimonio"
+            },
+            {
+              "key": "registro_civil",
+              "label": "Registro Civil"
+            },
+            {
+              "key": "acta_numero",
+              "label": "Acta N°"
+            },
+            {
+              "key": "hijos_menores",
+              "label": "Hijos menores"
+            },
+            {
+              "key": "bienes_gananciales",
+              "label": "Bienes gananciales"
+            }
+          ]
+        },
+        {
+          "codigo": "DIV.I.03b",
+          "titulo": "Verificar datos personales de ambos cónyuges",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "satisface": [
+            {
+              "key": "conyuge1_nombre",
+              "label": "Nombre cónyuge 1"
+            },
+            {
+              "key": "conyuge1_dni",
+              "label": "DNI cónyuge 1"
+            },
+            {
+              "key": "conyuge1_domicilio",
+              "label": "Domicilio cónyuge 1"
+            },
+            {
+              "key": "conyuge2_nombre",
+              "label": "Nombre cónyuge 2"
+            },
+            {
+              "key": "conyuge2_dni",
+              "label": "DNI cónyuge 2"
+            },
+            {
+              "key": "conyuge2_domicilio",
+              "label": "Domicilio cónyuge 2"
+            }
+          ]
+        },
+        {
+          "codigo": "DIV.I.04a",
+          "titulo": "Evaluar urgencia por violencia familiar",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Art. 721 CCyC",
+          "ayuda": "Si hay violencia: medidas provisionales personales (exclusión del hogar, alimentos y cuidado provisorios). En PBA el juez puede saltear la etapa previa por urgencia (art. 828 CPCC PBA).",
+          "satisface": [
+            {
+              "key": "hay_urgencia",
+              "label": "Hay urgencia/violencia"
+            }
+          ],
+          "completa_si": {
+            "key": "hay_urgencia"
+          }
+        },
+        {
+          "codigo": "DIV.I.04b",
+          "titulo": "Evaluar medidas sobre los bienes (inventario, inhibición, embargo, anotación de litis) si hay riesgo de vaciamiento",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "base": "Art. 722 CCyC",
+          "ayuda": "Se pueden pedir antes de la demanda si es urgente. La resolución debe fijar un plazo de duración: anotalo como plazo."
+        },
+        {
+          "codigo": "DIV.I.05",
+          "titulo": "Determinar si es unilateral o de común acuerdo",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "decision",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "decision": "D1",
+          "completa_si": {
+            "key": "tipo_divorcio",
+            "excludeValues": [
+              "Por definir"
+            ]
+          }
+        },
+        {
+          "codigo": "DIV.I.06",
+          "titulo": "Identificar bienes gananciales y propios",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "base": "Arts. 464 a 466 CCyC",
+          "satisface": [
+            {
+              "key": "bienes_gananciales",
+              "label": "Bienes gananciales"
+            },
+            {
+              "key": "regimen_patrimonial",
+              "label": "Régimen patrimonial"
+            }
+          ]
+        },
+        {
+          "codigo": "DIV.I.07",
+          "titulo": "Evaluar existencia de convenio regulador previo",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Acta de matrimonio (actualizada)",
+          "origen": "cliente",
+          "requerido": true,
+          "categoria": "identidad"
+        },
+        {
+          "nombre": "DNI de ambas partes",
+          "origen": "cliente",
+          "requerido": true,
+          "categoria": "identidad"
+        },
+        {
+          "nombre": "Partidas de nacimiento de hijos menores",
+          "origen": "cliente",
+          "requerido": true,
+          "aplica_si": {
+            "gt": [
+              "hijos_menores",
+              0
+            ]
+          },
+          "categoria": "identidad"
+        },
+        {
+          "nombre": "Convención matrimonial (si eligieron separación de bienes)",
+          "origen": "cliente",
+          "requerido": false,
+          "categoria": "documental"
+        },
+        {
+          "nombre": "Constancia de domicilio",
+          "origen": "cliente",
+          "requerido": false
+        },
+        {
+          "nombre": "Títulos de propiedad de bienes",
+          "origen": "cliente",
+          "requerido": false,
+          "categoria": "documental"
+        },
+        {
+          "nombre": "Comprobantes de ingresos de ambos cónyuges",
+          "origen": "cliente",
+          "requerido": false,
+          "categoria": "documental"
+        },
+        {
+          "nombre": "Denuncias y medidas de violencia vigentes",
+          "origen": "cliente",
+          "requerido": false,
+          "aplica_si": {
+            "exists": "hay_urgencia"
+          },
+          "categoria": "documental"
+        }
+      ]
+    },
+    {
+      "codigo": "PRE",
+      "nombre": "Demanda",
+      "pista": "divorcio",
+      "hito": "Demanda presentada",
+      "fichaTitulo": "Propuesta Reguladora",
+      "ficha": [
+        {
+          "title": "Régimen Parental",
+          "icon": "User",
+          "fields": [
+            {
+              "key": "tipo_cuidado",
+              "label": "Tipo de cuidado personal",
+              "type": "select",
+              "options": [
+                "Compartido con residencia principal en uno",
+                "Compartido alternado",
+                "Compartido indistinto",
+                "Unipersonal a favor del cliente",
+                "Unipersonal a favor del otro",
+                "Por determinar"
+              ]
+            },
+            {
+              "key": "residencia_principal",
+              "label": "Residencia principal de los hijos",
+              "type": "select",
+              "options": [
+                "Domicilio del cónyuge 1 (cliente)",
+                "Domicilio del cónyuge 2",
+                "Alternado",
+                "Por determinar"
+              ]
+            },
+            {
+              "key": "regimen_comunicacion",
+              "label": "Régimen de comunicación propuesto",
+              "type": "textarea",
+              "placeholder": "Días, horarios, pernoctes. Ej: Miércoles 17-20hs, fines de semana alternos viernes a domingo 20hs..."
+            },
+            {
+              "key": "regimen_vacaciones",
+              "label": "Régimen de vacaciones",
+              "type": "textarea",
+              "placeholder": "Ej: Mitades de invierno y verano, alternando Navidad y Año Nuevo..."
+            }
+          ]
+        },
+        {
+          "title": "Cuota Alimentaria",
+          "icon": "FileText",
+          "fields": [
+            {
+              "key": "cuota_porcentaje",
+              "label": "Porcentaje de ingresos propuesto",
+              "type": "text",
+              "placeholder": "Ej: 25%"
+            },
+            {
+              "key": "cuota_gastos_compartidos",
+              "label": "Gastos compartidos (colegio, obra social, etc.)",
+              "type": "textarea",
+              "placeholder": "Detallar qué gastos se comparten y en qué proporción..."
+            },
+            {
+              "key": "obra_social",
+              "label": "Obra social / Prepaga de los hijos",
+              "type": "text",
+              "placeholder": "Ej: IOMA"
+            },
+            {
+              "key": "actividades_extracurriculares",
+              "label": "Actividades extracurriculares",
+              "type": "textarea",
+              "placeholder": "Ej: Fútbol (hijo), Ballet (hija)..."
+            }
+          ]
+        },
+        {
+          "title": "Bienes y Deudas",
+          "icon": "Building2",
+          "fields": [
+            {
+              "key": "patrimonio_panel_info",
+              "label": "Patrimonio del caso",
+              "type": "info",
+              "tone": "info",
+              "body": "Los bienes (activos), deudas (pasivos), valuaciones históricas y sociedades interpuestas se gestionan en el tab \"Patrimonio\" del caso. Soporta país, sociedad uruguaya/extranjera que titulariza el bien y snapshots temporales para detectar evolución patrimonial."
+            }
+          ]
+        },
+        {
+          "title": "Compensación Económica",
+          "icon": "Briefcase",
+          "fields": [
+            {
+              "key": "reclama_compensacion",
+              "label": "¿Se reclama compensación económica?",
+              "type": "select",
+              "options": [
+                "Sí",
+                "No",
+                "Por evaluar"
+              ]
+            },
+            {
+              "key": "compensacion_fundamento",
+              "label": "Fundamento del reclamo",
+              "type": "textarea",
+              "placeholder": "Ej: Art. 441 CCyCN — desequilibrio patrimonial..."
+            },
+            {
+              "key": "compensacion_tipo",
+              "label": "Forma pretendida",
+              "type": "select",
+              "options": [
+                "Suma única",
+                "Renta mensual por tiempo determinado",
+                "Ambas (principal y subsidiaria)",
+                "Por determinar"
+              ]
+            },
+            {
+              "key": "compensacion_monto",
+              "label": "Monto reclamado",
+              "type": "text",
+              "placeholder": "Ej: $25.000.000 o $600.000/mes"
+            },
+            {
+              "key": "compensacion_plazo",
+              "label": "Plazo (si es renta)",
+              "type": "text",
+              "placeholder": "Ej: 36 meses"
+            }
+          ]
+        },
+        {
+          "title": "Acuerdo entre Partes",
+          "icon": "FileText",
+          "fields": [
+            {
+              "key": "nivel_acuerdo",
+              "label": "Nivel de acuerdo",
+              "type": "select",
+              "options": [
+                "Acuerdo total",
+                "Acuerdo parcial",
+                "Sin acuerdo"
+              ]
+            },
+            {
+              "key": "puntos_en_conflicto",
+              "label": "Puntos en conflicto (si hay)",
+              "type": "textarea",
+              "placeholder": "Ej: Discuten compensación económica y división de bienes..."
+            }
+          ]
+        }
+      ],
+      "pasos": [
+        {
+          "codigo": "DIV.B.01",
+          "titulo": "Negociar y redactar el convenio regulador con la otra parte",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "tipo_divorcio",
+              "De común acuerdo"
+            ]
+          },
+          "base": "Art. 439 CCyC",
+          "ayuda": "Vivienda, bienes y compensación; con hijos, también cuidado, comunicación y alimentos (plan de parentalidad, art. 655)."
+        },
+        {
+          "codigo": "DIV.U.01",
+          "titulo": "Redactar propuesta reguladora (hijos, bienes, vivienda)",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "tipo_divorcio",
+              "Unilateral"
+            ]
+          },
+          "base": "Arts. 438 y 439 CCyC",
+          "ayuda": "Sin propuesta el juez no da trámite a la petición. Con hijos, la parte de cuidado, comunicación y alimentos es obligatoria."
+        },
+        {
+          "codigo": "DIV.P.02",
+          "titulo": "Reunir los elementos que fundan la propuesta",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "base": "Art. 438, 2º párr. CCyC"
+        },
+        {
+          "codigo": "DIV.P.03",
+          "titulo": "Evaluar la compensación económica e incluirla en la propuesta si corresponde",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "base": "Arts. 441 y 442 CCyC",
+          "ayuda": "Si no se reclama ahora, caduca a los 6 meses de la sentencia de divorcio."
+        },
+        {
+          "codigo": "DIV.B.03",
+          "titulo": "Preparar presentación conjunta de divorcio",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "escrito",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "tipo_divorcio",
+              "De común acuerdo"
+            ]
+          },
+          "ayuda": "Pedir el divorcio, la homologación del convenio y, si hubo separación de hecho, que la extinción de la comunidad se retrotraiga a esa fecha (art. 480)."
+        },
+        {
+          "codigo": "DIV.B.04",
+          "titulo": "Obtener firma de ambos cónyuges y letrados en la presentación",
+          "pista": "divorcio",
+          "quien": "cliente",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "tipo_divorcio",
+              "De común acuerdo"
+            ]
+          }
+        },
+        {
+          "codigo": "DIV.U.03",
+          "titulo": "Preparar demanda unilateral de divorcio",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "escrito",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "tipo_divorcio",
+              "Unilateral"
+            ]
+          },
+          "base": "Arts. 437 y 438 CCyC",
+          "ayuda": "Sin causa ni plazo. Pedir la retroactividad a la separación de hecho si corresponde (art. 480)."
+        },
+        {
+          "codigo": "DIV.P.04c",
+          "titulo": "Pagar el bono de derecho fijo del CPACF (la tasa de justicia está exenta: art. 13 inc. i Ley 23.898)",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "jurisdiccion",
+              "CABA"
+            ]
+          },
+          "base": "Ley 23.187"
+        },
+        {
+          "codigo": "DIV.P.04p",
+          "titulo": "Pagar el Bono Ley 8480 del colegio departamental y los aportes a la Caja de Abogados; verificar la tasa de justicia",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "jurisdiccion",
+              "PBA"
+            ]
+          },
+          "base": "Leyes 8480 y 6716"
+        },
+        {
+          "codigo": "DIV.P.05c",
+          "titulo": "Presentar ante Juzgado Nacional en lo Civil por el Portal del PJN",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "jurisdiccion",
+              "CABA"
+            ]
+          },
+          "base": "Ley 23.637"
+        },
+        {
+          "codigo": "DIV.P.05p",
+          "titulo": "Presentar en la Receptoría General de Expedientes del departamento judicial",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "jurisdiccion",
+              "PBA"
+            ]
+          },
+          "base": "Arts. 829 y 830 CPCC PBA"
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Propuesta reguladora / convenio regulador firmado",
+          "origen": "abogado",
+          "requerido": true,
+          "categoria": "escrito"
+        },
+        {
+          "nombre": "Escrito de demanda / Presentación conjunta",
+          "origen": "abogado",
+          "requerido": true,
+          "categoria": "escrito"
+        },
+        {
+          "nombre": "Bono de derecho fijo (CPACF)",
+          "origen": "abogado",
+          "requerido": true,
+          "aplica_si": {
+            "eq": [
+              "jurisdiccion",
+              "CABA"
+            ]
+          }
+        },
+        {
+          "nombre": "Bono Ley 8480 y aportes a la Caja de Abogados",
+          "origen": "abogado",
+          "requerido": true,
+          "aplica_si": {
+            "eq": [
+              "jurisdiccion",
+              "PBA"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "codigo": "PRV",
+      "nombre": "Consejero de Familia",
+      "pista": "divorcio",
+      "hito": "Etapa previa resuelta",
+      "aplica_si": {
+        "eq": [
+          "jurisdiccion",
+          "PBA"
+        ]
+      },
+      "fichaTitulo": "Etapa Previa — Consejero",
+      "ficha": [
+        {
+          "title": "Resultado de la Etapa Previa",
+          "icon": "FileText",
+          "fields": [
+            {
+              "key": "etapa_previa",
+              "label": "¿El juez abrió etapa previa?",
+              "type": "select",
+              "options": [
+                "Sí",
+                "No, radicación directa"
+              ]
+            },
+            {
+              "key": "consejero_nombre",
+              "label": "Consejero de Familia asignado",
+              "type": "text",
+              "placeholder": "Nombre del Consejero"
+            },
+            {
+              "key": "consejero_fecha_audiencia",
+              "label": "Fecha de audiencia ante Consejero",
+              "type": "date"
+            },
+            {
+              "key": "consejero_resultado",
+              "label": "Resultado",
+              "type": "select",
+              "options": [
+                "Acuerdo total homologado",
+                "Acuerdo parcial",
+                "Sin acuerdo — elevado a conocimiento",
+                "Incomparecencia de contraparte"
+              ]
+            },
+            {
+              "key": "consejero_observaciones",
+              "label": "Observaciones",
+              "type": "textarea",
+              "placeholder": "Puntos acordados, pendientes, etc."
+            }
+          ]
+        }
+      ],
+      "pasos": [
+        {
+          "codigo": "DIV.PRV.01",
+          "titulo": "Verificar si el juez abrió etapa previa ante el Consejero o radicó el caso directo",
+          "pista": "divorcio",
+          "quien": "juzgado",
+          "tipo": "espera",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Arts. 828 y 835 CPCC PBA",
+          "completa_si": {
+            "key": "etapa_previa"
+          },
+          "satisface": [
+            {
+              "key": "etapa_previa",
+              "label": "¿Etapa previa?"
+            }
+          ]
+        },
+        {
+          "codigo": "DIV.PRV.02",
+          "titulo": "Asistir a la audiencia ante el Consejero de Familia",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "audiencia",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "etapa_previa",
+              "Sí"
+            ]
+          },
+          "base": "Arts. 831 a 837 CPCC PBA",
+          "ayuda": "El consejero informa en 24 horas y cita a las partes. Si se continúa, no puede superar 15 días (art. 837)."
+        },
+        {
+          "codigo": "DIV.PRV.03",
+          "titulo": "Registrar el resultado de la etapa previa (acuerdo, acuerdo parcial o sin acuerdo)",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "etapa_previa",
+              "Sí"
+            ]
+          },
+          "completa_si": {
+            "key": "consejero_resultado"
+          },
+          "satisface": [
+            {
+              "key": "consejero_resultado",
+              "label": "Resultado"
+            }
+          ]
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Acta de audiencia ante Consejero de Familia",
+          "origen": "juzgado",
+          "requerido": false,
+          "aplica_si": {
+            "eq": [
+              "etapa_previa",
+              "Sí"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "codigo": "TRA",
+      "nombre": "Traslado",
+      "pista": "divorcio",
+      "hito": "Otro cónyuge notificado",
+      "aplica_si": {
+        "eq": [
+          "tipo_divorcio",
+          "Unilateral"
+        ]
+      },
+      "pasos": [
+        {
+          "codigo": "DIV.U.06",
+          "titulo": "Verificar la providencia: traslado de la propuesta y plazo que fijó el juez",
+          "pista": "divorcio",
+          "quien": "juzgado",
+          "tipo": "espera",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Art. 438 CCyC",
+          "ayuda": "La ley no fija el plazo de traslado: lo fija el juez. Cargalo como plazo cuando salga la providencia."
+        },
+        {
+          "codigo": "DIV.U.07",
+          "titulo": "Preparar cédula de notificación al otro cónyuge (domicilio real, sobre cerrado)",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "escrito",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "ayuda": "Fuera de la jurisdicción: cédula de la Ley 22.172. Domicilio desconocido: oficios de búsqueda y después edictos."
+        },
+        {
+          "codigo": "DIV.U.07b",
+          "titulo": "Diligenciar cédula y acreditar notificación",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true
+        },
+        {
+          "codigo": "DIV.U.08",
+          "titulo": "Registrar la contestación: adhesión, contrapropuesta o silencio",
+          "pista": "divorcio",
+          "quien": "contraparte",
+          "tipo": "espera",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Art. 438, 2º párr. CCyC"
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Cédula de notificación diligenciada",
+          "origen": "abogado",
+          "requerido": true,
+          "categoria": "cedula"
+        },
+        {
+          "nombre": "Contrapropuesta reguladora",
+          "origen": "contraparte",
+          "requerido": false,
+          "categoria": "escrito"
+        }
+      ]
+    },
+    {
+      "codigo": "AUD",
+      "nombre": "Audiencia",
+      "pista": "divorcio",
+      "hito": "Audiencia celebrada",
+      "fichaTitulo": "Resultado de la audiencia",
+      "ficha": [
+        {
+          "title": "Audiencia del art. 438",
+          "icon": "Calendar",
+          "fields": [
+            {
+              "key": "audiencia_fecha",
+              "label": "Fecha de la audiencia",
+              "type": "date"
+            },
+            {
+              "key": "audiencia_resultado",
+              "label": "Resultado",
+              "type": "select",
+              "options": [
+                "Acuerdo total",
+                "Acuerdo parcial",
+                "Sin acuerdo",
+                "Se omitió la audiencia"
+              ]
+            },
+            {
+              "key": "audiencia_pendientes",
+              "label": "Puntos pendientes",
+              "type": "textarea",
+              "placeholder": "Qué quedó sin acuerdo: vivienda, bienes, compensación, hijos"
+            }
+          ]
+        }
+      ],
+      "pasos": [
+        {
+          "codigo": "DIV.A.01",
+          "titulo": "Preparar cliente para audiencia art. 438 CCyCN",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Art. 438, 3º párr. CCyC"
+        },
+        {
+          "codigo": "DIV.A.02",
+          "titulo": "Analizar contrapropuesta reguladora (si fue presentada)",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "aplica_si": {
+            "eq": [
+              "tipo_divorcio",
+              "Unilateral"
+            ]
+          }
+        },
+        {
+          "codigo": "DIV.A.03",
+          "titulo": "Confirmar asistencia de ambos cónyuges y letrados",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "tipo_divorcio",
+              "De común acuerdo"
+            ]
+          },
+          "ayuda": "Algunos jueces la omiten con acuerdo total y sin hijos; en ese caso registrá 'Se omitió la audiencia'."
+        },
+        {
+          "codigo": "DIV.A.04",
+          "titulo": "Registrar el resultado de la audiencia: acuerdo total, parcial o sin acuerdo",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "decision",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "decision": "D6",
+          "completa_si": {
+            "key": "audiencia_resultado"
+          },
+          "satisface": [
+            {
+              "key": "audiencia_resultado",
+              "label": "Resultado de la audiencia"
+            }
+          ]
+        },
+        {
+          "codigo": "DIV.A.05",
+          "titulo": "Seguir el dictamen del Ministerio Público sobre las cláusulas de los hijos",
+          "pista": "divorcio",
+          "quien": "ministerio_publico",
+          "tipo": "espera",
+          "prioridad": "crítico",
+          "bloquea": false,
+          "aplica_si": {
+            "gt": [
+              "hijos_menores",
+              0
+            ]
+          },
+          "ayuda": "PBA: Asesoría de Incapaces. CABA: Defensoría Pública de Menores e Incapaces (art. 103 CCyC)."
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Acta de audiencia",
+          "origen": "juzgado",
+          "requerido": false
+        },
+        {
+          "nombre": "Cédula de notificación de audiencia",
+          "origen": "juzgado",
+          "requerido": false,
+          "categoria": "cedula"
+        }
+      ]
+    },
+    {
+      "codigo": "SEN",
+      "nombre": "Sentencia",
+      "pista": "divorcio",
+      "hito": "Sentencia dictada",
+      "fichaTitulo": "Resumen de la Sentencia",
+      "ficha": [
+        {
+          "title": "Resultado de la sentencia",
+          "icon": "FileText",
+          "fields": [
+            {
+              "key": "sentencia_fecha",
+              "label": "Fecha de la sentencia",
+              "type": "date"
+            },
+            {
+              "key": "sentencia_firme",
+              "label": "¿Sentencia firme?",
+              "type": "select",
+              "options": [
+                "Sí",
+                "No",
+                "Parcialmente firme (apelación abierta)"
+              ]
+            },
+            {
+              "key": "sentencia_costas",
+              "label": "Costas",
+              "type": "select",
+              "options": [
+                "Por su orden",
+                "A la contraria",
+                "Al cliente",
+                "Distribuidas",
+                "No corresponde"
+              ]
+            },
+            {
+              "key": "sentencia_compensacion_otorgada",
+              "label": "Compensación económica",
+              "type": "select",
+              "options": [
+                "Otorgada",
+                "Rechazada",
+                "No reclamada"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Trámites pendientes para ejecución",
+          "icon": "Building2",
+          "fields": [
+            {
+              "key": "ejec_info",
+              "label": "Importante — leer antes de cargar",
+              "type": "info",
+              "tone": "amber",
+              "body": "Marcá \"No aplica\" en cada trámite que NO corresponda en este caso. Si dejás un campo vacío (sin elegir opción), la app mostrará por defecto todas las tareas relacionadas en la etapa Ejecución, asumiendo que pueden hacer falta. Solo se ocultan cuando elegís \"No aplica\" explícitamente."
+            },
+            {
+              "key": "ejec_inmuebles",
+              "label": "Inmuebles a transferir / inscribir",
+              "type": "select",
+              "options": [
+                "No aplica",
+                "Sí — uno",
+                "Sí — varios"
+              ]
+            },
+            {
+              "key": "ejec_automotores",
+              "label": "Automotores a transferir (Form 08)",
+              "type": "select",
+              "options": [
+                "No aplica",
+                "Sí — uno",
+                "Sí — varios"
+              ]
+            },
+            {
+              "key": "ejec_cuentas",
+              "label": "Cuentas bancarias conjuntas a dividir",
+              "type": "select",
+              "options": [
+                "No aplica",
+                "Sí"
+              ]
+            },
+            {
+              "key": "ejec_sociedad",
+              "label": "Sociedad comercial a liquidar",
+              "type": "select",
+              "options": [
+                "No aplica",
+                "Sí"
+              ]
+            },
+            {
+              "key": "ejec_atribucion_vivienda",
+              "label": "Atribución de vivienda con plazo",
+              "type": "select",
+              "options": [
+                "No aplica",
+                "Sí"
+              ]
+            },
+            {
+              "key": "ejec_compensacion_a_cobrar",
+              "label": "¿Hay compensación a cobrar/pagar?",
+              "type": "select",
+              "options": [
+                "No aplica",
+                "Sí — el cliente cobra",
+                "Sí — el cliente paga"
+              ]
+            },
+            {
+              "key": "ejec_honorarios_a_ejecutar",
+              "label": "¿Hay honorarios regulados a ejecutar a la contraria?",
+              "type": "select",
+              "options": [
+                "No aplica",
+                "Sí"
+              ]
+            }
+          ]
+        }
+      ],
+      "pasos": [
+        {
+          "codigo": "DIV.S.01",
+          "titulo": "Verificar dictado de sentencia de divorcio",
+          "pista": "divorcio",
+          "quien": "juzgado",
+          "tipo": "espera",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Art. 438, 4º párr. CCyC",
+          "ayuda": "La sentencia se dicta aunque no haya acuerdo sobre los efectos."
+        },
+        {
+          "codigo": "DIV.S.02",
+          "titulo": "Verificar qué homologó la sentencia y qué quedó pendiente",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Arts. 438 y 440 CCyC"
+        },
+        {
+          "codigo": "DIV.S.03",
+          "titulo": "Notificarse de la sentencia",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true
+        },
+        {
+          "codigo": "DIV.S.04",
+          "titulo": "Controlar plazo de apelación (5 días) y aclaratoria (3 días)",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "base": "Arts. 244 y 166 inc. 2 CPCCN y CPCC PBA"
+        },
+        {
+          "codigo": "DIV.S.05",
+          "titulo": "Pedir testimonio de la sentencia (firme)",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": false
+        },
+        {
+          "codigo": "DIV.S.06",
+          "titulo": "Completar ficha de Sentencia (qué resolvió el juez y qué queda por ejecutar)",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "ayuda": "Al cargar la fecha de la sentencia, Lawstream crea solo el plazo de caducidad de la compensación económica."
+        },
+        {
+          "codigo": "DIV.S.07",
+          "titulo": "Decidir con el cliente si reclama la compensación económica antes de que caduque (6 meses)",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": false,
+          "aplica_si": {
+            "not": {
+              "in": [
+                "sentencia_compensacion_otorgada",
+                [
+                  "Otorgada",
+                  "Rechazada"
+                ]
+              ]
+            }
+          },
+          "base": "Art. 442 CCyC"
+        },
+        {
+          "codigo": "DIV.E.01",
+          "titulo": "Abrir el reclamo de compensación económica como proceso vinculado (MAT-13)",
+          "pista": "efectos",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "aplica_si": {
+            "all": [
+              {
+                "in": [
+                  "audiencia_resultado",
+                  [
+                    "Acuerdo parcial",
+                    "Sin acuerdo"
+                  ]
+                ]
+              },
+              {
+                "not": {
+                  "in": [
+                    "sentencia_compensacion_otorgada",
+                    [
+                      "Otorgada",
+                      "Rechazada"
+                    ]
+                  ]
+                }
+              }
+            ]
+          },
+          "ayuda": "CABA: mediación familiar previa. PBA: etapa previa ante el consejero, salvo que el juez la exima.",
+          "subproceso": "MAT-13"
+        },
+        {
+          "codigo": "DIV.E.02",
+          "titulo": "Abrir la liquidación de la comunidad como proceso vinculado (PAT-07)",
+          "pista": "efectos",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "aplica_si": {
+            "all": [
+              {
+                "in": [
+                  "audiencia_resultado",
+                  [
+                    "Acuerdo parcial",
+                    "Sin acuerdo"
+                  ]
+                ]
+              },
+              {
+                "ne": [
+                  "regimen_patrimonial",
+                  "Separación de bienes"
+                ]
+              }
+            ]
+          },
+          "base": "Arts. 480 a 495 CCyC",
+          "subproceso": "PAT-07"
+        },
+        {
+          "codigo": "DIV.E.03",
+          "titulo": "Abrir la atribución de la vivienda como proceso vinculado (MAT-14)",
+          "pista": "efectos",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "opcional",
+          "bloquea": false,
+          "aplica_si": {
+            "in": [
+              "audiencia_resultado",
+              [
+                "Acuerdo parcial",
+                "Sin acuerdo"
+              ]
+            ]
+          },
+          "base": "Arts. 443 a 445 CCyC",
+          "subproceso": "MAT-14"
+        },
+        {
+          "codigo": "DIV.E.04",
+          "titulo": "Abrir el proceso de cuidado, comunicación o alimentos de los hijos",
+          "pista": "efectos",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "aplica_si": {
+            "all": [
+              {
+                "in": [
+                  "audiencia_resultado",
+                  [
+                    "Acuerdo parcial",
+                    "Sin acuerdo"
+                  ]
+                ]
+              },
+              {
+                "gt": [
+                  "hijos_menores",
+                  0
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Sentencia de divorcio",
+          "origen": "juzgado",
+          "requerido": true,
+          "categoria": "sentencia"
+        },
+        {
+          "nombre": "Testimonio de sentencia firme",
+          "origen": "juzgado",
+          "requerido": true,
+          "categoria": "sentencia"
+        },
+        {
+          "nombre": "Convenio regulador homologado",
+          "origen": "juzgado",
+          "requerido": false,
+          "categoria": "resolucion"
+        }
+      ]
+    },
+    {
+      "codigo": "EJE",
+      "nombre": "Ejecución",
+      "pista": "divorcio",
+      "hito": "Divorcio ejecutado",
+      "pasos": [
+        {
+          "codigo": "DIV.C.05c",
+          "titulo": "Librar oficio al Registro Civil para inscribir la sentencia",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "jurisdiccion",
+              "CABA"
+            ]
+          }
+        },
+        {
+          "codigo": "DIV.C.05p",
+          "titulo": "Librar oficio a la Dirección Provincial del Registro de las Personas (PBA)",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "jurisdiccion",
+              "PBA"
+            ]
+          }
+        },
+        {
+          "codigo": "DIV.C.05b",
+          "titulo": "Diligenciar oficio en el Registro Civil",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true
+        },
+        {
+          "codigo": "DIV.C.06",
+          "titulo": "Verificar inscripción marginal en el acta de matrimonio",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true
+        },
+        {
+          "codigo": "DIV.C.06b",
+          "titulo": "Pedir nueva acta de matrimonio con la marginal",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false
+        },
+        {
+          "codigo": "DIV.C.08a",
+          "titulo": "Identificar inmuebles a transferir e individualizar matrículas",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "ne": [
+              "ejec_inmuebles",
+              "No aplica"
+            ]
+          }
+        },
+        {
+          "codigo": "DIV.C.08b",
+          "titulo": "Tramitar escritura de adjudicación / partición ante escribano",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "ne": [
+              "ejec_inmuebles",
+              "No aplica"
+            ]
+          }
+        },
+        {
+          "codigo": "DIV.C.08c",
+          "titulo": "Librar oficio al Registro de la Propiedad Inmueble (RPI)",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "all": [
+              {
+                "eq": [
+                  "jurisdiccion",
+                  "CABA"
+                ]
+              },
+              {
+                "ne": [
+                  "ejec_inmuebles",
+                  "No aplica"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "codigo": "DIV.C.08cp",
+          "titulo": "Librar oficio al Registro de la Propiedad Inmueble PBA (RPP-PBA)",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "all": [
+              {
+                "eq": [
+                  "jurisdiccion",
+                  "PBA"
+                ]
+              },
+              {
+                "ne": [
+                  "ejec_inmuebles",
+                  "No aplica"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "codigo": "DIV.C.08d",
+          "titulo": "Verificar inscripción en RPI",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "all": [
+              {
+                "eq": [
+                  "jurisdiccion",
+                  "CABA"
+                ]
+              },
+              {
+                "ne": [
+                  "ejec_inmuebles",
+                  "No aplica"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "codigo": "DIV.C.08dp",
+          "titulo": "Verificar inscripción en RPP-PBA",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "all": [
+              {
+                "eq": [
+                  "jurisdiccion",
+                  "PBA"
+                ]
+              },
+              {
+                "ne": [
+                  "ejec_inmuebles",
+                  "No aplica"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "codigo": "DIV.C.08e",
+          "titulo": "Anotar plazo de atribución de vivienda en el seguimiento",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "ejec_atribucion_vivienda",
+              "Sí"
+            ]
+          },
+          "base": "Art. 445 CCyC"
+        },
+        {
+          "codigo": "DIV.C.08f",
+          "titulo": "Inscribir gravamen / anotación de atribución en RPI (art. 444 CCyCN)",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "aplica_si": {
+            "all": [
+              {
+                "eq": [
+                  "jurisdiccion",
+                  "CABA"
+                ]
+              },
+              {
+                "eq": [
+                  "ejec_atribucion_vivienda",
+                  "Sí"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "codigo": "DIV.C.08fp",
+          "titulo": "Inscribir gravamen / anotación de atribución en RPP-PBA (art. 444 CCyCN)",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "aplica_si": {
+            "all": [
+              {
+                "eq": [
+                  "jurisdiccion",
+                  "PBA"
+                ]
+              },
+              {
+                "eq": [
+                  "ejec_atribucion_vivienda",
+                  "Sí"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "codigo": "DIV.C.08g",
+          "titulo": "Tramitar Formulario 08 ante el Registro Automotor (DNRPA)",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "ne": [
+              "ejec_automotores",
+              "No aplica"
+            ]
+          }
+        },
+        {
+          "codigo": "DIV.C.08h",
+          "titulo": "Verificar transferencia inscripta en DNRPA",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "ne": [
+              "ejec_automotores",
+              "No aplica"
+            ]
+          }
+        },
+        {
+          "codigo": "DIV.C.08i",
+          "titulo": "Librar oficio al banco para informar saldos y movimientos",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "ejec_cuentas",
+              "Sí"
+            ]
+          }
+        },
+        {
+          "codigo": "DIV.C.08j",
+          "titulo": "Acordar y ejecutar la división de cuentas conjuntas",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "ejec_cuentas",
+              "Sí"
+            ]
+          }
+        },
+        {
+          "codigo": "DIV.C.08k",
+          "titulo": "Cierre o transferencia de titularidad de cuentas",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "aplica_si": {
+            "eq": [
+              "ejec_cuentas",
+              "Sí"
+            ]
+          }
+        },
+        {
+          "codigo": "DIV.C.08l",
+          "titulo": "Determinar valuación de la participación societaria (balance / pericia)",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "ejec_sociedad",
+              "Sí"
+            ]
+          }
+        },
+        {
+          "codigo": "DIV.C.08m",
+          "titulo": "Acordar adjudicación / cesión de cuotas o acciones",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "ejec_sociedad",
+              "Sí"
+            ]
+          }
+        },
+        {
+          "codigo": "DIV.C.08n",
+          "titulo": "Inscripción de cesión ante IGJ / Registro Público de Comercio",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "all": [
+              {
+                "eq": [
+                  "jurisdiccion",
+                  "CABA"
+                ]
+              },
+              {
+                "eq": [
+                  "ejec_sociedad",
+                  "Sí"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "codigo": "DIV.C.08np",
+          "titulo": "Inscripción de cesión ante DPPJ PBA / Registro Público de Comercio",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "all": [
+              {
+                "eq": [
+                  "jurisdiccion",
+                  "PBA"
+                ]
+              },
+              {
+                "eq": [
+                  "ejec_sociedad",
+                  "Sí"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "codigo": "DIV.C.08o",
+          "titulo": "Iniciar tracking de cuotas de compensación (módulo Cobranzas)",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "ne": [
+              "ejec_compensacion_a_cobrar",
+              "No aplica"
+            ]
+          }
+        },
+        {
+          "codigo": "DIV.C.08p",
+          "titulo": "Configurar calendario de pagos y alertas de mora",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "aplica_si": {
+            "ne": [
+              "ejec_compensacion_a_cobrar",
+              "No aplica"
+            ]
+          }
+        },
+        {
+          "codigo": "DIV.C.09a",
+          "titulo": "Notificar la regulación de honorarios a la contraria",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "ejec_honorarios_a_ejecutar",
+              "Sí"
+            ]
+          }
+        },
+        {
+          "codigo": "DIV.C.09b",
+          "titulo": "Esperar firmeza de la regulación (5 días apelación)",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "ejec_honorarios_a_ejecutar",
+              "Sí"
+            ]
+          }
+        },
+        {
+          "codigo": "DIV.C.09c",
+          "titulo": "Iniciar ejecución de honorarios (módulo Cobranzas)",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "ejec_honorarios_a_ejecutar",
+              "Sí"
+            ]
+          }
+        },
+        {
+          "codigo": "DIV.C.10",
+          "titulo": "Confirmar todos los trámites de ejecución completados",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true
+        },
+        {
+          "codigo": "DIV.C.11",
+          "titulo": "Archivar expediente y actualizar estado del caso",
+          "pista": "divorcio",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Constancia de inscripción Registro Civil",
+          "origen": "juzgado",
+          "requerido": true
+        },
+        {
+          "nombre": "Escrituras de transferencia de bienes",
+          "origen": "escribano",
+          "requerido": false
+        },
+        {
+          "nombre": "Formulario 08 (DNRPA)",
+          "origen": "abogado",
+          "requerido": false
+        },
+        {
+          "nombre": "Constancia de cierre de cuentas bancarias",
+          "origen": "cliente",
+          "requerido": false
+        },
+        {
+          "nombre": "Inscripción de cesión ante IGJ",
+          "origen": "abogado",
+          "requerido": false,
+          "aplica_si": {
+            "eq": [
+              "jurisdiccion",
+              "CABA"
+            ]
+          }
+        },
+        {
+          "nombre": "Inscripción de cesión ante DPPJ PBA",
+          "origen": "abogado",
+          "requerido": false,
+          "aplica_si": {
+            "eq": [
+              "jurisdiccion",
+              "PBA"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "legacy": {
+    "nombre": {
+      "CABA": "Divorcio (CABA)",
+      "PBA": "Divorcio (PBA)"
+    },
+    "checklistBase": [
+      {
+        "task": "Verificar datos del matrimonio",
+        "priority": "crítico"
+      },
+      {
+        "task": "Determinar tipo de divorcio",
+        "priority": "crítico"
+      },
+      {
+        "task": "Redactar propuesta reguladora",
+        "priority": "crítico"
+      },
+      {
+        "task": "Identificar bienes gananciales",
+        "priority": "recomendado"
+      }
+    ],
+    "documentosBase": [
+      {
+        "name": "Acta de matrimonio",
+        "required": true
+      },
+      {
+        "name": "DNI de ambas partes",
+        "required": true
+      },
+      {
+        "name": "Partidas de nacimiento hijos",
+        "required": true
+      },
+      {
+        "name": "Títulos de propiedad",
+        "required": false
+      }
+    ],
+    "bloqueantesTipicos": [
+      "Falta acta de matrimonio actualizada",
+      "Contraparte no notificada",
+      "Convenio sin firma de ambos"
+    ],
+    "proximaAccionSugerida": "Solicitar acta de matrimonio actualizada al Registro Civil"
+  }
+}

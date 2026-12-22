@@ -1,0 +1,813 @@
+{
+  "$schema": "proceso-v1",
+  "id": "alimentos",
+  "acciones": [
+    "ALI-01",
+    "ALI-02",
+    "ALI-03",
+    "ALI-04",
+    "ALI-05",
+    "ALI-06",
+    "ALI-07",
+    "ALI-08",
+    "ALI-09",
+    "ALI-10",
+    "ALI-11"
+  ],
+  "version": 1,
+  "nombre": "Alimentos",
+  "rama": "Familia",
+  "subtipo": "Alimentos",
+  "via": "Sumarísima",
+  "jurisdicciones": [
+    "CABA",
+    "PBA"
+  ],
+  "plantillasLegacy": {
+    "CABA": "proc-alimentos-caba",
+    "PBA": "proc-alimentos-pba"
+  },
+  "etapaInicial": "Inicio",
+  "fechaSeguimientoSugeridaDays": 7,
+  "prioridadSugerida": "Media",
+  "descripcion": {
+    "CABA": "Alimentos",
+    "PBA": "Alimentos"
+  },
+  "notasOperativas": {
+    "CABA": "Mediación familiar previa obligatoria (Ley 26.589 art. 31). Exento de tasa de justicia (art. 13 inc. i Ley 23.898). Proceso de alimentos: arts. 638 a 651 CPCCN.",
+    "PBA": "Ley 15.513 (2025): el actor elige etapa previa o demanda directa (art. 828); cuota provisoria en el primer auto (art. 636 bis); sentencia en 5 días (art. 641). También ante Juzgado de Paz."
+  },
+  "pistas": [
+    {
+      "codigo": "principal",
+      "nombre": "Alimentos"
+    }
+  ],
+  "decisiones": [
+    {
+      "codigo": "A1",
+      "pregunta": "¿Quién reclama alimentos y a quién?",
+      "variable": "ali_tipo",
+      "opciones": [
+        "Hijo menor de edad",
+        "Hijo de 18 a 21 años",
+        "Hijo de 21 a 25 que se capacita",
+        "Persona embarazada",
+        "Hijo no reconocido (provisorios)",
+        "Abuelos (subsidiario)",
+        "Otros parientes",
+        "Cónyuge",
+        "Ex cónyuge después del divorcio",
+        "Conviviente",
+        "Progenitor afín"
+      ]
+    },
+    {
+      "codigo": "A2",
+      "pregunta": "¿Por qué vía se inicia en PBA?",
+      "variable": "ali_via_pba",
+      "opciones": [
+        "Etapa previa",
+        "Juzgado de Familia directo",
+        "Juzgado de Paz"
+      ]
+    },
+    {
+      "codigo": "A3",
+      "pregunta": "¿Hubo acuerdo en la audiencia?",
+      "variable": "ali_audiencia_resultado",
+      "opciones": [
+        "Acuerdo",
+        "Sin acuerdo",
+        "No compareció"
+      ]
+    }
+  ],
+  "variables": [
+    {
+      "key": "jurisdiccion",
+      "tipo": "select",
+      "opciones": [
+        "CABA",
+        "PBA"
+      ],
+      "origen": "caso"
+    }
+  ],
+  "plazos": [
+    {
+      "codigo": "ALI.RETRO",
+      "nombre": "Presentar la demanda para que la cuota se deba desde la intimación",
+      "desde": "ali_interpelacion_fecha",
+      "cantidad": 6,
+      "unidad": "meses",
+      "tipo": "caducidad",
+      "base": "Art. 669 CCyC; art. 641 CPCC PBA",
+      "nota": "Si se demanda después, la cuota se debe desde la demanda o la etapa previa."
+    },
+    {
+      "codigo": "ALI.PROV",
+      "nombre": "Resolución de la cuota provisoria (5 días)",
+      "desde": "ali_provisoria_pedido_fecha",
+      "cantidad": 5,
+      "unidad": "dias_habiles",
+      "tipo": "procesal",
+      "base": "Art. 636 bis CPCC PBA",
+      "aplica_si": {
+        "eq": [
+          "jurisdiccion",
+          "PBA"
+        ]
+      }
+    }
+  ],
+  "etapas": [
+    {
+      "codigo": "ALI1",
+      "nombre": "Inicio",
+      "pista": "principal",
+      "hito": "Reclamo armado",
+      "pasos": [
+        {
+          "codigo": "ALI.01",
+          "titulo": "Definir quién reclama y a quién (hijo, embarazada, cónyuge, abuelos, parientes, progenitor afín)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "decision",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "decision": "A1",
+          "completa_si": {
+            "key": "ali_tipo"
+          },
+          "satisface": [
+            {
+              "key": "ali_tipo",
+              "label": "Quién reclama"
+            }
+          ]
+        },
+        {
+          "codigo": "ALI.R01",
+          "titulo": "Acreditar el vínculo con la partida de nacimiento",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "ali_tipo",
+              "Hijo menor de edad"
+            ]
+          },
+          "base": "Arts. 658 y 659 CCyC"
+        },
+        {
+          "codigo": "ALI.R02",
+          "titulo": "Acreditar el vínculo; la obligación sigue hasta los 21 salvo que el hijo tenga recursos suficientes",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "ali_tipo",
+              "Hijo de 18 a 21 años"
+            ]
+          },
+          "base": "Art. 662 CCyC"
+        },
+        {
+          "codigo": "ALI.R03",
+          "titulo": "Acreditar que la capacitación le impide proveerse los medios para sostenerse",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "ali_tipo",
+              "Hijo de 21 a 25 que se capacita"
+            ]
+          },
+          "base": "Art. 663 CCyC"
+        },
+        {
+          "codigo": "ALI.R04",
+          "titulo": "Acreditar el embarazo y el vínculo invocado",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "ali_tipo",
+              "Persona embarazada"
+            ]
+          },
+          "base": "Art. 665 CCyC"
+        },
+        {
+          "codigo": "ALI.R05",
+          "titulo": "Acreditar sumariamente el vínculo invocado (provisorios hasta la filiación)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "ali_tipo",
+              "Hijo no reconocido (provisorios)"
+            ]
+          },
+          "base": "Art. 664 CCyC"
+        },
+        {
+          "codigo": "ALI.R06",
+          "titulo": "Acreditar sumariamente las dificultades para cobrar al progenitor obligado",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "ali_tipo",
+              "Abuelos (subsidiario)"
+            ]
+          },
+          "base": "Art. 668 CCyC"
+        },
+        {
+          "codigo": "ALI.R07",
+          "titulo": "Acreditar el parentesco, la falta de medios y la imposibilidad de procurárselos",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "ali_tipo",
+              "Otros parientes"
+            ]
+          },
+          "base": "Arts. 537 y 545 CCyC"
+        },
+        {
+          "codigo": "ALI.R08",
+          "titulo": "Acreditar el matrimonio; deber alimentario durante la vida en común y la separación de hecho",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "ali_tipo",
+              "Cónyuge"
+            ]
+          },
+          "base": "Art. 432 CCyC"
+        },
+        {
+          "codigo": "ALI.R09",
+          "titulo": "Acreditar enfermedad grave preexistente o falta de recursos y de posibilidad razonable de procurarlos",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "ali_tipo",
+              "Ex cónyuge después del divorcio"
+            ]
+          },
+          "base": "Art. 434 CCyC: cesa con nueva unión o matrimonio"
+        },
+        {
+          "codigo": "ALI.R10",
+          "titulo": "Acreditar la unión vigente: deber de asistencia mientras dura",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "ali_tipo",
+              "Conviviente"
+            ]
+          },
+          "base": "Art. 519 CCyC: no hay alimentos al cesar la unión"
+        },
+        {
+          "codigo": "ALI.R11",
+          "titulo": "Acreditar que el progenitor afín convive con el hijo; la obligación es subsidiaria",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "ali_tipo",
+              "Progenitor afín"
+            ]
+          },
+          "base": "Art. 676 CCyC"
+        },
+        {
+          "codigo": "ALI.02",
+          "titulo": "Intimar al alimentante por carta documento (los alimentos se deben desde ahí si se demanda dentro de 6 meses)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "base": "Art. 669 CCyC; art. 641 CPCC PBA",
+          "completa_si": {
+            "key": "ali_interpelacion_fecha"
+          },
+          "satisface": [
+            {
+              "key": "ali_interpelacion_fecha",
+              "label": "Fecha de la intimación fehaciente"
+            }
+          ]
+        },
+        {
+          "codigo": "ALI.03",
+          "titulo": "Reunir la prueba de las necesidades: gastos de escuela, salud, vivienda, actividades",
+          "pista": "principal",
+          "quien": "cliente",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true
+        },
+        {
+          "codigo": "ALI.04",
+          "titulo": "Reunir indicios del caudal del alimentante: empleo, bienes, nivel de vida",
+          "pista": "principal",
+          "quien": "cliente",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Art. 635 CPCC PBA: basta prueba indiciaria; art. 638 CPCCN"
+        },
+        {
+          "codigo": "ALI.05",
+          "titulo": "Elegir la vía en PBA: etapa previa, demanda directa en el Juzgado de Familia o Juzgado de Paz",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "decision",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "jurisdiccion",
+              "PBA"
+            ]
+          },
+          "base": "Art. 828 CPCC PBA (Ley 15.513): en alimentos elige el actor",
+          "decision": "A2",
+          "completa_si": {
+            "key": "ali_via_pba"
+          },
+          "satisface": [
+            {
+              "key": "ali_via_pba",
+              "label": "Vía elegida"
+            }
+          ]
+        },
+        {
+          "codigo": "ALI.06",
+          "titulo": "Evaluar si pedir beneficio de litigar sin gastos (TRA-08)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "opcional",
+          "bloquea": false,
+          "subproceso": "TRA-08"
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Partidas de nacimiento o acta de matrimonio",
+          "origen": "cliente",
+          "requerido": true
+        },
+        {
+          "nombre": "Comprobantes de gastos",
+          "origen": "cliente",
+          "requerido": true
+        },
+        {
+          "nombre": "Indicios de ingresos del alimentante",
+          "origen": "cliente",
+          "requerido": false
+        },
+        {
+          "nombre": "Carta documento de intimación",
+          "origen": "abogado",
+          "requerido": false
+        },
+        {
+          "nombre": "DNI",
+          "origen": "cliente",
+          "requerido": true
+        }
+      ],
+      "ficha": [
+        {
+          "title": "Alimentos",
+          "icon": "Coins",
+          "fields": [
+            {
+              "key": "ali_tipo",
+              "label": "Quién reclama",
+              "type": "select",
+              "options": [
+                "Hijo menor de edad",
+                "Hijo de 18 a 21 años",
+                "Hijo de 21 a 25 que se capacita",
+                "Persona embarazada",
+                "Hijo no reconocido (provisorios)",
+                "Abuelos (subsidiario)",
+                "Otros parientes",
+                "Cónyuge",
+                "Ex cónyuge después del divorcio",
+                "Conviviente",
+                "Progenitor afín"
+              ]
+            },
+            {
+              "key": "ali_interpelacion_fecha",
+              "label": "Fecha de la intimación fehaciente",
+              "type": "date"
+            },
+            {
+              "key": "ali_via_pba",
+              "label": "Vía elegida",
+              "type": "select",
+              "options": [
+                "Etapa previa",
+                "Juzgado de Familia directo",
+                "Juzgado de Paz"
+              ],
+              "jurisdicciones": [
+                "PBA"
+              ]
+            },
+            {
+              "key": "ali_monto_pedido",
+              "label": "Cuota pedida",
+              "type": "money"
+            },
+            {
+              "key": "ali_provisoria_pedido_fecha",
+              "label": "Fecha del pedido de cuota provisoria",
+              "type": "date"
+            }
+          ]
+        }
+      ],
+      "fichaTitulo": "Reclamo de alimentos"
+    },
+    {
+      "incluir": "paso_previo",
+      "prefijo": "ALI",
+      "pista": "principal",
+      "aplica_si": {
+        "any": [
+          {
+            "eq": [
+              "jurisdiccion",
+              "CABA"
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  "jurisdiccion",
+                  "PBA"
+                ]
+              },
+              {
+                "eq": [
+                  "ali_via_pba",
+                  "Etapa previa"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "codigo": "ALI3",
+      "nombre": "Demanda",
+      "pista": "principal",
+      "hito": "Demanda notificada",
+      "pasos": [
+        {
+          "codigo": "ALI.10",
+          "titulo": "Redactar la demanda: título, caudal aproximado del alimentante, documental y prueba",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "escrito",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Art. 635 CPCC PBA; art. 638 CPCCN"
+        },
+        {
+          "codigo": "ALI.11",
+          "titulo": "Pedir la cuota provisoria en la demanda",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Art. 544 CCyC; art. 636 bis CPCC PBA: se fija en el primer auto; si se pide después, en 5 días"
+        },
+        {
+          "codigo": "ALI.12",
+          "titulo": "Presentar y notificar (en PBA, por mensajería instantánea si el juez lo autoriza)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Art. 635 bis CPCC PBA"
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Demanda de alimentos",
+          "origen": "abogado",
+          "requerido": true,
+          "categoria": "escrito"
+        }
+      ],
+      "aplica_si": {
+        "not": {
+          "in": [
+            "ali_previo_resultado",
+            [
+              "Acuerdo"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "codigo": "ALI4",
+      "nombre": "Audiencia",
+      "pista": "principal",
+      "hito": "Audiencia celebrada",
+      "pasos": [
+        {
+          "codigo": "ALI.13",
+          "titulo": "Asistir a la audiencia y negociar la cuota",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "audiencia",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Art. 637 CPCC PBA; art. 639 CPCCN ⚑ plazo"
+        },
+        {
+          "codigo": "ALI.14",
+          "titulo": "Si el alimentante no va: pedir multa (10 a 200 Jus en PBA) y nueva audiencia en 5 días con apercibimiento",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "aplica_si": {
+            "eq": [
+              "jurisdiccion",
+              "PBA"
+            ]
+          },
+          "base": "Art. 637 CPCC PBA"
+        },
+        {
+          "codigo": "ALI.15",
+          "titulo": "Registrar el resultado: acuerdo (se homologa) o sin acuerdo",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "decision",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "decision": "A3",
+          "completa_si": {
+            "key": "ali_audiencia_resultado"
+          },
+          "satisface": [
+            {
+              "key": "ali_audiencia_resultado",
+              "label": "Resultado"
+            }
+          ]
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Acta de audiencia",
+          "origen": "juzgado",
+          "requerido": false
+        }
+      ],
+      "aplica_si": {
+        "not": {
+          "in": [
+            "ali_previo_resultado",
+            [
+              "Acuerdo"
+            ]
+          ]
+        }
+      },
+      "ficha": [
+        {
+          "title": "Audiencia",
+          "icon": "FileText",
+          "fields": [
+            {
+              "key": "ali_audiencia_resultado",
+              "label": "Resultado",
+              "type": "select",
+              "options": [
+                "Acuerdo",
+                "Sin acuerdo",
+                "No compareció"
+              ]
+            }
+          ]
+        }
+      ],
+      "fichaTitulo": "Audiencia"
+    },
+    {
+      "codigo": "ALI5",
+      "nombre": "Prueba y sentencia",
+      "pista": "principal",
+      "hito": "Cuota fijada",
+      "pasos": [
+        {
+          "codigo": "ALI.16",
+          "titulo": "Producir la prueba: informes de empleadores y organismos (en PBA, 7 días hábiles para públicos y 5 para privados)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "ne": [
+              "ali_audiencia_resultado",
+              "Acuerdo"
+            ]
+          },
+          "base": "Art. 396 CPCC PBA (Ley 15.513)"
+        },
+        {
+          "codigo": "ALI.17",
+          "titulo": "Pedir sentencia: en PBA, 5 días desde la prueba del actor",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "ne": [
+              "ali_audiencia_resultado",
+              "Acuerdo"
+            ]
+          },
+          "base": "Art. 641 CPCC PBA; arts. 640 y 641 CPCCN ⚑"
+        },
+        {
+          "codigo": "ALI.18",
+          "titulo": "Registrar la cuota fijada, desde cuándo rige y la cuota suplementaria por lo atrasado",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Art. 669 CCyC; arts. 641 y 642 CPCC PBA; art. 644 CPCCN",
+          "ayuda": "Retroactiva a la demanda o a la intimación si se demandó dentro de 6 meses. Para menores puede tomarse la Canasta de Crianza del INDEC.",
+          "completa_si": {
+            "key": "ali_cuota_fijada"
+          },
+          "satisface": [
+            {
+              "key": "ali_cuota_fijada",
+              "label": "Cuota fijada"
+            }
+          ]
+        },
+        {
+          "codigo": "ALI.19",
+          "titulo": "Controlar la apelación (en alimentos se concede con efecto devolutivo)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "base": "Art. 547 CCyC ⚑; art. 647 CPCCN"
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Sentencia o acuerdo homologado",
+          "origen": "juzgado",
+          "requerido": true,
+          "categoria": "sentencia"
+        }
+      ],
+      "aplica_si": {
+        "not": {
+          "in": [
+            "ali_previo_resultado",
+            [
+              "Acuerdo"
+            ]
+          ]
+        }
+      },
+      "ficha": [
+        {
+          "title": "Cuota",
+          "icon": "FileText",
+          "fields": [
+            {
+              "key": "ali_cuota_fijada",
+              "label": "Cuota fijada",
+              "type": "money"
+            },
+            {
+              "key": "ali_cuota_desde",
+              "label": "Rige desde",
+              "type": "date"
+            },
+            {
+              "key": "ali_suplementaria",
+              "label": "Cuota suplementaria",
+              "type": "money"
+            }
+          ]
+        }
+      ],
+      "fichaTitulo": "Prueba y sentencia"
+    },
+    {
+      "codigo": "ALI6",
+      "nombre": "Cumplimiento",
+      "pista": "principal",
+      "hito": "Cuota al día",
+      "pasos": [
+        {
+          "codigo": "ALI.20",
+          "titulo": "Cargar la cuota en la pestaña Hijos > Cuotas para seguir pagos y atrasos",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "ayuda": "Desde ahí se ven los meses impagos."
+        },
+        {
+          "codigo": "ALI.21",
+          "titulo": "Si hay atrasos, abrir la ejecución de alimentos (ALI-17)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "subproceso": "ALI-17"
+        }
+      ],
+      "documentos": []
+    }
+  ],
+  "legacy": {
+    "nombre": {
+      "CABA": "Alimentos (CABA)",
+      "PBA": "Alimentos (PBA)"
+    },
+    "checklistBase": [],
+    "documentosBase": [],
+    "bloqueantesTipicos": [],
+    "proximaAccionSugerida": "Revisar la documentación del cliente"
+  }
+}

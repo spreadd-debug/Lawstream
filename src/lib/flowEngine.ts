@@ -18,6 +18,7 @@ import {
   FlowStageTemplate,
   FlowTaskCondition,
 } from '../types';
+import { evalExpr } from '../procesos/expr';
 
 // ── Calcular etapa actual ──────────────────────────────────────
 
@@ -31,6 +32,10 @@ function computeCurrentStage(
   // historia de una rama del flujo que ya no aplica.
   for (const stage of stages) {
     const stageTasks = tasks.filter(t => t.etapa === stage.name && t.status !== 'Cancelada');
+    // Una etapa sin tareas para este caso (p. ej. "Traslado" en un divorcio
+    // bilateral) no aplica: se saltea. Antes quedaba como etapa actual y el
+    // caso se trababa ahí.
+    if (stageTasks.length === 0) continue;
     const blockingTasks = stageTasks.filter(t => t.bloqueante);
 
     if (blockingTasks.length === 0) {
@@ -242,7 +247,15 @@ export function getFlowSnapshot(
   }
 
   const currentStage = computeCurrentStage(template.stages, matterTasks);
-  const stages = computeStageStatuses(template.stages, currentStage);
+  // En el stepper se ocultan las etapas que no aplican a este caso (sin
+  // ninguna tarea vigente), p. ej. "Traslado" en un divorcio bilateral o
+  // "Consejero de Familia" fuera de PBA. Solo si el caso ya tiene tareas
+  // del flujo: un caso viejo sin tareas sigue viendo todas las etapas.
+  const etapasConTareas = new Set(matterTasks.filter(t => t.status !== 'Cancelada' && t.etapa).map(t => t.etapa!));
+  const etapasVisibles = etapasConTareas.size > 0
+    ? template.stages.filter(s => etapasConTareas.has(s.name) || s.name === currentStage)
+    : template.stages;
+  const stages = computeStageStatuses(etapasVisibles, currentStage);
   const nextAction = computeNextAction(matterTasks, currentStage);
   const blockages = computeBlockages(matterTasks, matterDocs, matter);
   const health = computeHealth(matterTasks, matterDocs, matter);
@@ -257,6 +270,7 @@ export function evaluateCondition(
   cond: FlowTaskCondition,
   caseData: Record<string, string>,
 ): boolean {
+  if (cond.expr) return evalExpr(cond.expr, caseData);
   const val = caseData[cond.key];
   if (cond.equals !== undefined) return val === cond.equals;
   if (cond.notEquals !== undefined) return val !== cond.notEquals;
@@ -317,7 +331,7 @@ export function instantiateFlow(
           priority: t.priority === 'crítico' ? 'Alta' : t.priority === 'recomendado' ? 'Media' : 'Baja',
           bloqueante: t.bloqueante ?? (t.priority === 'crítico'),
           generadaAutomaticamente: true,
-          triggerEstado: `flow:${template.id}`,
+          triggerEstado: `flow:${template.id}${t.codigo ? '#' + t.codigo : ''}`,
           etapa: stage.name,
           ...(autoCompleted ? { completedAt: new Date().toISOString(), completedBy: 'Sistema' } : {}),
           ...(t.satisfiedBy ? { satisfiedBy: t.satisfiedBy } : {}),
@@ -475,7 +489,7 @@ export function regenerarTareasFaltantes(
             priority: taskDef.priority === 'crítico' ? 'Alta' : taskDef.priority === 'recomendado' ? 'Media' : 'Baja',
             bloqueante: taskDef.bloqueante ?? (taskDef.priority === 'crítico'),
             generadaAutomaticamente: true,
-            triggerEstado: `flow:${template.id}`,
+            triggerEstado: `flow:${template.id}${taskDef.codigo ? '#' + taskDef.codigo : ''}`,
             etapa: stage.name,
             ...(autoCompleted ? { completedAt: new Date().toISOString(), completedBy: 'Sistema' } : {}),
             ...(taskDef.satisfiedBy ? { satisfiedBy: taskDef.satisfiedBy } : {}),

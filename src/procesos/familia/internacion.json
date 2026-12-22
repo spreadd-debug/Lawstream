@@ -1,0 +1,165 @@
+{
+  "$schema": "proceso-v1",
+  "id": "internacion",
+  "acciones": [
+    "CAP-08"
+  ],
+  "version": 1,
+  "nombre": "Control de internación involuntaria",
+  "rama": "Familia",
+  "subtipo": "Internación involuntaria",
+  "via": "Especial",
+  "jurisdicciones": [
+    "CABA",
+    "PBA"
+  ],
+  "plantillasLegacy": {
+    "CABA": "proc-internacion-caba",
+    "PBA": "proc-internacion-pba"
+  },
+  "etapaInicial": "Control",
+  "fechaSeguimientoSugeridaDays": 7,
+  "prioridadSugerida": "Media",
+  "descripcion": {
+    "CABA": "Control de internación involuntaria",
+    "PBA": "Control de internación involuntaria"
+  },
+  "notasOperativas": {},
+  "pistas": [
+    {
+      "codigo": "principal",
+      "nombre": "Control de internación involuntaria"
+    }
+  ],
+  "decisiones": [],
+  "variables": [
+    {
+      "key": "jurisdiccion",
+      "tipo": "select",
+      "opciones": [
+        "CABA",
+        "PBA"
+      ],
+      "origen": "caso"
+    }
+  ],
+  "plazos": [
+    {
+      "codigo": "INT.3D",
+      "nombre": "Resolución judicial sobre la internación (3 días)",
+      "desde": "int_comunicada",
+      "cantidad": 3,
+      "unidad": "dias_corridos",
+      "tipo": "procesal",
+      "base": "Ley 26.657 art. 21"
+    }
+  ],
+  "etapas": [
+    {
+      "codigo": "INT1",
+      "nombre": "Control",
+      "pista": "principal",
+      "hito": "Internación controlada",
+      "pasos": [
+        {
+          "codigo": "INT.01",
+          "titulo": "Registrar la comunicación de la internación al juez (dentro de 10 horas)",
+          "pista": "principal",
+          "quien": "juzgado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Ley 26.657 art. 21",
+          "completa_si": {
+            "key": "int_comunicada"
+          },
+          "satisface": [
+            {
+              "key": "int_comunicada",
+              "label": "Fecha de comunicación al juez"
+            }
+          ]
+        },
+        {
+          "codigo": "INT.02",
+          "titulo": "Controlar que el juez autorice, pida informes o deniegue dentro de 3 días",
+          "pista": "principal",
+          "quien": "juzgado",
+          "tipo": "espera",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Ley 26.657 art. 21"
+        },
+        {
+          "codigo": "INT.03",
+          "titulo": "Garantizar el abogado de la persona internada (Órgano de Revisión o defensa)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Ley 26.657 art. 22"
+        },
+        {
+          "codigo": "INT.04",
+          "titulo": "Seguir los informes periódicos (cada 30 días) y pedir el alta cuando cesa el riesgo",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Ley 26.657 art. 24",
+          "completa_si": {
+            "key": "int_estado"
+          },
+          "satisface": [
+            {
+              "key": "int_estado",
+              "label": "Estado"
+            }
+          ]
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Informes del equipo tratante",
+          "origen": "tercero",
+          "requerido": false
+        }
+      ],
+      "ficha": [
+        {
+          "title": "Internación",
+          "icon": "FileText",
+          "fields": [
+            {
+              "key": "int_comunicada",
+              "label": "Fecha de comunicación al juez",
+              "type": "date"
+            },
+            {
+              "key": "int_estado",
+              "label": "Estado",
+              "type": "select",
+              "options": [
+                "Vigente",
+                "Alta"
+              ]
+            }
+          ]
+        }
+      ],
+      "fichaTitulo": "Control"
+    }
+  ],
+  "legacy": {
+    "nombre": {
+      "CABA": "Control de internación involuntaria (CABA)",
+      "PBA": "Control de internación involuntaria (PBA)"
+    },
+    "checklistBase": [],
+    "documentosBase": [],
+    "bloqueantesTipicos": [],
+    "proximaAccionSugerida": "Revisar la documentación del cliente"
+  }
+}

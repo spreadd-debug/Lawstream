@@ -1,0 +1,97 @@
+{
+  "$schema": "proceso-v1",
+  "id": "ejecucion",
+  "acciones": [
+    "TRA-07"
+  ],
+  "version": 1,
+  "nombre": "Ejecución de sentencia o acuerdo",
+  "rama": "Familia",
+  "subtipo": "Ejecución de sentencia o acuerdo",
+  "via": "Ejecutiva",
+  "jurisdicciones": [
+    "CABA",
+    "PBA"
+  ],
+  "plantillasLegacy": {
+    "CABA": "proc-ejecucion-caba",
+    "PBA": "proc-ejecucion-pba"
+  },
+  "etapaInicial": "Título",
+  "fechaSeguimientoSugeridaDays": 7,
+  "prioridadSugerida": "Media",
+  "descripcion": {
+    "CABA": "Ejecución de sentencia o acuerdo",
+    "PBA": "Ejecución de sentencia o acuerdo"
+  },
+  "notasOperativas": {},
+  "pistas": [
+    {
+      "codigo": "principal",
+      "nombre": "Ejecución de sentencia o acuerdo"
+    }
+  ],
+  "decisiones": [],
+  "variables": [
+    {
+      "key": "jurisdiccion",
+      "tipo": "select",
+      "opciones": [
+        "CABA",
+        "PBA"
+      ],
+      "origen": "caso"
+    }
+  ],
+  "plazos": [],
+  "etapas": [
+    {
+      "codigo": "EJ0",
+      "nombre": "Título",
+      "pista": "principal",
+      "hito": "Título listo",
+      "pasos": [
+        {
+          "codigo": "EJ.01",
+          "titulo": "Verificar que la sentencia o el acuerdo estén firmes u homologados y sean exigibles",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true
+        },
+        {
+          "codigo": "EJ.02",
+          "titulo": "Calcular lo adeudado (liquidación) o definir la obligación a cumplir",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "escrito",
+          "prioridad": "crítico",
+          "bloquea": true
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Sentencia o resolución homologatoria",
+          "origen": "juzgado",
+          "requerido": true
+        }
+      ]
+    },
+    {
+      "incluir": "ejecucion",
+      "prefijo": "EJ",
+      "pista": "principal"
+    }
+  ],
+  "legacy": {
+    "nombre": {
+      "CABA": "Ejecución de sentencia o acuerdo (CABA)",
+      "PBA": "Ejecución de sentencia o acuerdo (PBA)"
+    },
+    "checklistBase": [],
+    "documentosBase": [],
+    "bloqueantesTipicos": [],
+    "proximaAccionSugerida": "Revisar la documentación del cliente"
+  }
+}

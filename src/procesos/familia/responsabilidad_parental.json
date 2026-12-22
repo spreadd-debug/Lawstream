@@ -1,0 +1,507 @@
+{
+  "$schema": "proceso-v1",
+  "id": "responsabilidad_parental",
+  "acciones": [
+    "RP-01",
+    "RP-02",
+    "RP-03",
+    "RP-06",
+    "RP-07",
+    "RP-11",
+    "RP-12",
+    "RP-13",
+    "RP-14",
+    "RP-15"
+  ],
+  "version": 1,
+  "nombre": "Responsabilidad parental",
+  "rama": "Familia",
+  "subtipo": "Responsabilidad parental",
+  "via": "Ordinaria",
+  "jurisdicciones": [
+    "CABA",
+    "PBA"
+  ],
+  "plantillasLegacy": {
+    "CABA": "proc-responsabilidad_parental-caba",
+    "PBA": "proc-responsabilidad_parental-pba"
+  },
+  "etapaInicial": "Inicio",
+  "fechaSeguimientoSugeridaDays": 7,
+  "prioridadSugerida": "Media",
+  "descripcion": {
+    "CABA": "Responsabilidad parental",
+    "PBA": "Responsabilidad parental"
+  },
+  "notasOperativas": {
+    "CABA": "Excluida de la mediación (Ley 26.589 art. 5)."
+  },
+  "pistas": [
+    {
+      "codigo": "principal",
+      "nombre": "Responsabilidad parental"
+    }
+  ],
+  "decisiones": [
+    {
+      "codigo": "R1",
+      "pregunta": "¿Qué se pide sobre la responsabilidad parental?",
+      "variable": "rp_tipo",
+      "opciones": [
+        "Privación (RP-01)",
+        "Rehabilitación (RP-02)",
+        "Suspensión del ejercicio (RP-03)",
+        "Delegación a un pariente (RP-06)",
+        "Guarda a un pariente (RP-07)",
+        "Progenitores adolescentes (RP-11)",
+        "Tutor especial por conflicto de intereses (RP-12)",
+        "Disponer bienes del hijo (RP-13)",
+        "Remoción de la administración (RP-14)",
+        "Rendición de cuentas (RP-15)"
+      ]
+    }
+  ],
+  "variables": [
+    {
+      "key": "jurisdiccion",
+      "tipo": "select",
+      "opciones": [
+        "CABA",
+        "PBA"
+      ],
+      "origen": "caso"
+    }
+  ],
+  "plazos": [
+    {
+      "codigo": "RP.PLAZO",
+      "nombre": "Vencimiento de la delegación o guarda a un pariente (1 año)",
+      "desde": "rp_fecha_otorgada",
+      "cantidad": 12,
+      "unidad": "meses",
+      "tipo": "procesal",
+      "base": "Arts. 643 y 657 CCyC",
+      "aplica_si": {
+        "in": [
+          "rp_tipo",
+          [
+            "Delegación a un pariente (RP-06)",
+            "Guarda a un pariente (RP-07)"
+          ]
+        ]
+      }
+    }
+  ],
+  "etapas": [
+    {
+      "codigo": "RP1",
+      "nombre": "Inicio",
+      "pista": "principal",
+      "hito": "Pedido definido",
+      "pasos": [
+        {
+          "codigo": "RP.01",
+          "titulo": "Definir qué se pide",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "decision",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "decision": "R1",
+          "completa_si": {
+            "key": "rp_tipo"
+          },
+          "satisface": [
+            {
+              "key": "rp_tipo",
+              "label": "Qué se pide"
+            }
+          ]
+        },
+        {
+          "codigo": "RP.02",
+          "titulo": "Acreditar la causa: delito contra el hijo, abandono o peligro grave",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "rp_tipo",
+              [
+                "Privación (RP-01)"
+              ]
+            ]
+          },
+          "base": "Art. 700 CCyC"
+        },
+        {
+          "codigo": "RP.03",
+          "titulo": "Acreditar que la rehabilitación beneficia al hijo",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "rp_tipo",
+              [
+                "Rehabilitación (RP-02)"
+              ]
+            ]
+          },
+          "base": "Art. 701 CCyC"
+        },
+        {
+          "codigo": "RP.04",
+          "titulo": "Acreditar la causa: ausencia declarada, condena, restricción de capacidad o convivencia con un tercero por resolución judicial",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "rp_tipo",
+              [
+                "Suspensión del ejercicio (RP-03)"
+              ]
+            ]
+          },
+          "base": "Art. 702 CCyC"
+        },
+        {
+          "codigo": "RP.05",
+          "titulo": "Acompañar el acuerdo de delegación con un pariente (hasta 1 año, renovable) y pedir su homologación",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "rp_tipo",
+              [
+                "Delegación a un pariente (RP-06)"
+              ]
+            ]
+          },
+          "base": "Art. 643 CCyC",
+          "completa_si": {
+            "key": "rp_fecha_otorgada"
+          },
+          "satisface": [
+            {
+              "key": "rp_fecha_otorgada",
+              "label": "Fecha de la delegación o guarda"
+            }
+          ]
+        },
+        {
+          "codigo": "RP.06",
+          "titulo": "Fundar la guarda a un pariente por causa grave (hasta 1 año, prorrogable)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "rp_tipo",
+              [
+                "Guarda a un pariente (RP-07)"
+              ]
+            ]
+          },
+          "base": "Art. 657 CCyC",
+          "completa_si": {
+            "key": "rp_fecha_otorgada"
+          },
+          "satisface": [
+            {
+              "key": "rp_fecha_otorgada",
+              "label": "Fecha de la delegación o guarda"
+            }
+          ]
+        },
+        {
+          "codigo": "RP.07",
+          "titulo": "Plantear el conflicto entre el progenitor adolescente y sus padres",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "rp_tipo",
+              [
+                "Progenitores adolescentes (RP-11)"
+              ]
+            ]
+          },
+          "base": "Art. 644 CCyC"
+        },
+        {
+          "codigo": "RP.08",
+          "titulo": "Pedir la designación de un tutor especial para el hijo",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "rp_tipo",
+              [
+                "Tutor especial por conflicto de intereses (RP-12)"
+              ]
+            ]
+          },
+          "base": "Art. 109 CCyC"
+        },
+        {
+          "codigo": "RP.09",
+          "titulo": "Fundar la necesidad o utilidad del acto sobre bienes del hijo",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "rp_tipo",
+              [
+                "Disponer bienes del hijo (RP-13)"
+              ]
+            ]
+          },
+          "base": "Art. 692 CCyC"
+        },
+        {
+          "codigo": "RP.10",
+          "titulo": "Acreditar la ineptitud o la mala administración",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "rp_tipo",
+              [
+                "Remoción de la administración (RP-14)"
+              ]
+            ]
+          },
+          "base": "Arts. 694 y 695 CCyC"
+        },
+        {
+          "codigo": "RP.11",
+          "titulo": "Pedir la rendición de cuentas de la administración",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "rp_tipo",
+              [
+                "Rendición de cuentas (RP-15)"
+              ]
+            ]
+          },
+          "base": "Art. 697 CCyC"
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Partidas de nacimiento",
+          "origen": "cliente",
+          "requerido": true
+        },
+        {
+          "nombre": "Prueba de la causa",
+          "origen": "cliente",
+          "requerido": true
+        }
+      ],
+      "ficha": [
+        {
+          "title": "Pedido",
+          "icon": "FileText",
+          "fields": [
+            {
+              "key": "rp_tipo",
+              "label": "Qué se pide",
+              "type": "select",
+              "options": [
+                "Privación (RP-01)",
+                "Rehabilitación (RP-02)",
+                "Suspensión del ejercicio (RP-03)",
+                "Delegación a un pariente (RP-06)",
+                "Guarda a un pariente (RP-07)",
+                "Progenitores adolescentes (RP-11)",
+                "Tutor especial por conflicto de intereses (RP-12)",
+                "Disponer bienes del hijo (RP-13)",
+                "Remoción de la administración (RP-14)",
+                "Rendición de cuentas (RP-15)"
+              ]
+            },
+            {
+              "key": "rp_fecha_otorgada",
+              "label": "Fecha de la delegación o guarda",
+              "type": "date"
+            }
+          ]
+        }
+      ],
+      "fichaTitulo": "Responsabilidad parental"
+    },
+    {
+      "codigo": "RP2",
+      "nombre": "Escucha e informes",
+      "pista": "principal",
+      "hito": "Informes en el expediente",
+      "pasos": [
+        {
+          "codigo": "RP.NNA1",
+          "titulo": "Garantizar la escucha del niño y, si corresponde, su abogado",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Arts. 26 y 707 CCyC"
+        },
+        {
+          "codigo": "RP.NNA2",
+          "titulo": "Seguir el dictamen del Ministerio Público",
+          "pista": "principal",
+          "quien": "ministerio_publico",
+          "tipo": "espera",
+          "prioridad": "crítico",
+          "bloquea": false,
+          "ayuda": "PBA: Asesoría de Incapaces o Fiscalía. CABA: Defensoría de Menores e Incapaces o Fiscalía (art. 103 CCyC)."
+        },
+        {
+          "codigo": "RP.NNA3",
+          "titulo": "Seguir el informe del equipo técnico",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false
+        }
+      ],
+      "documentos": []
+    },
+    {
+      "incluir": "juicio",
+      "prefijo": "RP",
+      "pista": "principal",
+      "aplica_si": {
+        "in": [
+          "rp_tipo",
+          [
+            "Privación (RP-01)",
+            "Rehabilitación (RP-02)",
+            "Suspensión del ejercicio (RP-03)",
+            "Remoción de la administración (RP-14)"
+          ]
+        ]
+      }
+    },
+    {
+      "codigo": "RP9",
+      "nombre": "Resolución",
+      "pista": "principal",
+      "hito": "Resuelto",
+      "pasos": [
+        {
+          "codigo": "RP.20",
+          "titulo": "Registrar la resolución o la homologación",
+          "pista": "principal",
+          "quien": "juzgado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "not": {
+              "in": [
+                "rp_tipo",
+                [
+                  "Privación (RP-01)",
+                  "Rehabilitación (RP-02)",
+                  "Suspensión del ejercicio (RP-03)",
+                  "Remoción de la administración (RP-14)"
+                ]
+              ]
+            }
+          },
+          "completa_si": {
+            "key": "rp_resolucion"
+          },
+          "satisface": [
+            {
+              "key": "rp_resolucion",
+              "label": "Resolución"
+            }
+          ]
+        },
+        {
+          "codigo": "RP.21",
+          "titulo": "Inscribir la privación, suspensión o rehabilitación en la partida",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "aplica_si": {
+            "in": [
+              "rp_tipo",
+              [
+                "Privación (RP-01)",
+                "Rehabilitación (RP-02)",
+                "Suspensión del ejercicio (RP-03)"
+              ]
+            ]
+          }
+        }
+      ],
+      "documentos": [],
+      "ficha": [
+        {
+          "title": "Resolución",
+          "icon": "FileText",
+          "fields": [
+            {
+              "key": "rp_resolucion",
+              "label": "Resolución",
+              "type": "select",
+              "options": [
+                "Hace lugar",
+                "Rechaza",
+                "Homologa"
+              ]
+            }
+          ]
+        }
+      ],
+      "fichaTitulo": "Resolución"
+    }
+  ],
+  "legacy": {
+    "nombre": {
+      "CABA": "Responsabilidad parental (CABA)",
+      "PBA": "Responsabilidad parental (PBA)"
+    },
+    "checklistBase": [],
+    "documentosBase": [],
+    "bloqueantesTipicos": [],
+    "proximaAccionSugerida": "Revisar la documentación del cliente"
+  }
+}

@@ -1,0 +1,175 @@
+{
+  "$schema": "proceso-v1",
+  "id": "asentimiento",
+  "acciones": [
+    "PAT-01"
+  ],
+  "version": 1,
+  "nombre": "Autorización supletoria del asentimiento",
+  "rama": "Familia",
+  "subtipo": "Autorización de asentimiento",
+  "via": "Voluntaria",
+  "jurisdicciones": [
+    "CABA",
+    "PBA"
+  ],
+  "plantillasLegacy": {
+    "CABA": "proc-asentimiento-caba",
+    "PBA": "proc-asentimiento-pba"
+  },
+  "etapaInicial": "Pedido",
+  "fechaSeguimientoSugeridaDays": 7,
+  "prioridadSugerida": "Media",
+  "descripcion": {
+    "CABA": "Autorización supletoria del asentimiento",
+    "PBA": "Autorización supletoria del asentimiento"
+  },
+  "notasOperativas": {},
+  "pistas": [
+    {
+      "codigo": "principal",
+      "nombre": "Autorización supletoria del asentimiento"
+    }
+  ],
+  "decisiones": [],
+  "variables": [
+    {
+      "key": "jurisdiccion",
+      "tipo": "select",
+      "opciones": [
+        "CABA",
+        "PBA"
+      ],
+      "origen": "caso"
+    }
+  ],
+  "plazos": [],
+  "etapas": [
+    {
+      "codigo": "ASE1",
+      "nombre": "Pedido",
+      "pista": "principal",
+      "hito": "Autorización pedida",
+      "pasos": [
+        {
+          "codigo": "ASE.01",
+          "titulo": "Identificar el acto: vivienda familiar o sus muebles (cualquier régimen) o gananciales registrables",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Arts. 456 y 470 CCyC"
+        },
+        {
+          "codigo": "ASE.02",
+          "titulo": "Acreditar la negativa, ausencia o impedimento del otro",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Art. 458 CCyC"
+        },
+        {
+          "codigo": "ASE.03",
+          "titulo": "Pedir la autorización con el interés de la familia como argumento",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "escrito",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "ayuda": "⚑ Paso previo: en PBA el juez puede radicarlo directo por urgencia; en CABA verificar si se exige mediación."
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Proyecto de escritura o boleto",
+          "origen": "cliente",
+          "requerido": true
+        },
+        {
+          "nombre": "Carta documento con la negativa",
+          "origen": "abogado",
+          "requerido": false
+        }
+      ]
+    },
+    {
+      "codigo": "ASE2",
+      "nombre": "Resolución",
+      "pista": "principal",
+      "hito": "Acto otorgado",
+      "pasos": [
+        {
+          "codigo": "ASE.04",
+          "titulo": "Traslado, audiencia y resolución",
+          "pista": "principal",
+          "quien": "juzgado",
+          "tipo": "espera",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "completa_si": {
+            "key": "ase_resolucion"
+          },
+          "satisface": [
+            {
+              "key": "ase_resolucion",
+              "label": "Resolución"
+            }
+          ]
+        },
+        {
+          "codigo": "ASE.05",
+          "titulo": "Otorgar la escritura con el testimonio de la autorización",
+          "pista": "principal",
+          "quien": "escribano",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "ase_resolucion",
+              "Autoriza"
+            ]
+          }
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Testimonio de la autorización",
+          "origen": "juzgado",
+          "requerido": false
+        }
+      ],
+      "ficha": [
+        {
+          "title": "Resolución",
+          "icon": "FileText",
+          "fields": [
+            {
+              "key": "ase_resolucion",
+              "label": "Resolución",
+              "type": "select",
+              "options": [
+                "Autoriza",
+                "Rechaza"
+              ]
+            }
+          ]
+        }
+      ],
+      "fichaTitulo": "Resolución"
+    }
+  ],
+  "legacy": {
+    "nombre": {
+      "CABA": "Autorización supletoria del asentimiento (CABA)",
+      "PBA": "Autorización supletoria del asentimiento (PBA)"
+    },
+    "checklistBase": [],
+    "documentosBase": [],
+    "bloqueantesTipicos": [],
+    "proximaAccionSugerida": "Revisar la documentación del cliente"
+  }
+}

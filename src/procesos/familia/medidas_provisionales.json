@@ -1,0 +1,235 @@
+{
+  "$schema": "proceso-v1",
+  "id": "medidas_provisionales",
+  "acciones": [
+    "TRA-03",
+    "TRA-04"
+  ],
+  "version": 1,
+  "nombre": "Medidas provisionales",
+  "rama": "Familia",
+  "subtipo": "Medidas provisionales",
+  "via": "Cautelar",
+  "jurisdicciones": [
+    "CABA",
+    "PBA"
+  ],
+  "plantillasLegacy": {
+    "CABA": "proc-medidas_provisionales-caba",
+    "PBA": "proc-medidas_provisionales-pba"
+  },
+  "etapaInicial": "Pedido",
+  "fechaSeguimientoSugeridaDays": 7,
+  "prioridadSugerida": "Media",
+  "descripcion": {
+    "CABA": "Medidas provisionales",
+    "PBA": "Medidas provisionales"
+  },
+  "notasOperativas": {},
+  "pistas": [
+    {
+      "codigo": "principal",
+      "nombre": "Medidas provisionales"
+    }
+  ],
+  "decisiones": [
+    {
+      "codigo": "M1",
+      "pregunta": "¿La medida es personal o sobre bienes?",
+      "variable": "med_tipo",
+      "opciones": [
+        "Personal",
+        "Sobre bienes"
+      ]
+    }
+  ],
+  "variables": [
+    {
+      "key": "jurisdiccion",
+      "tipo": "select",
+      "opciones": [
+        "CABA",
+        "PBA"
+      ],
+      "origen": "caso"
+    }
+  ],
+  "plazos": [],
+  "etapas": [
+    {
+      "codigo": "MED1",
+      "nombre": "Pedido",
+      "pista": "principal",
+      "hito": "Medida pedida",
+      "pasos": [
+        {
+          "codigo": "MED.01",
+          "titulo": "Definir el tipo: personales (vivienda, exclusión, cuidado y alimentos provisorios) o sobre bienes (inventario, inhibición, embargo, anotación de litis)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "decision",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Arts. 721 y 722 CCyC",
+          "decision": "M1",
+          "completa_si": {
+            "key": "med_tipo"
+          },
+          "satisface": [
+            {
+              "key": "med_tipo",
+              "label": "Tipo"
+            }
+          ]
+        },
+        {
+          "codigo": "MED.02",
+          "titulo": "Reunir la prueba de la urgencia o del riesgo",
+          "pista": "principal",
+          "quien": "cliente",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true
+        },
+        {
+          "codigo": "MED.03",
+          "titulo": "Redactar y presentar el pedido (puede ser antes de la demanda si es urgente)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "escrito",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Arts. 721 y 722 CCyC"
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Prueba de la urgencia o del riesgo",
+          "origen": "cliente",
+          "requerido": true
+        }
+      ],
+      "ficha": [
+        {
+          "title": "Medida",
+          "icon": "FileText",
+          "fields": [
+            {
+              "key": "med_tipo",
+              "label": "Tipo",
+              "type": "select",
+              "options": [
+                "Personal",
+                "Sobre bienes"
+              ]
+            },
+            {
+              "key": "med_fecha_resolucion",
+              "label": "Fecha de la resolución",
+              "type": "date"
+            },
+            {
+              "key": "med_vigencia_hasta",
+              "label": "Vigente hasta",
+              "type": "date"
+            }
+          ]
+        }
+      ],
+      "fichaTitulo": "Medida provisional"
+    },
+    {
+      "codigo": "MED2",
+      "nombre": "Resolución",
+      "pista": "principal",
+      "hito": "Medida vigente",
+      "pasos": [
+        {
+          "codigo": "MED.04",
+          "titulo": "Registrar la resolución y el plazo de duración que fijó el juez",
+          "pista": "principal",
+          "quien": "juzgado",
+          "tipo": "espera",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Art. 722: la resolución debe fijar un plazo de duración",
+          "completa_si": {
+            "key": "med_fecha_resolucion"
+          },
+          "satisface": [
+            {
+              "key": "med_fecha_resolucion",
+              "label": "Fecha de la resolución"
+            }
+          ]
+        },
+        {
+          "codigo": "MED.05",
+          "titulo": "Trabar la medida: oficios a registros, notificación",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "med_tipo",
+              "Sobre bienes"
+            ]
+          }
+        },
+        {
+          "codigo": "MED.06",
+          "titulo": "Notificar la medida personal y controlar su cumplimiento",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "med_tipo",
+              "Personal"
+            ]
+          }
+        },
+        {
+          "codigo": "MED.07",
+          "titulo": "Cargar la fecha de fin y pedir la prórroga antes si hace falta",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "completa_si": {
+            "key": "med_vigencia_hasta"
+          },
+          "satisface": [
+            {
+              "key": "med_vigencia_hasta",
+              "label": "Vigente hasta"
+            }
+          ]
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Resolución de la medida",
+          "origen": "juzgado",
+          "requerido": true,
+          "categoria": "resolucion"
+        }
+      ]
+    }
+  ],
+  "legacy": {
+    "nombre": {
+      "CABA": "Medidas provisionales (CABA)",
+      "PBA": "Medidas provisionales (PBA)"
+    },
+    "checklistBase": [],
+    "documentosBase": [],
+    "bloqueantesTipicos": [],
+    "proximaAccionSugerida": "Revisar la documentación del cliente"
+  }
+}

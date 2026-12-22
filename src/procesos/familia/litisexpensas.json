@@ -1,0 +1,125 @@
+{
+  "$schema": "proceso-v1",
+  "id": "litisexpensas",
+  "acciones": [
+    "ALI-12"
+  ],
+  "version": 1,
+  "nombre": "Litisexpensas",
+  "rama": "Familia",
+  "subtipo": "Litisexpensas",
+  "via": "Incidental",
+  "jurisdicciones": [
+    "CABA",
+    "PBA"
+  ],
+  "plantillasLegacy": {
+    "CABA": "proc-litisexpensas-caba",
+    "PBA": "proc-litisexpensas-pba"
+  },
+  "etapaInicial": "Pedido",
+  "fechaSeguimientoSugeridaDays": 7,
+  "prioridadSugerida": "Media",
+  "descripcion": {
+    "CABA": "Litisexpensas",
+    "PBA": "Litisexpensas"
+  },
+  "notasOperativas": {},
+  "pistas": [
+    {
+      "codigo": "principal",
+      "nombre": "Litisexpensas"
+    }
+  ],
+  "decisiones": [],
+  "variables": [
+    {
+      "key": "jurisdiccion",
+      "tipo": "select",
+      "opciones": [
+        "CABA",
+        "PBA"
+      ],
+      "origen": "caso"
+    }
+  ],
+  "plazos": [],
+  "etapas": [
+    {
+      "codigo": "LIT1",
+      "nombre": "Pedido",
+      "pista": "principal",
+      "hito": "Litisexpensas fijadas",
+      "pasos": [
+        {
+          "codigo": "LIT.01",
+          "titulo": "Acreditar que el cliente no tiene medios para costear el juicio y el caudal del otro",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "CPCC PBA art. 827 inc. m; art. 721 CCyC ⚑"
+        },
+        {
+          "codigo": "LIT.02",
+          "titulo": "Pedir las litisexpensas en el proceso principal",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "escrito",
+          "prioridad": "crítico",
+          "bloquea": true
+        },
+        {
+          "codigo": "LIT.03",
+          "titulo": "Registrar la resolución y el monto",
+          "pista": "principal",
+          "quien": "juzgado",
+          "tipo": "espera",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "completa_si": {
+            "key": "lit_monto"
+          },
+          "satisface": [
+            {
+              "key": "lit_monto",
+              "label": "Monto fijado"
+            }
+          ]
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Prueba de la falta de medios",
+          "origen": "cliente",
+          "requerido": true
+        }
+      ],
+      "ficha": [
+        {
+          "title": "Litisexpensas",
+          "icon": "FileText",
+          "fields": [
+            {
+              "key": "lit_monto",
+              "label": "Monto fijado",
+              "type": "money"
+            }
+          ]
+        }
+      ],
+      "fichaTitulo": "Pedido"
+    }
+  ],
+  "legacy": {
+    "nombre": {
+      "CABA": "Litisexpensas (CABA)",
+      "PBA": "Litisexpensas (PBA)"
+    },
+    "checklistBase": [],
+    "documentosBase": [],
+    "bloqueantesTipicos": [],
+    "proximaAccionSugerida": "Revisar la documentación del cliente"
+  }
+}

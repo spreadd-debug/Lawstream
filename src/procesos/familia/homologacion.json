@@ -1,0 +1,239 @@
+{
+  "$schema": "proceso-v1",
+  "id": "homologacion",
+  "acciones": [
+    "MAT-11",
+    "TRA-06"
+  ],
+  "version": 1,
+  "nombre": "Homologación de acuerdo",
+  "rama": "Familia",
+  "subtipo": "Homologación de acuerdo",
+  "via": "Voluntaria",
+  "jurisdicciones": [
+    "CABA",
+    "PBA"
+  ],
+  "plantillasLegacy": {
+    "CABA": "proc-homologacion-caba",
+    "PBA": "proc-homologacion-pba"
+  },
+  "etapaInicial": "Acuerdo",
+  "fechaSeguimientoSugeridaDays": 7,
+  "prioridadSugerida": "Media",
+  "descripcion": {
+    "CABA": "Homologación de acuerdo",
+    "PBA": "Homologación de acuerdo"
+  },
+  "notasOperativas": {},
+  "pistas": [
+    {
+      "codigo": "principal",
+      "nombre": "Homologación"
+    }
+  ],
+  "decisiones": [
+    {
+      "codigo": "H1",
+      "pregunta": "¿Qué resolvió el juez sobre el acuerdo?",
+      "variable": "hom_resultado",
+      "opciones": [
+        "Homologa",
+        "Homologa en parte",
+        "Observa"
+      ]
+    }
+  ],
+  "variables": [
+    {
+      "key": "jurisdiccion",
+      "tipo": "select",
+      "opciones": [
+        "CABA",
+        "PBA"
+      ],
+      "origen": "caso"
+    },
+    {
+      "key": "hijos_menores",
+      "tipo": "number",
+      "origen": "caso"
+    }
+  ],
+  "plazos": [],
+  "etapas": [
+    {
+      "codigo": "HOM1",
+      "nombre": "Acuerdo",
+      "pista": "principal",
+      "hito": "Acuerdo presentado",
+      "pasos": [
+        {
+          "codigo": "HOM.01",
+          "titulo": "Redactar el acuerdo sobre los puntos pendientes",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "escrito",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Art. 439 CCyC"
+        },
+        {
+          "codigo": "HOM.02",
+          "titulo": "Obtener la firma de las partes y los letrados",
+          "pista": "principal",
+          "quien": "cliente",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true
+        },
+        {
+          "codigo": "HOM.03",
+          "titulo": "Presentarlo pidiendo la homologación, con el acta de mediación o del consejero si salió de ahí",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Ley 26.589 (CABA); art. 835 CPCC PBA"
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Acuerdo firmado",
+          "origen": "abogado",
+          "requerido": true,
+          "categoria": "escrito"
+        },
+        {
+          "nombre": "Acta de mediación o del consejero",
+          "origen": "mediador",
+          "requerido": false
+        }
+      ]
+    },
+    {
+      "codigo": "HOM2",
+      "nombre": "Homologación",
+      "pista": "principal",
+      "hito": "Acuerdo homologado",
+      "pasos": [
+        {
+          "codigo": "HOM.04",
+          "titulo": "Seguir el dictamen del Ministerio Público si hay hijos",
+          "pista": "principal",
+          "quien": "ministerio_publico",
+          "tipo": "espera",
+          "prioridad": "crítico",
+          "bloquea": false,
+          "aplica_si": {
+            "gt": [
+              "hijos_menores",
+              0
+            ]
+          }
+        },
+        {
+          "codigo": "HOM.05",
+          "titulo": "Registrar la resolución: homologa, homologa en parte u observa",
+          "pista": "principal",
+          "quien": "juzgado",
+          "tipo": "decision",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Art. 440 CCyC: el juez puede exigir garantías",
+          "decision": "H1",
+          "completa_si": {
+            "key": "hom_resultado"
+          },
+          "satisface": [
+            {
+              "key": "hom_resultado",
+              "label": "Resultado"
+            }
+          ]
+        },
+        {
+          "codigo": "HOM.06",
+          "titulo": "Corregir y volver a presentar lo observado",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "hom_resultado",
+              [
+                "Homologa en parte",
+                "Observa"
+              ]
+            ]
+          }
+        },
+        {
+          "codigo": "HOM.07",
+          "titulo": "Inscribir lo que corresponda (inmuebles, automotores, vivienda)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "base": "Art. 444 CCyC para la vivienda"
+        },
+        {
+          "codigo": "HOM.08",
+          "titulo": "Si se incumple, ejecutar la resolución homologatoria",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "opcional",
+          "bloquea": false,
+          "subproceso": "TRA-07"
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Resolución homologatoria",
+          "origen": "juzgado",
+          "requerido": true,
+          "categoria": "resolucion"
+        }
+      ],
+      "ficha": [
+        {
+          "title": "Homologación",
+          "icon": "Scale",
+          "fields": [
+            {
+              "key": "hom_fecha",
+              "label": "Fecha de la resolución",
+              "type": "date"
+            },
+            {
+              "key": "hom_resultado",
+              "label": "Resultado",
+              "type": "select",
+              "options": [
+                "Homologa",
+                "Homologa en parte",
+                "Observa"
+              ]
+            }
+          ]
+        }
+      ],
+      "fichaTitulo": "Homologación"
+    }
+  ],
+  "legacy": {
+    "nombre": {
+      "CABA": "Homologación de acuerdo (CABA)",
+      "PBA": "Homologación de acuerdo (PBA)"
+    },
+    "checklistBase": [],
+    "documentosBase": [],
+    "bloqueantesTipicos": [],
+    "proximaAccionSugerida": "Revisar la documentación del cliente"
+  }
+}

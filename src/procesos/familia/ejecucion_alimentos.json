@@ -1,0 +1,292 @@
+{
+  "$schema": "proceso-v1",
+  "id": "ejecucion_alimentos",
+  "acciones": [
+    "ALI-17",
+    "ALI-18",
+    "ALI-19"
+  ],
+  "version": 1,
+  "nombre": "Ejecución de alimentos",
+  "rama": "Familia",
+  "subtipo": "Ejecución de alimentos",
+  "via": "Ejecutiva",
+  "jurisdicciones": [
+    "CABA",
+    "PBA"
+  ],
+  "plantillasLegacy": {
+    "CABA": "proc-ejecucion_alimentos-caba",
+    "PBA": "proc-ejecucion_alimentos-pba"
+  },
+  "etapaInicial": "Título y deuda",
+  "fechaSeguimientoSugeridaDays": 7,
+  "prioridadSugerida": "Media",
+  "descripcion": {
+    "CABA": "Ejecución de alimentos",
+    "PBA": "Ejecución de alimentos"
+  },
+  "notasOperativas": {},
+  "pistas": [
+    {
+      "codigo": "principal",
+      "nombre": "Ejecución de alimentos"
+    }
+  ],
+  "decisiones": [
+    {
+      "codigo": "E1",
+      "pregunta": "¿Qué se ejecuta?",
+      "variable": "eja_tipo",
+      "opciones": [
+        "Cuotas atrasadas",
+        "Inscripción en el registro de deudores",
+        "Convenio no homologado"
+      ]
+    }
+  ],
+  "variables": [
+    {
+      "key": "jurisdiccion",
+      "tipo": "select",
+      "opciones": [
+        "CABA",
+        "PBA"
+      ],
+      "origen": "caso"
+    }
+  ],
+  "plazos": [
+    {
+      "codigo": "EJA.INT",
+      "nombre": "Pago de cuotas atrasadas intimado (5 días)",
+      "desde": "eja_intimacion_fecha",
+      "cantidad": 5,
+      "unidad": "dias_habiles",
+      "tipo": "procesal",
+      "base": "Art. 645 CPCC PBA",
+      "aplica_si": {
+        "eq": [
+          "jurisdiccion",
+          "PBA"
+        ]
+      }
+    }
+  ],
+  "etapas": [
+    {
+      "codigo": "EJA1",
+      "nombre": "Título y deuda",
+      "pista": "principal",
+      "hito": "Deuda liquidada",
+      "pasos": [
+        {
+          "codigo": "EJA.01",
+          "titulo": "Definir qué se ejecuta: cuotas atrasadas, inscripción en el registro de deudores o un convenio no homologado",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "decision",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "decision": "E1",
+          "completa_si": {
+            "key": "eja_tipo"
+          },
+          "satisface": [
+            {
+              "key": "eja_tipo",
+              "label": "Qué se ejecuta"
+            }
+          ]
+        },
+        {
+          "codigo": "EJA.02",
+          "titulo": "Verificar que el convenio tenga firma certificada o principio de ejecución (si no está homologado)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "eja_tipo",
+              "Convenio no homologado"
+            ]
+          },
+          "base": "Arts. 521 inc. 7 y 524 CPCC PBA (Ley 15.513) ⚑ en CABA"
+        },
+        {
+          "codigo": "EJA.03",
+          "titulo": "Practicar la liquidación de lo adeudado con intereses (tasa más alta del BCRA)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "escrito",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Art. 552 CCyC"
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Sentencia, acuerdo homologado o convenio",
+          "origen": "cliente",
+          "requerido": true
+        },
+        {
+          "nombre": "Detalle de cuotas impagas",
+          "origen": "cliente",
+          "requerido": true
+        }
+      ],
+      "ficha": [
+        {
+          "title": "Ejecución",
+          "icon": "FileText",
+          "fields": [
+            {
+              "key": "eja_tipo",
+              "label": "Qué se ejecuta",
+              "type": "select",
+              "options": [
+                "Cuotas atrasadas",
+                "Inscripción en el registro de deudores",
+                "Convenio no homologado"
+              ]
+            },
+            {
+              "key": "eja_intimacion_fecha",
+              "label": "Fecha de la intimación de pago",
+              "type": "date"
+            },
+            {
+              "key": "eja_deuda",
+              "label": "Deuda liquidada",
+              "type": "money"
+            }
+          ]
+        }
+      ],
+      "fichaTitulo": "Título y deuda"
+    },
+    {
+      "codigo": "EJA2",
+      "nombre": "Cobro",
+      "pista": "principal",
+      "hito": "Deuda cobrada",
+      "pasos": [
+        {
+          "codigo": "EJA.04",
+          "titulo": "Intimar el pago: si no paga en 5 días, embargo y venta sin más trámite",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Art. 645 CPCC PBA; art. 648 CPCCN ⚑",
+          "completa_si": {
+            "key": "eja_intimacion_fecha"
+          },
+          "satisface": [
+            {
+              "key": "eja_intimacion_fecha",
+              "label": "Fecha de la intimación de pago"
+            }
+          ]
+        },
+        {
+          "codigo": "EJA.05",
+          "titulo": "Pedir embargo de sueldo, cuentas o bienes y retención directa",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false
+        },
+        {
+          "codigo": "EJA.06",
+          "titulo": "Pedir la inscripción en el registro de deudores alimentarios morosos",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "aplica_si": {
+            "any": [
+              {
+                "eq": [
+                  "eja_tipo",
+                  "Inscripción en el registro de deudores"
+                ]
+              },
+              {
+                "eq": [
+                  "eja_tipo",
+                  "Cuotas atrasadas"
+                ]
+              }
+            ]
+          },
+          "base": "PBA: Ley 13.074; CABA: Ley 269"
+        },
+        {
+          "codigo": "EJA.07",
+          "titulo": "Pedir otras medidas razonables: astreintes, restricciones, comunicación a organismos",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "opcional",
+          "bloquea": false,
+          "base": "Arts. 553 y 670 CCyC; art. 645 CPCC PBA"
+        },
+        {
+          "codigo": "EJA.08",
+          "titulo": "Registrar el cobro o el plan de pagos",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "completa_si": {
+            "key": "eja_estado"
+          },
+          "satisface": [
+            {
+              "key": "eja_estado",
+              "label": "Estado"
+            }
+          ]
+        }
+      ],
+      "documentos": [],
+      "ficha": [
+        {
+          "title": "Estado",
+          "icon": "FileText",
+          "fields": [
+            {
+              "key": "eja_estado",
+              "label": "Estado",
+              "type": "select",
+              "options": [
+                "Cobrado",
+                "Plan de pagos",
+                "En ejecución"
+              ]
+            }
+          ]
+        }
+      ],
+      "fichaTitulo": "Cobro"
+    }
+  ],
+  "legacy": {
+    "nombre": {
+      "CABA": "Ejecución de alimentos (CABA)",
+      "PBA": "Ejecución de alimentos (PBA)"
+    },
+    "checklistBase": [],
+    "documentosBase": [],
+    "bloqueantesTipicos": [],
+    "proximaAccionSugerida": "Revisar la documentación del cliente"
+  }
+}

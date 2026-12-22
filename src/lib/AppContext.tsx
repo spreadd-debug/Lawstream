@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { Matter, Client, Consultation, LegalDocument, Task, TimelineEvent, UserProfile, Communication, Expediente, MatterMilestone, EventoExpediente, Plazo, Jurisdiccion, TipoProceso, TipoEvento, HiloPrueba, Perito, CompensacionEconomica, CuotaCompensacion, FrecuenciaCuota, LetradoParte, HonorarioRegulado, MatterKind, IncidenteTipo, INCIDENTE_TIPO_LABELS, AspectoApelado, ASPECTO_APELADO_LABELS, Cedula, CedulaIntento, HijoCaso, Reconvencion, Bien, BienValuacion, SociedadInterpuesta, CausaRelacionada, Cautelar, Veedor, CuotaAlimentaria, CuotaConceptoEspecie, Controversia } from '../types';
+import { Matter, Client, Consultation, LegalDocument, Task, TimelineEvent, UserProfile, Communication, Expediente, MatterMilestone, EventoExpediente, Plazo, Jurisdiccion, TipoProceso, TipoEvento, HiloPrueba, Perito, CompensacionEconomica, CuotaCompensacion, FrecuenciaCuota, LetradoParte, HonorarioRegulado, MatterKind, IncidenteTipo, INCIDENTE_TIPO_LABELS, AspectoApelado, ASPECTO_APELADO_LABELS, Cedula, CedulaIntento, HijoCaso, Reconvencion, Bien, BienValuacion, SociedadInterpuesta, CausaRelacionada, Cautelar, Veedor, CuotaAlimentaria, CuotaConceptoEspecie, Controversia, MatterTemplate } from '../types';
 import { GlobalFilters, defaultFilters } from '../components/FiltersContent';
 import { useAuth } from './auth';
 import * as db from './db';
@@ -7,7 +7,8 @@ import { logAudit } from './db';
 import { generateConsultationTasks, generateExpedienteTasks } from './taskEngine';
 import { findTemplate, MATTER_TEMPLATES } from '../data/templates';
 import { instantiateFlow, regenerarTareasFaltantes, computeMatterHealth } from './flowEngine';
-import { calcularVencimiento, resetFeriadosCache, getPlazosSugeridosPara, diasHabilesEntre } from './plazos';
+import { calcularVencimiento, resetFeriadosCache, getPlazosSugeridosPara, diasHabilesEntre, resolveJurisdiccion } from './plazos';
+import { procesoPorId, plazosDisparados } from '../procesos';
 import { format, parseISO, addMonths } from 'date-fns';
 
 /** Normaliza el valor de jurisdicción que viene del wizard ('CABA'|'PBA'|'Nacional'
@@ -97,6 +98,7 @@ interface AppContextType {
     nextActionDate?: string;
     aspectosApelados?: string[];
     apeladoPor?: 'cliente' | 'contraparte';
+    flowTemplateId?: string;
   }) => Promise<Matter>;
   // Mutación de tipo de divorcio (GAP R6) — actualiza caseData,
   // cancela tareas pendientes de la rama vieja, crea tareas faltantes
@@ -631,7 +633,147 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       audit('editar_asunto', 'matter', matterId, matter?.title, changes as Record<string, unknown>);
     } catch (err) {
       console.error('Error actualizando asunto:', err);
+      return;
     }
+    if (matter && changes.caseData) {
+      await sincronizarTareasDelProceso(matter, changes.caseData);
+      await crearPlazosDelProceso(matter, changes.caseData);
+    }
+  };
+
+  // Procesos como datos: cuando cambia un dato del caso que decide qué pasos
+  // aplican (p. ej. "hubo acuerdo en la mediación"), se cancelan las tareas
+  // pendientes que ya no aplican y se crean las que ahora sí. Las completadas
+  // no se tocan. Solo para plantillas que salen de un proceso.
+  const sincronizarTareasDelProceso = async (matter: Matter, nuevoCaseData: Record<string, string>) => {
+    const template = matter.flowTemplateId ? MATTER_TEMPLATES.find(t => t.id === matter.flowTemplateId) : undefined;
+    if (!template?.procesoId) return;
+    const actualizado: Matter = { ...matter, caseData: nuevoCaseData };
+    const { aCancelar, aCrear, aAutoCompletar } = regenerarTareasFaltantes(actualizado, template, tasks);
+    if (aCancelar.length + aCrear.length + aAutoCompletar.length === 0) return;
+    const ahora = new Date().toISOString();
+    const motivo = 'Ya no aplica por un dato del caso';
+    for (const t of aCancelar) {
+      try { await db.updateTask(t.id, { status: 'Cancelada', canceladaMotivo: motivo, canceladaAt: ahora }); }
+      catch (err) { console.error('Error cancelando tarea del proceso:', err); }
+    }
+    for (const t of aAutoCompletar) {
+      try { await db.updateTask(t.id, { status: 'Completada', completedAt: ahora, completedBy: 'Sistema' }); }
+      catch (err) { console.error('Error completando tarea del proceso:', err); }
+    }
+    const creadas: Task[] = [];
+    for (const n of aCrear) {
+      try { creadas.push(await db.createTask(n)); }
+      catch (err) { console.error('Error creando tarea del proceso:', err); }
+    }
+    const canc = new Set(aCancelar.map(t => t.id));
+    const comp = new Set(aAutoCompletar.map(t => t.id));
+    setTasks(prev => [
+      ...prev.map(t => canc.has(t.id) ? { ...t, status: 'Cancelada' as const, canceladaMotivo: motivo, canceladaAt: ahora }
+        : comp.has(t.id) ? { ...t, status: 'Completada' as const, completedAt: ahora, completedBy: 'Sistema' } : t),
+      ...creadas,
+    ]);
+    audit('editar_tarea', 'matter', matter.id, matter.title, { motivo: 'sincronizar_proceso', canceladas: aCancelar.length, creadas: creadas.length, completadas: aAutoCompletar.length });
+  };
+
+  // Procesos como datos: cuando se carga una fecha del caso de la que nace un
+  // plazo (p. ej. la fecha de la sentencia de divorcio → caducidad de la
+  // compensación económica, art. 442), el plazo se crea solo. No duplica:
+  // si el caso ya tiene un plazo con ese nombre, no hace nada.
+  const crearPlazosDelProceso = async (matter: Matter, nuevoCaseData: Record<string, string>) => {
+    const template = matter.flowTemplateId ? MATTER_TEMPLATES.find(t => t.id === matter.flowTemplateId) : undefined;
+    const def = procesoPorId(template?.procesoId);
+    if (!def) return;
+    const tipos = new Set(plazos.filter(p => p.matterId === matter.id && p.estado !== 'cancelado').map(p => p.tipo));
+    const j = { jurisdiccion: template!.jurisdiccion };
+    const nuevos = plazosDisparados(def, { ...(matter.caseData ?? {}), ...j }, { ...nuevoCaseData, ...j }, tipos);
+    if (nuevos.length === 0) return;
+    let jurisdiccion: Jurisdiccion;
+    try {
+      jurisdiccion = resolveJurisdiccion({ ...matter, caseData: nuevoCaseData });
+    } catch (err) {
+      console.error('No se creó el plazo del proceso: el caso no tiene jurisdicción', err);
+      return;
+    }
+    for (const n of nuevos) {
+      try {
+        const vence = n.fechaVencimiento ?? format(
+          await calcularVencimiento({ fechaInicio: parseISO(n.fechaInicio), dias: n.dias, diasHabiles: n.diasHabiles, jurisdiccion }),
+          'yyyy-MM-dd',
+        );
+        await handleCreatePlazo({
+          matterId: matter.id,
+          tipo: n.tipo,
+          descripcion: n.descripcion,
+          fechaInicio: n.fechaInicio,
+          dias: n.dias,
+          diasHabiles: n.diasHabiles,
+          jurisdiccion,
+          fechaVencimiento: vence,
+          estado: 'activo',
+          tipoPlazo: 'individual',
+        });
+      } catch (err) {
+        console.error('Error creando plazo del proceso:', n.tipo, err);
+      }
+    }
+  };
+
+  // Crea las tareas, documentos e hitos del flujo de un caso a partir de su
+  // plantilla. Lo usan el alta de casos y los procesos vinculados.
+  const persistirFlujo = async (savedMatter: Matter, template: MatterTemplate, responsible: string) => {
+      const flow = instantiateFlow(
+        savedMatter.id,
+        savedMatter.title,
+        savedMatter.client,
+        savedMatter.responsible,
+        template,
+        savedMatter.caseData,
+      );
+
+      // Persist tasks
+      for (const task of flow.tasks) {
+        try {
+          const saved = await db.createTask(task);
+          setTasks(prev => [...prev, saved]);
+        } catch (err) {
+          console.error('Error creando tarea de flujo:', err);
+        }
+      }
+
+      // Persist documents
+      for (const doc of flow.documents) {
+        try {
+          const saved = await db.createDocument(doc);
+          setDocuments(prev => [...prev, saved]);
+        } catch (err) {
+          console.error('Error creando documento de flujo:', err);
+        }
+      }
+
+      // Persist milestones
+      for (const ms of flow.milestones) {
+        try {
+          const saved = await db.createMilestone(ms);
+          setMilestones(prev => [...prev, saved]);
+        } catch (err) {
+          console.error('Error creando hito de flujo:', err);
+        }
+      }
+
+      // Timeline event for flow activation
+      try {
+        await db.createTimelineEvent({
+          matterId: savedMatter.id,
+          type: 'creation',
+          title: `Flujo activado: ${template.name}`,
+          description: `Template "${template.id}" con ${flow.tasks.length} tareas, ${flow.documents.length} documentos y ${flow.milestones.length} hitos`,
+          user: responsible,
+          date: new Date().toISOString(),
+        });
+      } catch (err) {
+        console.error('Error registrando evento de flujo:', err);
+      }
   };
 
   const handleCreateMatter = async (data: any): Promise<Matter> => {
@@ -722,60 +864,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
 
     // Instantiate flow: create tasks, documents & milestones from template
-    if (template) {
-      const flow = instantiateFlow(
-        savedMatter.id,
-        savedMatter.title,
-        savedMatter.client,
-        savedMatter.responsible,
-        template,
-        savedMatter.caseData,
-      );
-
-      // Persist tasks
-      for (const task of flow.tasks) {
-        try {
-          const saved = await db.createTask(task);
-          setTasks(prev => [...prev, saved]);
-        } catch (err) {
-          console.error('Error creando tarea de flujo:', err);
-        }
-      }
-
-      // Persist documents
-      for (const doc of flow.documents) {
-        try {
-          const saved = await db.createDocument(doc);
-          setDocuments(prev => [...prev, saved]);
-        } catch (err) {
-          console.error('Error creando documento de flujo:', err);
-        }
-      }
-
-      // Persist milestones
-      for (const ms of flow.milestones) {
-        try {
-          const saved = await db.createMilestone(ms);
-          setMilestones(prev => [...prev, saved]);
-        } catch (err) {
-          console.error('Error creando hito de flujo:', err);
-        }
-      }
-
-      // Timeline event for flow activation
-      try {
-        await db.createTimelineEvent({
-          matterId: savedMatter.id,
-          type: 'creation',
-          title: `Flujo activado: ${template.name}`,
-          description: `Template "${template.id}" con ${flow.tasks.length} tareas, ${flow.documents.length} documentos y ${flow.milestones.length} hitos`,
-          user: data.responsible,
-          date: new Date().toISOString(),
-        });
-      } catch (err) {
-        console.error('Error registrando evento de flujo:', err);
-      }
-    }
+    if (template) await persistirFlujo(savedMatter, template, data.responsible);
 
     return savedMatter;
   };
@@ -794,6 +883,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       nextActionDate?: string;
       aspectosApelados?: string[];
       apeladoPor?: 'cliente' | 'contraparte';
+      flowTemplateId?: string;
     },
   ): Promise<Matter> => {
     const parent = matters.find(m => m.id === parentId);
@@ -803,6 +893,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     // → Autos → Sentencia → Devolución). Mismo template para cualquier rama.
     const apelacionTemplateId = data.kind === 'apelacion' ? 'cam-apelacion-civil' : undefined;
     const apelacionEtapaInicial = data.kind === 'apelacion' ? 'Agravios' : undefined;
+    const procesoTemplate = data.kind === 'incidente' && data.flowTemplateId
+      ? MATTER_TEMPLATES.find(t => t.id === data.flowTemplateId)
+      : undefined;
 
     // Hereda metadatos del padre (cliente, tipo, jurisdicción, responsable, expediente).
     const newMatter: Omit<Matter, 'id'> = {
@@ -823,13 +916,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       tipoProceso:    parent.tipoProceso,
       kind:           data.kind,
       parentMatterId: parentId,
-      incidenteTipo:  data.kind === 'incidente' ? (data.incidenteTipo as IncidenteTipo | undefined) : undefined,
+      incidenteTipo:  data.kind === 'incidente' ? ((data.incidenteTipo ?? (procesoTemplate ? 'otro' : undefined)) as IncidenteTipo | undefined) : undefined,
       aspectosApelados: data.kind === 'apelacion' && data.aspectosApelados && data.aspectosApelados.length > 0
         ? (data.aspectosApelados as AspectoApelado[])
         : undefined,
       apeladoPor:     data.kind === 'apelacion' ? data.apeladoPor : undefined,
-      flowTemplateId: apelacionTemplateId,
-      currentStage:   apelacionEtapaInicial,
+      flowTemplateId: apelacionTemplateId ?? procesoTemplate?.id,
+      currentStage:   apelacionEtapaInicial ?? procesoTemplate?.etapaInicial,
+      // Un proceso vinculado (compensación, liquidación…) hereda los datos
+      // del caso padre: fechas, régimen, jurisdicción, partes.
+      ...(procesoTemplate && parent.caseData ? { caseData: { ...parent.caseData } } : {}),
     };
 
     const optimistic: Matter = { ...newMatter, id: crypto.randomUUID() };
@@ -852,6 +948,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       console.error('Error creando sub-proceso:', err);
       throw err;
     }
+
+    if (procesoTemplate) await persistirFlujo(savedMatter, procesoTemplate, parent.responsible);
 
     // Registrar evento en el TIMELINE DEL PADRE para que quede trazable.
     try {

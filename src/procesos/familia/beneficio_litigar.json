@@ -1,0 +1,163 @@
+{
+  "$schema": "proceso-v1",
+  "id": "beneficio_litigar",
+  "acciones": [
+    "TRA-08"
+  ],
+  "version": 1,
+  "nombre": "Beneficio de litigar sin gastos",
+  "rama": "Familia",
+  "subtipo": "Beneficio de litigar sin gastos",
+  "via": "Incidental",
+  "jurisdicciones": [
+    "CABA",
+    "PBA"
+  ],
+  "plantillasLegacy": {
+    "CABA": "proc-beneficio_litigar-caba",
+    "PBA": "proc-beneficio_litigar-pba"
+  },
+  "etapaInicial": "Pedido",
+  "fechaSeguimientoSugeridaDays": 7,
+  "prioridadSugerida": "Media",
+  "descripcion": {
+    "CABA": "Beneficio de litigar sin gastos",
+    "PBA": "Beneficio de litigar sin gastos"
+  },
+  "notasOperativas": {},
+  "pistas": [
+    {
+      "codigo": "principal",
+      "nombre": "Beneficio de litigar sin gastos"
+    }
+  ],
+  "decisiones": [],
+  "variables": [
+    {
+      "key": "jurisdiccion",
+      "tipo": "select",
+      "opciones": [
+        "CABA",
+        "PBA"
+      ],
+      "origen": "caso"
+    }
+  ],
+  "plazos": [],
+  "etapas": [
+    {
+      "codigo": "BL1",
+      "nombre": "Pedido",
+      "pista": "principal",
+      "hito": "Beneficio pedido",
+      "pasos": [
+        {
+          "codigo": "BL.01",
+          "titulo": "Reunir la prueba de la falta de recursos: ingresos, bienes, gastos, testigos",
+          "pista": "principal",
+          "quien": "cliente",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Arts. 78 a 86 CPCCN y CPCC PBA"
+        },
+        {
+          "codigo": "BL.02",
+          "titulo": "Presentar el pedido con dos o tres testigos y la prueba",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "escrito",
+          "prioridad": "crítico",
+          "bloquea": true
+        },
+        {
+          "codigo": "BL.03",
+          "titulo": "Dar vista a la contraria y al organismo fiscal",
+          "pista": "principal",
+          "quien": "juzgado",
+          "tipo": "espera",
+          "prioridad": "crítico",
+          "bloquea": true
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Constancias de ingresos y gastos",
+          "origen": "cliente",
+          "requerido": true
+        }
+      ]
+    },
+    {
+      "codigo": "BL2",
+      "nombre": "Resolución",
+      "pista": "principal",
+      "hito": "Beneficio resuelto",
+      "pasos": [
+        {
+          "codigo": "BL.04",
+          "titulo": "Producir la prueba testimonial e informativa",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true
+        },
+        {
+          "codigo": "BL.05",
+          "titulo": "Registrar la resolución: concede, concede en parte o rechaza",
+          "pista": "principal",
+          "quien": "juzgado",
+          "tipo": "decision",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "completa_si": {
+            "key": "bl_resultado"
+          },
+          "satisface": [
+            {
+              "key": "bl_resultado",
+              "label": "Resultado"
+            }
+          ]
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Resolución del beneficio",
+          "origen": "juzgado",
+          "requerido": true
+        }
+      ],
+      "ficha": [
+        {
+          "title": "Beneficio",
+          "icon": "FileText",
+          "fields": [
+            {
+              "key": "bl_resultado",
+              "label": "Resultado",
+              "type": "select",
+              "options": [
+                "Concede",
+                "Concede en parte",
+                "Rechaza"
+              ]
+            }
+          ]
+        }
+      ],
+      "fichaTitulo": "Resolución"
+    }
+  ],
+  "legacy": {
+    "nombre": {
+      "CABA": "Beneficio de litigar sin gastos (CABA)",
+      "PBA": "Beneficio de litigar sin gastos (PBA)"
+    },
+    "checklistBase": [],
+    "documentosBase": [],
+    "bloqueantesTipicos": [],
+    "proximaAccionSugerida": "Revisar la documentación del cliente"
+  }
+}

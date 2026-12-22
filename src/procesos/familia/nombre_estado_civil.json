@@ -1,0 +1,388 @@
+{
+  "$schema": "proceso-v1",
+  "id": "nombre_estado_civil",
+  "acciones": [
+    "NOM-01",
+    "NOM-02",
+    "NOM-03",
+    "NOM-04",
+    "NOM-05",
+    "NOM-06",
+    "NOM-07"
+  ],
+  "version": 1,
+  "nombre": "Nombre y estado civil",
+  "rama": "Familia",
+  "subtipo": "Nombre y estado civil",
+  "via": "Voluntaria",
+  "jurisdicciones": [
+    "CABA",
+    "PBA"
+  ],
+  "plantillasLegacy": {
+    "CABA": "proc-nombre_estado_civil-caba",
+    "PBA": "proc-nombre_estado_civil-pba"
+  },
+  "etapaInicial": "Pedido",
+  "fechaSeguimientoSugeridaDays": 7,
+  "prioridadSugerida": "Media",
+  "descripcion": {
+    "CABA": "Nombre y estado civil",
+    "PBA": "Nombre y estado civil"
+  },
+  "notasOperativas": {},
+  "pistas": [
+    {
+      "codigo": "principal",
+      "nombre": "Nombre y estado civil"
+    }
+  ],
+  "decisiones": [
+    {
+      "codigo": "N1",
+      "pregunta": "¿Qué se pide sobre el nombre o el estado civil?",
+      "variable": "nom_tipo",
+      "opciones": [
+        "Cambio de prenombre o apellido (NOM-01)",
+        "Protección del nombre (NOM-02)",
+        "Rectificación de partidas (NOM-03)",
+        "Inscripción tardía de nacimiento (NOM-04)",
+        "Identidad de género de NNyA sin acuerdo (NOM-05)",
+        "Destino del cuerpo tras la muerte (NOM-06)",
+        "Acta de exposición (NOM-07)"
+      ]
+    }
+  ],
+  "variables": [
+    {
+      "key": "jurisdiccion",
+      "tipo": "select",
+      "opciones": [
+        "CABA",
+        "PBA"
+      ],
+      "origen": "caso"
+    }
+  ],
+  "plazos": [
+    {
+      "codigo": "NOM.OPOS",
+      "nombre": "Plazo para oponerse al cambio de nombre (15 días hábiles)",
+      "desde": "nom_ultimo_edicto",
+      "cantidad": 15,
+      "unidad": "dias_habiles",
+      "tipo": "procesal",
+      "base": "Art. 70 CCyC",
+      "aplica_si": {
+        "in": [
+          "nom_tipo",
+          [
+            "Cambio de prenombre o apellido (NOM-01)"
+          ]
+        ]
+      }
+    }
+  ],
+  "etapas": [
+    {
+      "codigo": "NOM1",
+      "nombre": "Pedido",
+      "pista": "principal",
+      "hito": "Pedido presentado",
+      "pasos": [
+        {
+          "codigo": "NOM.01",
+          "titulo": "Definir qué se pide",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "decision",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "decision": "N1",
+          "completa_si": {
+            "key": "nom_tipo"
+          },
+          "satisface": [
+            {
+              "key": "nom_tipo",
+              "label": "Qué se pide"
+            }
+          ]
+        },
+        {
+          "codigo": "NOM.02",
+          "titulo": "Acreditar los justos motivos (sufrimiento, identidad, uso prolongado)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "nom_tipo",
+              [
+                "Cambio de prenombre o apellido (NOM-01)"
+              ]
+            ]
+          },
+          "base": "Art. 69 CCyC"
+        },
+        {
+          "codigo": "NOM.03",
+          "titulo": "Publicar edictos una vez por mes durante 2 meses; se puede oponer dentro de los 15 días hábiles de la última",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "nom_tipo",
+              [
+                "Cambio de prenombre o apellido (NOM-01)"
+              ]
+            ]
+          },
+          "base": "Art. 70 CCyC",
+          "completa_si": {
+            "key": "nom_ultimo_edicto"
+          },
+          "satisface": [
+            {
+              "key": "nom_ultimo_edicto",
+              "label": "Fecha del último edicto"
+            }
+          ]
+        },
+        {
+          "codigo": "NOM.04",
+          "titulo": "Acreditar el uso o la impugnación indebida del nombre",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "nom_tipo",
+              [
+                "Protección del nombre (NOM-02)"
+              ]
+            ]
+          },
+          "base": "Art. 71 CCyC"
+        },
+        {
+          "codigo": "NOM.05",
+          "titulo": "Acompañar la partida con el error y la prueba del dato correcto",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "nom_tipo",
+              [
+                "Rectificación de partidas (NOM-03)"
+              ]
+            ]
+          },
+          "base": "Ley 26.413 arts. 84 y 85"
+        },
+        {
+          "codigo": "NOM.06",
+          "titulo": "Acreditar el nacimiento con certificado médico o prueba supletoria",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "nom_tipo",
+              [
+                "Inscripción tardía de nacimiento (NOM-04)"
+              ]
+            ]
+          },
+          "base": "Ley 26.413 art. 29"
+        },
+        {
+          "codigo": "NOM.07",
+          "titulo": "Garantizar la voluntad del niño y su abogado; pedir que el juez supla el consentimiento faltante",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "nom_tipo",
+              [
+                "Identidad de género de NNyA sin acuerdo (NOM-05)"
+              ]
+            ]
+          },
+          "base": "Ley 26.743 art. 5"
+        },
+        {
+          "codigo": "NOM.08",
+          "titulo": "Plantear el conflicto sobre el destino del cuerpo (trámite urgente)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "nom_tipo",
+              [
+                "Destino del cuerpo tras la muerte (NOM-06)"
+              ]
+            ]
+          },
+          "base": "Art. 827 inc. q CPCC PBA; art. 61 CCyC"
+        },
+        {
+          "codigo": "NOM.09",
+          "titulo": "Relatar los hechos para el acta de exposición",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "nom_tipo",
+              [
+                "Acta de exposición (NOM-07)"
+              ]
+            ]
+          },
+          "base": "⚑ práctica de cada juzgado"
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Partidas",
+          "origen": "cliente",
+          "requerido": true
+        }
+      ],
+      "ficha": [
+        {
+          "title": "Pedido",
+          "icon": "FileText",
+          "fields": [
+            {
+              "key": "nom_tipo",
+              "label": "Qué se pide",
+              "type": "select",
+              "options": [
+                "Cambio de prenombre o apellido (NOM-01)",
+                "Protección del nombre (NOM-02)",
+                "Rectificación de partidas (NOM-03)",
+                "Inscripción tardía de nacimiento (NOM-04)",
+                "Identidad de género de NNyA sin acuerdo (NOM-05)",
+                "Destino del cuerpo tras la muerte (NOM-06)",
+                "Acta de exposición (NOM-07)"
+              ]
+            },
+            {
+              "key": "nom_ultimo_edicto",
+              "label": "Fecha del último edicto",
+              "type": "date"
+            }
+          ]
+        }
+      ],
+      "fichaTitulo": "Pedido"
+    },
+    {
+      "codigo": "NOM2",
+      "nombre": "Resolución",
+      "pista": "principal",
+      "hito": "Inscripto",
+      "pasos": [
+        {
+          "codigo": "NOM.10",
+          "titulo": "Seguir el dictamen del Ministerio Público",
+          "pista": "principal",
+          "quien": "ministerio_publico",
+          "tipo": "espera",
+          "prioridad": "crítico",
+          "bloquea": false,
+          "ayuda": "PBA: Asesoría de Incapaces o Fiscalía. CABA: Defensoría de Menores e Incapaces o Fiscalía (art. 103 CCyC)."
+        },
+        {
+          "codigo": "NOM.11",
+          "titulo": "Registrar la resolución",
+          "pista": "principal",
+          "quien": "juzgado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "completa_si": {
+            "key": "nom_resolucion"
+          },
+          "satisface": [
+            {
+              "key": "nom_resolucion",
+              "label": "Resolución"
+            }
+          ]
+        },
+        {
+          "codigo": "NOM.12",
+          "titulo": "Oficiar al Registro Civil para inscribir el cambio o la rectificación",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "nom_tipo",
+              [
+                "Cambio de prenombre o apellido (NOM-01)",
+                "Rectificación de partidas (NOM-03)",
+                "Inscripción tardía de nacimiento (NOM-04)",
+                "Identidad de género de NNyA sin acuerdo (NOM-05)"
+              ]
+            ]
+          }
+        }
+      ],
+      "documentos": [],
+      "ficha": [
+        {
+          "title": "Resolución",
+          "icon": "FileText",
+          "fields": [
+            {
+              "key": "nom_resolucion",
+              "label": "Resolución",
+              "type": "select",
+              "options": [
+                "Hace lugar",
+                "Rechaza"
+              ]
+            }
+          ]
+        }
+      ],
+      "fichaTitulo": "Resolución"
+    }
+  ],
+  "legacy": {
+    "nombre": {
+      "CABA": "Nombre y estado civil (CABA)",
+      "PBA": "Nombre y estado civil (PBA)"
+    },
+    "checklistBase": [],
+    "documentosBase": [],
+    "bloqueantesTipicos": [],
+    "proximaAccionSugerida": "Revisar la documentación del cliente"
+  }
+}

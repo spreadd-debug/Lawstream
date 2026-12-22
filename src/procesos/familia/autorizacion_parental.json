@@ -1,0 +1,315 @@
+{
+  "$schema": "proceso-v1",
+  "id": "autorizacion_parental",
+  "acciones": [
+    "RP-04",
+    "RP-05",
+    "RP-16"
+  ],
+  "version": 1,
+  "nombre": "Autorizaciones y desacuerdos parentales",
+  "rama": "Familia",
+  "subtipo": "Autorización parental",
+  "via": "Sumarísima",
+  "jurisdicciones": [
+    "CABA",
+    "PBA"
+  ],
+  "plantillasLegacy": {
+    "CABA": "proc-autorizacion_parental-caba",
+    "PBA": "proc-autorizacion_parental-pba"
+  },
+  "etapaInicial": "Pedido",
+  "fechaSeguimientoSugeridaDays": 7,
+  "prioridadSugerida": "Media",
+  "descripcion": {
+    "CABA": "Autorizaciones y desacuerdos parentales",
+    "PBA": "Autorizaciones y desacuerdos parentales"
+  },
+  "notasOperativas": {},
+  "pistas": [
+    {
+      "codigo": "principal",
+      "nombre": "Autorizaciones y desacuerdos parentales"
+    }
+  ],
+  "decisiones": [
+    {
+      "codigo": "AU1",
+      "pregunta": "¿Qué se pide?",
+      "variable": "aut_tipo",
+      "opciones": [
+        "Desacuerdo entre progenitores",
+        "Autorización para viajar al exterior",
+        "Otra autorización supletoria (art. 645)",
+        "Acto médico en conflicto"
+      ]
+    }
+  ],
+  "variables": [
+    {
+      "key": "jurisdiccion",
+      "tipo": "select",
+      "opciones": [
+        "CABA",
+        "PBA"
+      ],
+      "origen": "caso"
+    }
+  ],
+  "plazos": [],
+  "etapas": [
+    {
+      "codigo": "AUT1",
+      "nombre": "Pedido",
+      "pista": "principal",
+      "hito": "Pedido presentado",
+      "pasos": [
+        {
+          "codigo": "AUT.01",
+          "titulo": "Definir qué se pide",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "decision",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "decision": "AU1",
+          "completa_si": {
+            "key": "aut_tipo"
+          },
+          "satisface": [
+            {
+              "key": "aut_tipo",
+              "label": "Qué se pide"
+            }
+          ]
+        },
+        {
+          "codigo": "AUT.02",
+          "titulo": "Acreditar la negativa o la imposibilidad del otro progenitor",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "ne": [
+              "aut_tipo",
+              "Desacuerdo entre progenitores"
+            ]
+          }
+        },
+        {
+          "codigo": "AUT.03",
+          "titulo": "Detallar el viaje: destino, fechas, con quién, regreso garantizado",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "aut_tipo",
+              "Autorización para viajar al exterior"
+            ]
+          },
+          "base": "Art. 645 inc. c CCyC"
+        },
+        {
+          "codigo": "AUT.04",
+          "titulo": "Acompañar la indicación médica y la urgencia",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "aut_tipo",
+              "Acto médico en conflicto"
+            ]
+          },
+          "base": "Art. 26 CCyC; Ley 26.529"
+        },
+        {
+          "codigo": "AUT.05",
+          "titulo": "Plantear el desacuerdo para que el juez decida o reparta funciones (hasta 2 años)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "aut_tipo",
+              "Desacuerdo entre progenitores"
+            ]
+          },
+          "base": "Art. 642 CCyC"
+        },
+        {
+          "codigo": "AUT.06",
+          "titulo": "Presentar con pedido de trámite urgente si corresponde",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "escrito",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "ayuda": "Viajes y actos médicos suelen tramitarse sin etapa previa por urgencia (art. 828 CPCC PBA)."
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Constancia de la negativa",
+          "origen": "cliente",
+          "requerido": false
+        },
+        {
+          "nombre": "Pasajes o itinerario",
+          "origen": "cliente",
+          "requerido": false,
+          "aplica_si": {
+            "eq": [
+              "aut_tipo",
+              "Autorización para viajar al exterior"
+            ]
+          }
+        },
+        {
+          "nombre": "Indicación médica",
+          "origen": "cliente",
+          "requerido": false,
+          "aplica_si": {
+            "eq": [
+              "aut_tipo",
+              "Acto médico en conflicto"
+            ]
+          }
+        }
+      ],
+      "ficha": [
+        {
+          "title": "Autorización",
+          "icon": "FileText",
+          "fields": [
+            {
+              "key": "aut_tipo",
+              "label": "Qué se pide",
+              "type": "select",
+              "options": [
+                "Desacuerdo entre progenitores",
+                "Autorización para viajar al exterior",
+                "Otra autorización supletoria (art. 645)",
+                "Acto médico en conflicto"
+              ]
+            },
+            {
+              "key": "aut_fecha_viaje",
+              "label": "Fecha del viaje o del acto",
+              "type": "date"
+            },
+            {
+              "key": "aut_resolucion",
+              "label": "Resolución",
+              "type": "select",
+              "options": [
+                "Autoriza",
+                "Autoriza con condiciones",
+                "Rechaza"
+              ]
+            }
+          ]
+        }
+      ],
+      "fichaTitulo": "Pedido"
+    },
+    {
+      "incluir": "paso_previo",
+      "prefijo": "AUT",
+      "pista": "principal",
+      "aplica_si": {
+        "not": {
+          "in": [
+            "aut_tipo",
+            [
+              "Autorización para viajar al exterior",
+              "Acto médico en conflicto"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "codigo": "AUT3",
+      "nombre": "Resolución",
+      "pista": "principal",
+      "hito": "Resuelto",
+      "pasos": [
+        {
+          "codigo": "AUT.NNA1",
+          "titulo": "Garantizar la escucha del niño, niña o adolescente según su edad y madurez (y abogado del niño si corresponde)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Arts. 26 y 707 CCyC; Ley 26.061 art. 27"
+        },
+        {
+          "codigo": "AUT.NNA2",
+          "titulo": "Seguir el dictamen del Ministerio Público",
+          "pista": "principal",
+          "quien": "ministerio_publico",
+          "tipo": "espera",
+          "prioridad": "crítico",
+          "bloquea": false,
+          "ayuda": "PBA: Asesoría de Incapaces. CABA: Defensoría Pública de Menores e Incapaces (art. 103 CCyC)."
+        },
+        {
+          "codigo": "AUT.NNA3",
+          "titulo": "Pedir o seguir el informe del equipo técnico (psicológico o socioambiental)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false
+        },
+        {
+          "codigo": "AUT.10",
+          "titulo": "Registrar la resolución y comunicarla (Migraciones, centro de salud o escuela)",
+          "pista": "principal",
+          "quien": "juzgado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "completa_si": {
+            "key": "aut_resolucion"
+          },
+          "satisface": [
+            {
+              "key": "aut_resolucion",
+              "label": "Resolución"
+            }
+          ]
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Resolución",
+          "origen": "juzgado",
+          "requerido": true
+        }
+      ]
+    }
+  ],
+  "legacy": {
+    "nombre": {
+      "CABA": "Autorizaciones y desacuerdos parentales (CABA)",
+      "PBA": "Autorizaciones y desacuerdos parentales (PBA)"
+    },
+    "checklistBase": [],
+    "documentosBase": [],
+    "bloqueantesTipicos": [],
+    "proximaAccionSugerida": "Revisar la documentación del cliente"
+  }
+}

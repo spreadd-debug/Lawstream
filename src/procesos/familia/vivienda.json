@@ -1,0 +1,205 @@
+{
+  "$schema": "proceso-v1",
+  "id": "vivienda",
+  "acciones": [
+    "MAT-14"
+  ],
+  "version": 1,
+  "nombre": "Atribución de la vivienda familiar",
+  "rama": "Familia",
+  "subtipo": "Atribución de vivienda",
+  "via": "Ordinaria",
+  "jurisdicciones": [
+    "CABA",
+    "PBA"
+  ],
+  "plantillasLegacy": {
+    "CABA": "proc-vivienda-caba",
+    "PBA": "proc-vivienda-pba"
+  },
+  "etapaInicial": "Evaluación",
+  "fechaSeguimientoSugeridaDays": 7,
+  "prioridadSugerida": "Media",
+  "descripcion": {
+    "CABA": "Atribución de la vivienda familiar",
+    "PBA": "Atribución de la vivienda familiar"
+  },
+  "notasOperativas": {},
+  "pistas": [
+    {
+      "codigo": "principal",
+      "nombre": "Atribución de la vivienda familiar"
+    }
+  ],
+  "decisiones": [],
+  "variables": [
+    {
+      "key": "jurisdiccion",
+      "tipo": "select",
+      "opciones": [
+        "CABA",
+        "PBA"
+      ],
+      "origen": "caso"
+    }
+  ],
+  "plazos": [],
+  "etapas": [
+    {
+      "codigo": "VIV1",
+      "nombre": "Evaluación",
+      "pista": "principal",
+      "hito": "Pedido definido",
+      "pasos": [
+        {
+          "codigo": "VIV.01",
+          "titulo": "Evaluar las pautas: cuidado de los hijos, quién tiene peor situación para conseguir vivienda, salud y edad, otros del grupo familiar",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Art. 443 CCyC"
+        },
+        {
+          "codigo": "VIV.02",
+          "titulo": "Si es urgente, pedir el uso como medida provisional mientras dura el proceso",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "base": "Art. 721 inc. a CCyC",
+          "subproceso": "TRA-03"
+        },
+        {
+          "codigo": "VIV.03",
+          "titulo": "Definir qué se pide: plazo, renta compensatoria, prohibición de vender, que no se divida el condominio",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Art. 444 CCyC"
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Título o contrato de alquiler de la vivienda",
+          "origen": "cliente",
+          "requerido": true
+        },
+        {
+          "nombre": "Constancias de quién cuida a los hijos",
+          "origen": "cliente",
+          "requerido": false
+        }
+      ]
+    },
+    {
+      "incluir": "paso_previo",
+      "prefijo": "VIV",
+      "pista": "principal"
+    },
+    {
+      "incluir": "juicio",
+      "prefijo": "VIV",
+      "pista": "principal",
+      "aplica_si": {
+        "not": {
+          "in": [
+            "viv_previo_resultado",
+            [
+              "Acuerdo"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "codigo": "VIV9",
+      "nombre": "Seguimiento",
+      "pista": "principal",
+      "hito": "Atribución vigente",
+      "pasos": [
+        {
+          "codigo": "VIV.07",
+          "titulo": "Inscribir la atribución en el registro para que sea oponible a terceros",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "viv_sentencia_resultado",
+              [
+                "Hace lugar",
+                "Hace lugar en parte"
+              ]
+            ]
+          },
+          "base": "Art. 444 CCyC"
+        },
+        {
+          "codigo": "VIV.08",
+          "titulo": "Cargar la fecha de fin de la atribución y controlar las causas de cese",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "viv_sentencia_resultado",
+              [
+                "Hace lugar",
+                "Hace lugar en parte"
+              ]
+            ]
+          },
+          "base": "Art. 445 CCyC",
+          "completa_si": {
+            "key": "viv_hasta"
+          },
+          "satisface": [
+            {
+              "key": "viv_hasta",
+              "label": "Atribuida hasta"
+            }
+          ]
+        }
+      ],
+      "documentos": [],
+      "ficha": [
+        {
+          "title": "Atribución",
+          "icon": "FileText",
+          "fields": [
+            {
+              "key": "viv_hasta",
+              "label": "Atribuida hasta",
+              "type": "date"
+            },
+            {
+              "key": "viv_renta",
+              "label": "Renta compensatoria",
+              "type": "money"
+            }
+          ]
+        }
+      ],
+      "fichaTitulo": "Seguimiento"
+    }
+  ],
+  "legacy": {
+    "nombre": {
+      "CABA": "Atribución de la vivienda familiar (CABA)",
+      "PBA": "Atribución de la vivienda familiar (PBA)"
+    },
+    "checklistBase": [],
+    "documentosBase": [],
+    "bloqueantesTipicos": [],
+    "proximaAccionSugerida": "Revisar la documentación del cliente"
+  }
+}

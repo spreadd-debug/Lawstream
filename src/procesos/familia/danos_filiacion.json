@@ -1,0 +1,113 @@
+{
+  "$schema": "proceso-v1",
+  "id": "danos_filiacion",
+  "acciones": [
+    "FIL-04"
+  ],
+  "version": 1,
+  "nombre": "Daños por falta de reconocimiento",
+  "rama": "Familia",
+  "subtipo": "Daños por falta de reconocimiento",
+  "via": "Ordinaria",
+  "jurisdicciones": [
+    "CABA",
+    "PBA"
+  ],
+  "plantillasLegacy": {
+    "CABA": "proc-danos_filiacion-caba",
+    "PBA": "proc-danos_filiacion-pba"
+  },
+  "etapaInicial": "Evaluación",
+  "fechaSeguimientoSugeridaDays": 7,
+  "prioridadSugerida": "Media",
+  "descripcion": {
+    "CABA": "Daños por falta de reconocimiento",
+    "PBA": "Daños por falta de reconocimiento"
+  },
+  "notasOperativas": {},
+  "pistas": [
+    {
+      "codigo": "principal",
+      "nombre": "Daños por falta de reconocimiento"
+    }
+  ],
+  "decisiones": [],
+  "variables": [
+    {
+      "key": "jurisdiccion",
+      "tipo": "select",
+      "opciones": [
+        "CABA",
+        "PBA"
+      ],
+      "origen": "caso"
+    }
+  ],
+  "plazos": [],
+  "etapas": [
+    {
+      "codigo": "DF1",
+      "nombre": "Evaluación",
+      "pista": "principal",
+      "hito": "Reclamo definido",
+      "pasos": [
+        {
+          "codigo": "DF.01",
+          "titulo": "Acreditar la filiación (o reclamarla en el mismo proceso) y el daño sufrido por el hijo",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Art. 587 CCyC"
+        },
+        {
+          "codigo": "DF.02",
+          "titulo": "Cuantificar el daño moral y material",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "escrito",
+          "prioridad": "crítico",
+          "bloquea": true
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Prueba del daño",
+          "origen": "cliente",
+          "requerido": true
+        }
+      ]
+    },
+    {
+      "incluir": "paso_previo",
+      "prefijo": "DF",
+      "pista": "principal"
+    },
+    {
+      "incluir": "juicio",
+      "prefijo": "DF",
+      "pista": "principal",
+      "aplica_si": {
+        "not": {
+          "in": [
+            "df_previo_resultado",
+            [
+              "Acuerdo"
+            ]
+          ]
+        }
+      }
+    }
+  ],
+  "legacy": {
+    "nombre": {
+      "CABA": "Daños por falta de reconocimiento (CABA)",
+      "PBA": "Daños por falta de reconocimiento (PBA)"
+    },
+    "checklistBase": [],
+    "documentosBase": [],
+    "bloqueantesTipicos": [],
+    "proximaAccionSugerida": "Revisar la documentación del cliente"
+  }
+}

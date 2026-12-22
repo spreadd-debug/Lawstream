@@ -1,0 +1,186 @@
+{
+  "$schema": "proceso-v1",
+  "id": "fraude",
+  "acciones": [
+    "PAT-03"
+  ],
+  "version": 1,
+  "nombre": "Inoponibilidad por fraude",
+  "rama": "Familia",
+  "subtipo": "Inoponibilidad por fraude",
+  "via": "Ordinaria",
+  "jurisdicciones": [
+    "CABA",
+    "PBA"
+  ],
+  "plantillasLegacy": {
+    "CABA": "proc-fraude-caba",
+    "PBA": "proc-fraude-pba"
+  },
+  "etapaInicial": "Investigación",
+  "fechaSeguimientoSugeridaDays": 7,
+  "prioridadSugerida": "Media",
+  "descripcion": {
+    "CABA": "Inoponibilidad por fraude",
+    "PBA": "Inoponibilidad por fraude"
+  },
+  "notasOperativas": {},
+  "pistas": [
+    {
+      "codigo": "principal",
+      "nombre": "Inoponibilidad por fraude"
+    }
+  ],
+  "decisiones": [],
+  "variables": [
+    {
+      "key": "jurisdiccion",
+      "tipo": "select",
+      "opciones": [
+        "CABA",
+        "PBA"
+      ],
+      "origen": "caso"
+    }
+  ],
+  "plazos": [
+    {
+      "codigo": "FRA.PRES",
+      "nombre": "Prescripción de la inoponibilidad por fraude (2 años)",
+      "desde": "fra_fecha_conocimiento",
+      "cantidad": 24,
+      "unidad": "meses",
+      "tipo": "prescripcion",
+      "base": "Art. 2562 inc. f CCyC",
+      "nota": "Verificar con un abogado."
+    }
+  ],
+  "etapas": [
+    {
+      "codigo": "FRA1",
+      "nombre": "Investigación",
+      "pista": "principal",
+      "hito": "Fraude identificado",
+      "pasos": [
+        {
+          "codigo": "FRA.01",
+          "titulo": "Identificar el acto hecho para perjudicar al cliente: vaciamiento, ventas simuladas, sociedades",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Art. 473 CCyC"
+        },
+        {
+          "codigo": "FRA.02",
+          "titulo": "Registrar cuándo el cliente conoció el fraude",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Art. 2562 inc. f CCyC ⚑",
+          "completa_si": {
+            "key": "fra_fecha_conocimiento"
+          },
+          "satisface": [
+            {
+              "key": "fra_fecha_conocimiento",
+              "label": "Fecha en que conoció el fraude"
+            }
+          ]
+        },
+        {
+          "codigo": "FRA.03",
+          "titulo": "Pedir medidas: anotación de litis, embargo, inhibición",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "subproceso": "TRA-04"
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Informes de dominio y balances",
+          "origen": "abogado",
+          "requerido": true
+        }
+      ],
+      "ficha": [
+        {
+          "title": "Fraude",
+          "icon": "FileText",
+          "fields": [
+            {
+              "key": "fra_fecha_conocimiento",
+              "label": "Fecha en que conoció el fraude",
+              "type": "date"
+            }
+          ]
+        }
+      ],
+      "fichaTitulo": "Investigación"
+    },
+    {
+      "incluir": "paso_previo",
+      "prefijo": "FRA",
+      "pista": "principal"
+    },
+    {
+      "incluir": "juicio",
+      "prefijo": "FRA",
+      "pista": "principal",
+      "aplica_si": {
+        "not": {
+          "in": [
+            "fra_previo_resultado",
+            [
+              "Acuerdo"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "codigo": "FRA9",
+      "nombre": "Después",
+      "pista": "principal",
+      "hito": "Bien reintegrado",
+      "pasos": [
+        {
+          "codigo": "FRA.05",
+          "titulo": "Sumar el bien a la masa de la liquidación (PAT-07)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "fra_sentencia_resultado",
+              [
+                "Hace lugar",
+                "Hace lugar en parte"
+              ]
+            ]
+          },
+          "subproceso": "PAT-07"
+        }
+      ],
+      "documentos": []
+    }
+  ],
+  "legacy": {
+    "nombre": {
+      "CABA": "Inoponibilidad por fraude (CABA)",
+      "PBA": "Inoponibilidad por fraude (PBA)"
+    },
+    "checklistBase": [],
+    "documentosBase": [],
+    "bloqueantesTipicos": [],
+    "proximaAccionSugerida": "Revisar la documentación del cliente"
+  }
+}

@@ -1,0 +1,177 @@
+{
+  "$schema": "proceso-v1",
+  "id": "control_legalidad",
+  "acciones": [
+    "ADO-01",
+    "ADO-12"
+  ],
+  "version": 1,
+  "nombre": "Control de legalidad de medidas de protección",
+  "rama": "Familia",
+  "subtipo": "Control de legalidad",
+  "via": "Especial",
+  "jurisdicciones": [
+    "CABA",
+    "PBA"
+  ],
+  "plantillasLegacy": {
+    "CABA": "proc-control_legalidad-caba",
+    "PBA": "proc-control_legalidad-pba"
+  },
+  "etapaInicial": "Control",
+  "fechaSeguimientoSugeridaDays": 7,
+  "prioridadSugerida": "Media",
+  "descripcion": {
+    "CABA": "Control de legalidad de medidas de protección",
+    "PBA": "Control de legalidad de medidas de protección"
+  },
+  "notasOperativas": {},
+  "pistas": [
+    {
+      "codigo": "principal",
+      "nombre": "Control de legalidad de medidas de protección"
+    }
+  ],
+  "decisiones": [],
+  "variables": [
+    {
+      "key": "jurisdiccion",
+      "tipo": "select",
+      "opciones": [
+        "CABA",
+        "PBA"
+      ],
+      "origen": "caso"
+    }
+  ],
+  "plazos": [
+    {
+      "codigo": "CL.90",
+      "nombre": "Plazo máximo de la medida excepcional (90 días) ⚑",
+      "desde": "cl_fecha_medida",
+      "cantidad": 90,
+      "unidad": "dias_corridos",
+      "tipo": "procesal",
+      "base": "Ley 26.061 art. 39; art. 607 inc. c CCyC"
+    }
+  ],
+  "etapas": [
+    {
+      "codigo": "CL1",
+      "nombre": "Control",
+      "pista": "principal",
+      "hito": "Medida controlada",
+      "pasos": [
+        {
+          "codigo": "CL.01",
+          "titulo": "Registrar la medida excepcional del organismo administrativo y su fecha",
+          "pista": "principal",
+          "quien": "tercero",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "PBA: Ley 13.298; CABA: Ley 26.061 art. 40 y Ley 114",
+          "completa_si": {
+            "key": "cl_fecha_medida"
+          },
+          "satisface": [
+            {
+              "key": "cl_fecha_medida",
+              "label": "Fecha de la medida"
+            }
+          ]
+        },
+        {
+          "codigo": "CL.02",
+          "titulo": "Escuchar al NNyA y a su familia",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Arts. 26 y 707 CCyC"
+        },
+        {
+          "codigo": "CL.03",
+          "titulo": "Seguir el dictamen del Ministerio Público",
+          "pista": "principal",
+          "quien": "ministerio_publico",
+          "tipo": "espera",
+          "prioridad": "crítico",
+          "bloquea": false,
+          "ayuda": "PBA: Asesoría de Incapaces o Fiscalía. CABA: Defensoría de Menores e Incapaces o Fiscalía (art. 103 CCyC)."
+        },
+        {
+          "codigo": "CL.04",
+          "titulo": "Resolución de legalidad: aprueba, rechaza o modifica la medida",
+          "pista": "principal",
+          "quien": "juzgado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "completa_si": {
+            "key": "cl_resultado"
+          },
+          "satisface": [
+            {
+              "key": "cl_resultado",
+              "label": "Resultado"
+            }
+          ]
+        },
+        {
+          "codigo": "CL.05",
+          "titulo": "Seguir la medida (máximo 90 días) y su prórroga o el cese; si no hay revinculación posible, se abre la adoptabilidad",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Ley 26.061 art. 39 ⚑; art. 607 CCyC",
+          "subproceso": "ADO-02"
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Resolución administrativa de la medida",
+          "origen": "tercero",
+          "requerido": true
+        }
+      ],
+      "ficha": [
+        {
+          "title": "Medida",
+          "icon": "FileText",
+          "fields": [
+            {
+              "key": "cl_fecha_medida",
+              "label": "Fecha de la medida",
+              "type": "date"
+            },
+            {
+              "key": "cl_resultado",
+              "label": "Resultado",
+              "type": "select",
+              "options": [
+                "Legal",
+                "Ilegal",
+                "Modificada"
+              ]
+            }
+          ]
+        }
+      ],
+      "fichaTitulo": "Control"
+    }
+  ],
+  "legacy": {
+    "nombre": {
+      "CABA": "Control de legalidad de medidas de protección (CABA)",
+      "PBA": "Control de legalidad de medidas de protección (PBA)"
+    },
+    "checklistBase": [],
+    "documentosBase": [],
+    "bloqueantesTipicos": [],
+    "proximaAccionSugerida": "Revisar la documentación del cliente"
+  }
+}

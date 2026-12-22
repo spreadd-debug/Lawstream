@@ -1,0 +1,450 @@
+{
+  "$schema": "proceso-v1",
+  "id": "union_convivencial",
+  "acciones": [
+    "UC-01",
+    "UC-02",
+    "UC-03",
+    "UC-04",
+    "UC-05",
+    "UC-06",
+    "UC-07",
+    "UC-08"
+  ],
+  "version": 1,
+  "nombre": "Uniones convivenciales",
+  "rama": "Familia",
+  "subtipo": "Unión convivencial",
+  "via": "Ordinaria",
+  "jurisdicciones": [
+    "CABA",
+    "PBA"
+  ],
+  "plantillasLegacy": {
+    "CABA": "proc-union_convivencial-caba",
+    "PBA": "proc-union_convivencial-pba"
+  },
+  "etapaInicial": "Inicio",
+  "fechaSeguimientoSugeridaDays": 7,
+  "prioridadSugerida": "Media",
+  "descripcion": {
+    "CABA": "Uniones convivenciales",
+    "PBA": "Uniones convivenciales"
+  },
+  "notasOperativas": {},
+  "pistas": [
+    {
+      "codigo": "principal",
+      "nombre": "Uniones convivenciales"
+    }
+  ],
+  "decisiones": [
+    {
+      "codigo": "U1",
+      "pregunta": "¿Qué se pide sobre la unión?",
+      "variable": "uc_tipo",
+      "opciones": [
+        "Acreditar la unión (UC-01)",
+        "Pacto de convivencia (UC-02)",
+        "Autorización para disponer la vivienda (UC-03)",
+        "Nulidad del acto sin asentimiento (UC-04)",
+        "Compensación por cese (UC-05)",
+        "Vivienda por cese (UC-06)",
+        "Vivienda por muerte del conviviente (UC-07)",
+        "Distribución de bienes al cese (UC-08)"
+      ]
+    }
+  ],
+  "variables": [
+    {
+      "key": "jurisdiccion",
+      "tipo": "select",
+      "opciones": [
+        "CABA",
+        "PBA"
+      ],
+      "origen": "caso"
+    }
+  ],
+  "plazos": [
+    {
+      "codigo": "UC.CAD.CE",
+      "nombre": "Caducidad de la compensación por cese (6 meses)",
+      "desde": "uc_fecha_cese",
+      "cantidad": 6,
+      "unidad": "meses",
+      "tipo": "caducidad",
+      "base": "Art. 525 CCyC",
+      "aplica_si": {
+        "eq": [
+          "uc_tipo",
+          "Compensación por cese (UC-05)"
+        ]
+      }
+    },
+    {
+      "codigo": "UC.CAD.NUL",
+      "nombre": "Caducidad de la nulidad sin asentimiento (6 meses)",
+      "desde": "uc_fecha_conocimiento",
+      "cantidad": 6,
+      "unidad": "meses",
+      "tipo": "caducidad",
+      "base": "Art. 522 CCyC",
+      "aplica_si": {
+        "eq": [
+          "uc_tipo",
+          "Nulidad del acto sin asentimiento (UC-04)"
+        ]
+      }
+    },
+    {
+      "codigo": "UC.VIV",
+      "nombre": "Fin del plazo máximo de la vivienda por cese (2 años)",
+      "desde": "uc_atribucion_fecha",
+      "cantidad": 24,
+      "unidad": "meses",
+      "tipo": "procesal",
+      "base": "Art. 526 CCyC",
+      "aplica_si": {
+        "eq": [
+          "uc_tipo",
+          "Vivienda por cese (UC-06)"
+        ]
+      }
+    },
+    {
+      "codigo": "UC.HAB",
+      "nombre": "Fin del derecho de habitación del supérstite (2 años)",
+      "desde": "uc_fecha_muerte",
+      "cantidad": 24,
+      "unidad": "meses",
+      "tipo": "procesal",
+      "base": "Art. 527 CCyC",
+      "aplica_si": {
+        "eq": [
+          "uc_tipo",
+          "Vivienda por muerte del conviviente (UC-07)"
+        ]
+      }
+    }
+  ],
+  "etapas": [
+    {
+      "codigo": "UC1",
+      "nombre": "Inicio",
+      "pista": "principal",
+      "hito": "Pedido definido",
+      "pasos": [
+        {
+          "codigo": "UC.01",
+          "titulo": "Definir qué se pide",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "decision",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "decision": "U1",
+          "completa_si": {
+            "key": "uc_tipo"
+          },
+          "satisface": [
+            {
+              "key": "uc_tipo",
+              "label": "Qué se pide"
+            }
+          ]
+        },
+        {
+          "codigo": "UC.02",
+          "titulo": "Acreditar la unión: 2 años de convivencia, inscripción o prueba (información sumaria, testigos)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Arts. 509 a 512 CCyC"
+        },
+        {
+          "codigo": "UC.03",
+          "titulo": "Acompañar el pacto y pedir su homologación o cumplimiento",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "uc_tipo",
+              "Pacto de convivencia (UC-02)"
+            ]
+          },
+          "base": "Arts. 513 a 517 CCyC"
+        },
+        {
+          "codigo": "UC.04",
+          "titulo": "Acreditar la negativa del conviviente a dar el asentimiento sobre la vivienda",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "uc_tipo",
+              "Autorización para disponer la vivienda (UC-03)"
+            ]
+          },
+          "base": "Art. 522 CCyC (unión inscripta)"
+        },
+        {
+          "codigo": "UC.05",
+          "titulo": "Registrar cuándo conoció el acto (caduca a los 6 meses)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "uc_tipo",
+              "Nulidad del acto sin asentimiento (UC-04)"
+            ]
+          },
+          "base": "Art. 522 CCyC",
+          "completa_si": {
+            "key": "uc_fecha_conocimiento"
+          },
+          "satisface": [
+            {
+              "key": "uc_fecha_conocimiento",
+              "label": "Fecha en que conoció el acto"
+            }
+          ]
+        },
+        {
+          "codigo": "UC.06",
+          "titulo": "Registrar la fecha de cese de la unión (la compensación caduca a los 6 meses)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "any": [
+              {
+                "eq": [
+                  "uc_tipo",
+                  "Compensación por cese (UC-05)"
+                ]
+              },
+              {
+                "eq": [
+                  "uc_tipo",
+                  "Vivienda por cese (UC-06)"
+                ]
+              },
+              {
+                "eq": [
+                  "uc_tipo",
+                  "Distribución de bienes al cese (UC-08)"
+                ]
+              }
+            ]
+          },
+          "base": "Arts. 523 y 525 CCyC",
+          "completa_si": {
+            "key": "uc_fecha_cese"
+          },
+          "satisface": [
+            {
+              "key": "uc_fecha_cese",
+              "label": "Fecha de cese de la unión"
+            }
+          ]
+        },
+        {
+          "codigo": "UC.07",
+          "titulo": "Evaluar el desequilibrio con las pautas del art. 525",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "uc_tipo",
+              "Compensación por cese (UC-05)"
+            ]
+          },
+          "base": "Arts. 524 y 525 CCyC"
+        },
+        {
+          "codigo": "UC.08",
+          "titulo": "Fundar la atribución: hijos a cargo o falta de medios para conseguir vivienda (hasta 2 años)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "uc_tipo",
+              "Vivienda por cese (UC-06)"
+            ]
+          },
+          "base": "Art. 526 CCyC"
+        },
+        {
+          "codigo": "UC.09",
+          "titulo": "Acreditar que la vivienda era sede de la unión y que el supérstite no tiene otra (habitación gratuita hasta 2 años)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "uc_tipo",
+              "Vivienda por muerte del conviviente (UC-07)"
+            ]
+          },
+          "base": "Art. 527 CCyC",
+          "completa_si": {
+            "key": "uc_fecha_muerte"
+          },
+          "satisface": [
+            {
+              "key": "uc_fecha_muerte",
+              "label": "Fecha de muerte del conviviente"
+            }
+          ]
+        },
+        {
+          "codigo": "UC.10",
+          "titulo": "Definir la distribución: lo pactado o, a falta de pacto, enriquecimiento sin causa, interposición de personas u otros principios",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "uc_tipo",
+              "Distribución de bienes al cese (UC-08)"
+            ]
+          },
+          "base": "Art. 528 CCyC"
+        }
+      ],
+      "documentos": [
+        {
+          "nombre": "Prueba de la convivencia (certificado de inscripción, testigos, domicilio)",
+          "origen": "cliente",
+          "requerido": true
+        },
+        {
+          "nombre": "Pacto de convivencia",
+          "origen": "cliente",
+          "requerido": false
+        }
+      ],
+      "ficha": [
+        {
+          "title": "Unión",
+          "icon": "FileText",
+          "fields": [
+            {
+              "key": "uc_tipo",
+              "label": "Qué se pide",
+              "type": "select",
+              "options": [
+                "Acreditar la unión (UC-01)",
+                "Pacto de convivencia (UC-02)",
+                "Autorización para disponer la vivienda (UC-03)",
+                "Nulidad del acto sin asentimiento (UC-04)",
+                "Compensación por cese (UC-05)",
+                "Vivienda por cese (UC-06)",
+                "Vivienda por muerte del conviviente (UC-07)",
+                "Distribución de bienes al cese (UC-08)"
+              ]
+            },
+            {
+              "key": "uc_fecha_cese",
+              "label": "Fecha de cese de la unión",
+              "type": "date"
+            },
+            {
+              "key": "uc_fecha_conocimiento",
+              "label": "Fecha en que conoció el acto",
+              "type": "date"
+            },
+            {
+              "key": "uc_fecha_muerte",
+              "label": "Fecha de muerte del conviviente",
+              "type": "date"
+            },
+            {
+              "key": "uc_atribucion_fecha",
+              "label": "Fecha de la atribución de la vivienda",
+              "type": "date"
+            }
+          ]
+        }
+      ],
+      "fichaTitulo": "Unión convivencial"
+    },
+    {
+      "incluir": "paso_previo",
+      "prefijo": "UC",
+      "pista": "principal",
+      "aplica_si": {
+        "in": [
+          "uc_tipo",
+          [
+            "Pacto de convivencia (UC-02)",
+            "Compensación por cese (UC-05)",
+            "Vivienda por cese (UC-06)",
+            "Distribución de bienes al cese (UC-08)"
+          ]
+        ]
+      }
+    },
+    {
+      "incluir": "juicio",
+      "prefijo": "UC",
+      "pista": "principal",
+      "aplica_si": {
+        "all": [
+          {
+            "not": {
+              "eq": [
+                "uc_tipo",
+                "Acreditar la unión (UC-01)"
+              ]
+            }
+          },
+          {
+            "not": {
+              "in": [
+                "uc_previo_resultado",
+                [
+                  "Acuerdo"
+                ]
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "legacy": {
+    "nombre": {
+      "CABA": "Uniones convivenciales (CABA)",
+      "PBA": "Uniones convivenciales (PBA)"
+    },
+    "checklistBase": [],
+    "documentosBase": [],
+    "bloqueantesTipicos": [],
+    "proximaAccionSugerida": "Revisar la documentación del cliente"
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "$schema": "fragmento-v1",
+  "id": "ejecucion",
+  "acciones": [
+    "TRA-07"
+  ],
+  "etapas": [
+    {
+      "codigo": "JEJE",
+      "nombre": "Ejecución",
+      "pista": "{PISTA}",
+      "hito": "Cumplido",
+      "pasos": [
+        {
+          "codigo": "{P}.X.01",
+          "titulo": "Intimar el cumplimiento de la sentencia o del acuerdo homologado",
+          "pista": "{PISTA}",
+          "quien": "abogado",
+          "tipo": "escrito",
+          "prioridad": "crítico",
+          "bloquea": true
+        },
+        {
+          "codigo": "{P}.X.02",
+          "titulo": "Si no cumple, pedir la ejecución: liquidación, embargo o astreintes",
+          "pista": "{PISTA}",
+          "quien": "abogado",
+          "tipo": "escrito",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "base": "Ejecución de sentencias, CPCCN y CPCC PBA ⚑ artículos"
+        },
+        {
+          "codigo": "{P}.X.03",
+          "titulo": "Registrar el cumplimiento o el cobro",
+          "pista": "{PISTA}",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "completa_si": {
+            "key": "{p}_cumplido"
+          },
+          "satisface": [
+            {
+              "key": "{p}_cumplido",
+              "label": "Estado"
+            }
+          ]
+        }
+      ],
+      "documentos": [],
+      "ficha": [
+        {
+          "title": "Cumplimiento",
+          "icon": "FileText",
+          "fields": [
+            {
+              "key": "{p}_cumplido",
+              "label": "Estado",
+              "type": "select",
+              "options": [
+                "Cumplido",
+                "Cumplido en parte",
+                "En ejecución"
+              ]
+            }
+          ]
+        }
+      ],
+      "fichaTitulo": "Ejecución"
+    }
+  ]
+}
