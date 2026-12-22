@@ -90,6 +90,40 @@
           ]
         ]
       }
+    },
+    {
+      "codigo": "ADO.ADOPT",
+      "nombre": "Sentencia de adoptabilidad (máximo 90 días)",
+      "desde": "ado_inicio_adoptabilidad",
+      "cantidad": 90,
+      "unidad": "dias_corridos",
+      "tipo": "procesal",
+      "base": "Art. 609 inc. c CCyC ⚑",
+      "aplica_si": {
+        "in": [
+          "ado_tipo",
+          [
+            "Declaración de adoptabilidad (ADO-02)"
+          ]
+        ]
+      }
+    },
+    {
+      "codigo": "ADO.LEG",
+      "nombre": "Remisión de legajos del registro de adoptantes (10 días)",
+      "desde": "ado_sentencia_adoptabilidad",
+      "cantidad": 10,
+      "unidad": "dias_corridos",
+      "tipo": "procesal",
+      "base": "Art. 609 inc. c CCyC ⚑",
+      "aplica_si": {
+        "in": [
+          "ado_tipo",
+          [
+            "Declaración de adoptabilidad (ADO-02)"
+          ]
+        ]
+      }
     }
   ],
   "etapas": [
@@ -99,6 +133,16 @@
       "pista": "principal",
       "hito": "Pedido presentado",
       "pasos": [
+        {
+          "codigo": "ADO.00",
+          "titulo": "Definir el juzgado competente",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "base": "Arts. 609, 612 y 615 CCyC: adoptabilidad y guarda, juez del centro de vida; juicio de adopción, el que otorgó la guarda o el del centro de vida, a elección"
+        },
         {
           "codigo": "ADO.01",
           "titulo": "Definir la etapa o acción",
@@ -152,16 +196,7 @@
               ]
             ]
           },
-          "base": "Arts. 612 y 613 CCyC",
-          "completa_si": {
-            "key": "ado_guarda_fecha"
-          },
-          "satisface": [
-            {
-              "key": "ado_guarda_fecha",
-              "label": "Fecha de la guarda con fines de adopción"
-            }
-          ]
+          "base": "Arts. 612 y 613 CCyC"
         },
         {
           "codigo": "ADO.04",
@@ -202,6 +237,24 @@
           "base": "Arts. 630 a 633 CCyC"
         },
         {
+          "codigo": "ADO.05b",
+          "titulo": "Verificar que no hace falta declaración de adoptabilidad ni guarda previa",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "aplica_si": {
+            "in": [
+              "ado_tipo",
+              [
+                "Adopción de integración (ADO-06)"
+              ]
+            ]
+          },
+          "base": "Art. 632 inc. c CCyC"
+        },
+        {
           "codigo": "ADO.06",
           "titulo": "Fundar la conversión, la revocación o la nulidad",
           "pista": "principal",
@@ -238,6 +291,68 @@
             ]
           },
           "base": "Art. 596 CCyC"
+        },
+        {
+          "codigo": "ADO.PRES.c",
+          "titulo": "Presentar el pedido por el Portal del PJN y pagar el bono de derecho fijo del CPACF",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "all": [
+              {
+                "eq": [
+                  "jurisdiccion",
+                  "CABA"
+                ]
+              },
+              {
+                "not": {
+                  "in": [
+                    "ado_tipo",
+                    [
+                      "Declaración de adoptabilidad (ADO-02)"
+                    ]
+                  ]
+                }
+              }
+            ]
+          },
+          "base": "Ley 23.187 (bono CPACF); Ley 23.898 art. 13 inc. i (tasa: exentas las cuestiones de familia no patrimoniales)",
+          "ayuda": "Si ya hay una causa de familia entre las mismas personas, pedir que se radique en ese juzgado (conexidad)."
+        },
+        {
+          "codigo": "ADO.PRES.p",
+          "titulo": "Presentar el pedido en la Receptoría General de Expedientes y pagar el Bono Ley 8480 y los aportes a la Caja",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "all": [
+              {
+                "eq": [
+                  "jurisdiccion",
+                  "PBA"
+                ]
+              },
+              {
+                "not": {
+                  "in": [
+                    "ado_tipo",
+                    [
+                      "Declaración de adoptabilidad (ADO-02)"
+                    ]
+                  ]
+                }
+              }
+            ]
+          },
+          "base": "Arts. 829 y 830 CPCC PBA; Leyes 8480 y 6716",
+          "ayuda": "Si ya hay una causa de familia entre las mismas personas, se radica en ese juzgado. Verificar si corresponde tasa de justicia."
         }
       ],
       "documentos": [
@@ -297,6 +412,50 @@
               ]
             }
           ]
+        },
+        {
+          "title": "Datos del trámite",
+          "icon": "FileText",
+          "fields": [
+            {
+              "key": "ado_inicio_adoptabilidad",
+              "label": "Fecha de inicio del juicio de adoptabilidad",
+              "type": "date"
+            },
+            {
+              "key": "ado_sentencia_adoptabilidad",
+              "label": "Fecha de la sentencia de adoptabilidad",
+              "type": "date"
+            },
+            {
+              "key": "ado_apellido",
+              "label": "Apellido que llevará el adoptado",
+              "type": "text"
+            }
+          ]
+        },
+        {
+          "title": "Partes y tribunal",
+          "icon": "Building2",
+          "fields": [
+            {
+              "key": "partes_info",
+              "label": "Juzgado y expediente",
+              "type": "info",
+              "tone": "info",
+              "body": "El juzgado, la secretaría y el número de expediente se cargan en la pestaña Expediente."
+            },
+            {
+              "key": "juez_nombre",
+              "label": "Juez o jueza",
+              "type": "text"
+            },
+            {
+              "key": "mp_nombre",
+              "label": "Ministerio Público interviniente (asesoría o defensoría)",
+              "type": "text"
+            }
+          ]
         }
       ],
       "fichaTitulo": "Adopción"
@@ -336,6 +495,120 @@
           "base": "Art. 608 CCyC"
         },
         {
+          "codigo": "ADO.11b",
+          "titulo": "Dar intervención al organismo administrativo de protección que tomó la medida excepcional",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "ado_tipo",
+              [
+                "Declaración de adoptabilidad (ADO-02)"
+              ]
+            ]
+          },
+          "base": "Art. 608 inc. c CCyC"
+        },
+        {
+          "codigo": "ADO.11c",
+          "titulo": "Asegurar que el niño con edad y madurez suficiente sea parte, con abogado",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "ado_tipo",
+              [
+                "Declaración de adoptabilidad (ADO-02)",
+                "Adopción plena (ADO-04)",
+                "Adopción simple (ADO-05)",
+                "Adopción de integración (ADO-06)",
+                "Adopción de persona mayor (ADO-07)"
+              ]
+            ]
+          },
+          "base": "Arts. 608 inc. a y 617 inc. a CCyC"
+        },
+        {
+          "codigo": "ADO.11d",
+          "titulo": "Pedir al registro de adoptantes los legajos para remitir al juez dentro de los 10 días de la sentencia",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "ado_tipo",
+              [
+                "Declaración de adoptabilidad (ADO-02)"
+              ]
+            ]
+          },
+          "completa_si": {
+            "key": "ado_sentencia_adoptabilidad"
+          },
+          "satisface": [
+            {
+              "key": "ado_sentencia_adoptabilidad",
+              "label": "Fecha de la sentencia de adoptabilidad"
+            }
+          ],
+          "base": "Art. 609 inc. c CCyC ⚑"
+        },
+        {
+          "codigo": "ADO.11e",
+          "titulo": "Discernir la guarda y seguir el período de vinculación con informes del equipo técnico",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "ado_tipo",
+              [
+                "Guarda con fines de adopción (ADO-03)"
+              ]
+            ]
+          },
+          "completa_si": {
+            "key": "ado_guarda_fecha"
+          },
+          "satisface": [
+            {
+              "key": "ado_guarda_fecha",
+              "label": "Fecha de la sentencia de guarda"
+            }
+          ],
+          "base": "Arts. 613 y 614 CCyC: la guarda no puede superar 6 meses"
+        },
+        {
+          "codigo": "ADO.11f",
+          "titulo": "Correr traslado a los demás interesados y producir la prueba",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "ado_tipo",
+              [
+                "Conversión de simple a plena (ADO-08)",
+                "Revocación (ADO-09)",
+                "Nulidad (ADO-10)"
+              ]
+            ]
+          },
+          "base": "Arts. 622, 629, 633 a 635 CCyC"
+        },
+        {
           "codigo": "ADO.12",
           "titulo": "Seguir el dictamen del Ministerio Público",
           "pista": "principal",
@@ -371,15 +644,64 @@
           "tipo": "tarea",
           "prioridad": "crítico",
           "bloquea": true,
-          "completa_si": {
-            "key": "ado_resultado"
-          },
           "satisface": [
             {
               "key": "ado_resultado",
               "label": "Resultado"
             }
           ]
+        },
+        {
+          "codigo": "ADO.20b",
+          "titulo": "Pedir que la adopción tenga efecto desde la sentencia de guarda",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "aplica_si": {
+            "in": [
+              "ado_tipo",
+              [
+                "Adopción plena (ADO-04)",
+                "Adopción simple (ADO-05)",
+                "Adopción de persona mayor (ADO-07)"
+              ]
+            ]
+          },
+          "base": "Art. 618 CCyC: los efectos se retrotraen a la sentencia de guarda (en integración, a la demanda)"
+        },
+        {
+          "codigo": "ADO.20c",
+          "titulo": "Definir el apellido del adoptado",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "in": [
+              "ado_tipo",
+              [
+                "Adopción plena (ADO-04)",
+                "Adopción simple (ADO-05)",
+                "Adopción de integración (ADO-06)",
+                "Adopción de persona mayor (ADO-07)",
+                "Conversión de simple a plena (ADO-08)"
+              ]
+            ]
+          },
+          "completa_si": {
+            "key": "ado_apellido"
+          },
+          "satisface": [
+            {
+              "key": "ado_apellido",
+              "label": "Apellido"
+            }
+          ],
+          "base": "Arts. 626 y 627 CCyC",
+          "ayuda": "Con edad y madurez suficiente, el adoptado es escuchado sobre su apellido."
         },
         {
           "codigo": "ADO.21",

@@ -96,6 +96,16 @@
       "hito": "Acción definida",
       "pasos": [
         {
+          "codigo": "FIL.00",
+          "titulo": "Definir el juzgado competente",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "base": "Art. 581 CCyC: si el actor es menor de edad o con capacidad restringida, a su elección su centro de vida o el domicilio del demandado"
+        },
+        {
           "codigo": "FIL.01",
           "titulo": "Definir la acción",
           "pista": "principal",
@@ -320,6 +330,54 @@
               "type": "date"
             }
           ]
+        },
+        {
+          "title": "Partes y tribunal",
+          "icon": "Building2",
+          "fields": [
+            {
+              "key": "partes_info",
+              "label": "Juzgado y expediente",
+              "type": "info",
+              "tone": "info",
+              "body": "El juzgado, la secretaría y el número de expediente se cargan en la pestaña Expediente."
+            },
+            {
+              "key": "conyuge2_nombre",
+              "label": "Otra parte: nombre y apellido",
+              "type": "text"
+            },
+            {
+              "key": "conyuge2_dni",
+              "label": "Otra parte: DNI",
+              "type": "text"
+            },
+            {
+              "key": "conyuge2_domicilio",
+              "label": "Otra parte: domicilio real",
+              "type": "domicilio"
+            },
+            {
+              "key": "conyuge2_abogado",
+              "label": "Abogado de la otra parte",
+              "type": "text"
+            },
+            {
+              "key": "conyuge2_abogado_matricula",
+              "label": "Matrícula del abogado de la otra parte",
+              "type": "matricula"
+            },
+            {
+              "key": "juez_nombre",
+              "label": "Juez o jueza",
+              "type": "text"
+            },
+            {
+              "key": "mp_nombre",
+              "label": "Ministerio Público interviniente (asesoría o defensoría)",
+              "type": "text"
+            }
+          ]
         }
       ],
       "fichaTitulo": "Filiación"
@@ -327,7 +385,11 @@
     {
       "incluir": "juicio",
       "prefijo": "FIL",
-      "pista": "principal"
+      "pista": "principal",
+      "etapas": [
+        "JDEM",
+        "JPRU"
+      ]
     },
     {
       "codigo": "FIL8",
@@ -343,7 +405,8 @@
           "tipo": "tarea",
           "prioridad": "crítico",
           "bloquea": true,
-          "base": "Art. 579 CCyC"
+          "base": "Art. 579 CCyC: la negativa a someterse a la prueba genética es un indicio grave en contra",
+          "ayuda": "Se ofrece con la demanda y se produce en la etapa de prueba. Si el presunto progenitor murió, se puede hacer con sus parientes por naturaleza hasta el segundo grado (art. 580 CCyC)."
         },
         {
           "codigo": "FIL.11",
@@ -384,6 +447,14 @@
           ]
         }
       }
+    },
+    {
+      "incluir": "juicio",
+      "prefijo": "FIL",
+      "pista": "principal",
+      "etapas": [
+        "JSEN"
+      ]
     },
     {
       "codigo": "FIL9",

@@ -43,7 +43,19 @@
       "origen": "caso"
     }
   ],
-  "plazos": [],
+  "plazos": [
+    {
+      "codigo": "VIV.FIN",
+      "nombre": "Fin de la atribución de la vivienda",
+      "desde": "viv_desde",
+      "cantidad": 24,
+      "unidad": "meses",
+      "tipo": "procesal",
+      "base": "Art. 445 CCyC: cesa al vencer el plazo fijado por el juez",
+      "cantidadDe": "viv_plazo_meses",
+      "nota": "Revisar antes del vencimiento si corresponde pedir otra medida"
+    }
+  ],
   "etapas": [
     {
       "codigo": "VIV1",
@@ -51,6 +63,16 @@
       "pista": "principal",
       "hito": "Pedido definido",
       "pasos": [
+        {
+          "codigo": "VIV.00",
+          "titulo": "Definir el juzgado competente",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "base": "Art. 717 CCyC: si hay o hubo divorcio o nulidad, el mismo juez; si no, el del último domicilio conyugal o el del demandado"
+        },
         {
           "codigo": "VIV.01",
           "titulo": "Evaluar las pautas: cuidado de los hijos, quién tiene peor situación para conseguir vivienda, salud y edad, otros del grupo familiar",
@@ -94,7 +116,58 @@
           "origen": "cliente",
           "requerido": false
         }
-      ]
+      ],
+      "ficha": [
+        {
+          "title": "Partes y tribunal",
+          "icon": "Building2",
+          "fields": [
+            {
+              "key": "partes_info",
+              "label": "Juzgado y expediente",
+              "type": "info",
+              "tone": "info",
+              "body": "El juzgado, la secretaría y el número de expediente se cargan en la pestaña Expediente."
+            },
+            {
+              "key": "conyuge2_nombre",
+              "label": "Otra parte: nombre y apellido",
+              "type": "text"
+            },
+            {
+              "key": "conyuge2_dni",
+              "label": "Otra parte: DNI",
+              "type": "text"
+            },
+            {
+              "key": "conyuge2_domicilio",
+              "label": "Otra parte: domicilio real",
+              "type": "domicilio"
+            },
+            {
+              "key": "conyuge2_abogado",
+              "label": "Abogado de la otra parte",
+              "type": "text"
+            },
+            {
+              "key": "conyuge2_abogado_matricula",
+              "label": "Matrícula del abogado de la otra parte",
+              "type": "matricula"
+            },
+            {
+              "key": "juez_nombre",
+              "label": "Juez o jueza",
+              "type": "text"
+            },
+            {
+              "key": "mp_nombre",
+              "label": "Ministerio Público interviniente (asesoría o defensoría)",
+              "type": "text"
+            }
+          ]
+        }
+      ],
+      "fichaTitulo": "Evaluación"
     },
     {
       "incluir": "paso_previo",
@@ -131,12 +204,25 @@
           "prioridad": "crítico",
           "bloquea": true,
           "aplica_si": {
-            "in": [
-              "viv_sentencia_resultado",
-              [
-                "Hace lugar",
-                "Hace lugar en parte"
-              ]
+            "any": [
+              {
+                "in": [
+                  "viv_sentencia_resultado",
+                  [
+                    "Hace lugar",
+                    "Hace lugar en parte"
+                  ]
+                ]
+              },
+              {
+                "in": [
+                  "viv_previo_resultado",
+                  [
+                    "Acuerdo",
+                    "Acuerdo parcial"
+                  ]
+                ]
+              }
             ]
           },
           "base": "Art. 444 CCyC"
@@ -150,22 +236,39 @@
           "prioridad": "crítico",
           "bloquea": true,
           "aplica_si": {
-            "in": [
-              "viv_sentencia_resultado",
-              [
-                "Hace lugar",
-                "Hace lugar en parte"
-              ]
+            "any": [
+              {
+                "in": [
+                  "viv_sentencia_resultado",
+                  [
+                    "Hace lugar",
+                    "Hace lugar en parte"
+                  ]
+                ]
+              },
+              {
+                "in": [
+                  "viv_previo_resultado",
+                  [
+                    "Acuerdo",
+                    "Acuerdo parcial"
+                  ]
+                ]
+              }
             ]
           },
           "base": "Art. 445 CCyC",
           "completa_si": {
-            "key": "viv_hasta"
+            "key": "viv_plazo_meses"
           },
           "satisface": [
             {
-              "key": "viv_hasta",
-              "label": "Atribuida hasta"
+              "key": "viv_desde",
+              "label": "Desde cuándo rige"
+            },
+            {
+              "key": "viv_plazo_meses",
+              "label": "Plazo (meses)"
             }
           ]
         }
@@ -177,9 +280,15 @@
           "icon": "FileText",
           "fields": [
             {
-              "key": "viv_hasta",
-              "label": "Atribuida hasta",
+              "key": "viv_desde",
+              "label": "Desde cuándo rige la atribución",
               "type": "date"
+            },
+            {
+              "key": "viv_plazo_meses",
+              "label": "Plazo fijado (meses)",
+              "type": "number",
+              "placeholder": "24"
             },
             {
               "key": "viv_renta",

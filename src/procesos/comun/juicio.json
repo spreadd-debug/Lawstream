@@ -19,23 +19,88 @@
           "bloquea": true
         },
         {
+          "codigo": "{P}.J.01c",
+          "titulo": "Pagar el bono de derecho fijo del CPACF y verificar la tasa de justicia",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "jurisdiccion",
+              "CABA"
+            ]
+          },
+          "base": "Ley 23.187; Ley 23.898 (art. 13 inc. i: exentas las cuestiones de familia no patrimoniales)"
+        },
+        {
+          "codigo": "{P}.J.01p",
+          "titulo": "Pagar el Bono Ley 8480 y los aportes a la Caja de Abogados; verificar la tasa de justicia",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "jurisdiccion",
+              "PBA"
+            ]
+          },
+          "base": "Leyes 8480 y 6716"
+        },
+        {
           "codigo": "{P}.J.02",
-          "titulo": "Presentar la demanda",
+          "titulo": "Presentar la demanda por el Portal del PJN",
           "pista": "{PISTA}",
           "quien": "abogado",
           "tipo": "tarea",
           "prioridad": "crítico",
           "bloquea": true,
-          "ayuda": "CABA: Portal del PJN, ante el juez que ya intervino si hay causa conexa. PBA: Juzgado de Familia; el juez fija el tipo de proceso (art. 838 CPCC PBA)."
+          "ayuda": "Si ya hay una causa de familia entre las mismas personas, pedir que se asigne a ese juzgado (conexidad).",
+          "aplica_si": {
+            "eq": [
+              "jurisdiccion",
+              "CABA"
+            ]
+          }
+        },
+        {
+          "codigo": "{P}.J.02p",
+          "titulo": "Presentar la demanda en la Receptoría General de Expedientes del departamento judicial",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "jurisdiccion",
+              "PBA"
+            ]
+          },
+          "base": "Arts. 829 y 830 CPCC PBA",
+          "ayuda": "El juez fija el tipo de proceso (art. 838 CPCC PBA). Si ya hay una causa de familia entre las mismas personas, se radica en ese juzgado."
         },
         {
           "codigo": "{P}.J.03",
-          "titulo": "Notificar el traslado de la demanda",
+          "titulo": "Notificar el traslado de la demanda y cargar la fecha de notificación",
           "pista": "{PISTA}",
           "quien": "abogado",
           "tipo": "escrito",
           "prioridad": "crítico",
-          "bloquea": true
+          "bloquea": true,
+          "completa_si": {
+            "key": "{p}_traslado_fecha"
+          },
+          "satisface": [
+            {
+              "key": "{p}_traslado_fecha",
+              "label": "Fecha de notificación del traslado"
+            }
+          ],
+          "ayuda": "Con la fecha cargada, Lawstream calcula el vencimiento para contestar."
         },
         {
           "codigo": "{P}.J.04",
@@ -54,6 +119,39 @@
               "label": "Contestación"
             }
           ]
+        },
+        {
+          "codigo": "{P}.J.04b",
+          "titulo": "Pedir que se declare la rebeldía de la otra parte",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "aplica_si": {
+            "eq": [
+              "{p}_contestacion",
+              "No contestó"
+            ]
+          },
+          "base": "Arts. 59 y 60 CPCCN y CPCC PBA"
+        },
+        {
+          "codigo": "{P}.J.04c",
+          "titulo": "Contestar la reconvención",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "escrito",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "{p}_contestacion",
+              "Contestó y reconvino"
+            ]
+          },
+          "base": "Art. 357 CPCCN y CPCC PBA",
+          "ayuda": "Se contesta en el mismo plazo que la demanda."
         }
       ],
       "documentos": [
@@ -72,9 +170,20 @@
       ],
       "ficha": [
         {
-          "title": "Contestación",
+          "title": "Traslado y contestación",
           "icon": "FileText",
           "fields": [
+            {
+              "key": "{p}_traslado_fecha",
+              "label": "Fecha de notificación del traslado",
+              "type": "date"
+            },
+            {
+              "key": "{p}_plazo_contestar",
+              "label": "Plazo para contestar que fijó el juez (días hábiles)",
+              "type": "number",
+              "placeholder": "15"
+            },
             {
               "key": "{p}_contestacion",
               "label": "Contestación",
@@ -195,6 +304,16 @@
           "tipo": "tarea",
           "prioridad": "recomendado",
           "bloquea": false
+        },
+        {
+          "codigo": "{P}.J.12",
+          "titulo": "Pedir la regulación de honorarios y notificarla",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "base": "Ley 27.423 (CABA); Ley 14.967 (PBA)"
         }
       ],
       "documentos": [
@@ -237,6 +356,17 @@
     }
   ],
   "plazos": [
+    {
+      "codigo": "{P}.CONT",
+      "nombre": "Contestar la demanda ({P})",
+      "desde": "{p}_traslado_fecha",
+      "cantidad": 15,
+      "unidad": "dias_habiles",
+      "tipo": "procesal",
+      "base": "Art. 338 CPCCN (ordinario); art. 354 CPCC PBA",
+      "cantidadDe": "{p}_plazo_contestar",
+      "nota": "Si el juez fijó otro plazo (por ejemplo 5 días en un sumarísimo), cargalo en la ficha"
+    },
     {
       "codigo": "{P}.APEL",
       "nombre": "Apelar la sentencia ({P})",

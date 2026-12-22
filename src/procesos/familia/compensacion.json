@@ -84,6 +84,16 @@
       "hito": "Reclamo definido",
       "pasos": [
         {
+          "codigo": "CE.00",
+          "titulo": "Definir el juzgado competente",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "base": "Art. 717 CCyC: si hay o hubo divorcio o nulidad, el mismo juez; si no, el del último domicilio conyugal o el del demandado"
+        },
+        {
           "codigo": "CE.01",
           "titulo": "Evaluar si procede con las pautas del art. 442: patrimonio al casarse y al terminar, dedicación a la familia, edad y salud, capacitación, colaboración, vivienda",
           "pista": "principal",
@@ -192,6 +202,70 @@
               ]
             }
           ]
+        },
+        {
+          "title": "Divorcio",
+          "icon": "Scale",
+          "fields": [
+            {
+              "key": "sentencia_compensacion_otorgada",
+              "label": "¿La sentencia de divorcio ya resolvió la compensación?",
+              "type": "select",
+              "options": [
+                "Otorgada",
+                "Rechazada",
+                "No reclamada"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Partes y tribunal",
+          "icon": "Building2",
+          "fields": [
+            {
+              "key": "partes_info",
+              "label": "Juzgado y expediente",
+              "type": "info",
+              "tone": "info",
+              "body": "El juzgado, la secretaría y el número de expediente se cargan en la pestaña Expediente."
+            },
+            {
+              "key": "conyuge2_nombre",
+              "label": "Otra parte: nombre y apellido",
+              "type": "text"
+            },
+            {
+              "key": "conyuge2_dni",
+              "label": "Otra parte: DNI",
+              "type": "text"
+            },
+            {
+              "key": "conyuge2_domicilio",
+              "label": "Otra parte: domicilio real",
+              "type": "domicilio"
+            },
+            {
+              "key": "conyuge2_abogado",
+              "label": "Abogado de la otra parte",
+              "type": "text"
+            },
+            {
+              "key": "conyuge2_abogado_matricula",
+              "label": "Matrícula del abogado de la otra parte",
+              "type": "matricula"
+            },
+            {
+              "key": "juez_nombre",
+              "label": "Juez o jueza",
+              "type": "text"
+            },
+            {
+              "key": "mp_nombre",
+              "label": "Ministerio Público interviniente (asesoría o defensoría)",
+              "type": "text"
+            }
+          ]
         }
       ],
       "fichaTitulo": "Compensación económica"
@@ -231,12 +305,25 @@
           "prioridad": "crítico",
           "bloquea": true,
           "aplica_si": {
-            "in": [
-              "ce_sentencia_resultado",
-              [
-                "Hace lugar",
-                "Hace lugar en parte"
-              ]
+            "any": [
+              {
+                "in": [
+                  "ce_sentencia_resultado",
+                  [
+                    "Hace lugar",
+                    "Hace lugar en parte"
+                  ]
+                ]
+              },
+              {
+                "in": [
+                  "ce_previo_resultado",
+                  [
+                    "Acuerdo",
+                    "Acuerdo parcial"
+                  ]
+                ]
+              }
             ]
           }
         }
@@ -248,12 +335,25 @@
       "prefijo": "CE",
       "pista": "principal",
       "aplica_si": {
-        "in": [
-          "ce_sentencia_resultado",
-          [
-            "Hace lugar",
-            "Hace lugar en parte"
-          ]
+        "any": [
+          {
+            "in": [
+              "ce_sentencia_resultado",
+              [
+                "Hace lugar",
+                "Hace lugar en parte"
+              ]
+            ]
+          },
+          {
+            "in": [
+              "ce_previo_resultado",
+              [
+                "Acuerdo",
+                "Acuerdo parcial"
+              ]
+            ]
+          }
         ]
       }
     }

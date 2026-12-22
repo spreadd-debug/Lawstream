@@ -54,7 +54,36 @@
       "origen": "caso"
     }
   ],
-  "plazos": [],
+  "plazos": [
+    {
+      "codigo": "MED.CAD",
+      "nombre": "Iniciar el juicio de fondo (caducidad de la medida)",
+      "desde": "med_fecha_resolucion",
+      "cantidad": 10,
+      "unidad": "dias_habiles",
+      "tipo": "caducidad",
+      "base": "Art. 207 CPCCN y CPCC PBA ⚑",
+      "cantidadDe": "med_plazo_demanda",
+      "nota": "Corre desde que se trabó la medida; si el juez fijó otro plazo, cargalo en la ficha",
+      "aplica_si": {
+        "eq": [
+          "med_antes_demanda",
+          "Sí"
+        ]
+      }
+    },
+    {
+      "codigo": "MED.VTO",
+      "nombre": "Vencimiento de la medida provisional",
+      "desde": "med_fecha_resolucion",
+      "cantidad": 0,
+      "unidad": "dias_corridos",
+      "tipo": "procesal",
+      "base": "Art. 722 CCyC: la resolución fija el plazo de duración",
+      "cantidadDe": "med_duracion_dias",
+      "nota": "Pedir la prórroga antes si el riesgo sigue"
+    }
+  ],
   "etapas": [
     {
       "codigo": "MED1",
@@ -62,6 +91,16 @@
       "pista": "principal",
       "hito": "Medida pedida",
       "pasos": [
+        {
+          "codigo": "MED.00",
+          "titulo": "Definir el juzgado competente",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "base": "El juez de la causa principal o el que vaya a intervenir en ella (arts. 716 y 717 CCyC)"
+        },
         {
           "codigo": "MED.01",
           "titulo": "Definir el tipo: personales (vivienda, exclusión, cuidado y alimentos provisorios) o sobre bienes (inventario, inhibición, embargo, anotación de litis)",
@@ -93,13 +132,47 @@
         },
         {
           "codigo": "MED.03",
-          "titulo": "Redactar y presentar el pedido (puede ser antes de la demanda si es urgente)",
+          "titulo": "Redactar el pedido (puede ser antes de la demanda si es urgente)",
           "pista": "principal",
           "quien": "abogado",
           "tipo": "escrito",
           "prioridad": "crítico",
           "bloquea": true,
           "base": "Arts. 721 y 722 CCyC"
+        },
+        {
+          "codigo": "MED.PRES.c",
+          "titulo": "Presentar el pedido por el Portal del PJN y pagar el bono de derecho fijo del CPACF",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "jurisdiccion",
+              "CABA"
+            ]
+          },
+          "base": "Ley 23.187 (bono CPACF); Ley 23.898 art. 13 inc. i (tasa: exentas las cuestiones de familia no patrimoniales)",
+          "ayuda": "Si ya hay una causa de familia entre las mismas personas, pedir que se radique en ese juzgado (conexidad)."
+        },
+        {
+          "codigo": "MED.PRES.p",
+          "titulo": "Presentar el pedido en la Receptoría General de Expedientes y pagar el Bono Ley 8480 y los aportes a la Caja",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "jurisdiccion",
+              "PBA"
+            ]
+          },
+          "base": "Arts. 829 y 830 CPCC PBA; Leyes 8480 y 6716",
+          "ayuda": "Si ya hay una causa de familia entre las mismas personas, se radica en ese juzgado. Verificar si corresponde tasa de justicia."
         }
       ],
       "documentos": [
@@ -132,6 +205,74 @@
               "key": "med_vigencia_hasta",
               "label": "Vigente hasta",
               "type": "date"
+            },
+            {
+              "key": "med_antes_demanda",
+              "label": "¿Se pide antes de iniciar el juicio de fondo?",
+              "type": "select",
+              "options": [
+                "Sí",
+                "No, dentro del juicio"
+              ]
+            },
+            {
+              "key": "med_duracion_dias",
+              "label": "Duración que fijó el juez (días)",
+              "type": "number"
+            },
+            {
+              "key": "med_plazo_demanda",
+              "label": "Plazo para iniciar el juicio que fijó el juez (días hábiles)",
+              "type": "number",
+              "placeholder": "10"
+            }
+          ]
+        },
+        {
+          "title": "Partes y tribunal",
+          "icon": "Building2",
+          "fields": [
+            {
+              "key": "partes_info",
+              "label": "Juzgado y expediente",
+              "type": "info",
+              "tone": "info",
+              "body": "El juzgado, la secretaría y el número de expediente se cargan en la pestaña Expediente."
+            },
+            {
+              "key": "conyuge2_nombre",
+              "label": "Otra parte: nombre y apellido",
+              "type": "text"
+            },
+            {
+              "key": "conyuge2_dni",
+              "label": "Otra parte: DNI",
+              "type": "text"
+            },
+            {
+              "key": "conyuge2_domicilio",
+              "label": "Otra parte: domicilio real",
+              "type": "domicilio"
+            },
+            {
+              "key": "conyuge2_abogado",
+              "label": "Abogado de la otra parte",
+              "type": "text"
+            },
+            {
+              "key": "conyuge2_abogado_matricula",
+              "label": "Matrícula del abogado de la otra parte",
+              "type": "matricula"
+            },
+            {
+              "key": "juez_nombre",
+              "label": "Juez o jueza",
+              "type": "text"
+            },
+            {
+              "key": "mp_nombre",
+              "label": "Ministerio Público interviniente (asesoría o defensoría)",
+              "type": "text"
             }
           ]
         }
@@ -160,8 +301,29 @@
             {
               "key": "med_fecha_resolucion",
               "label": "Fecha de la resolución"
+            },
+            {
+              "key": "med_duracion_dias",
+              "label": "Duración (días)"
             }
           ]
+        },
+        {
+          "codigo": "MED.08",
+          "titulo": "Iniciar el juicio de fondo antes de que caduque la medida",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "med_antes_demanda",
+              "Sí"
+            ]
+          },
+          "base": "Art. 207 CPCCN y CPCC PBA (10 días desde que se trabó); art. 722 CCyC ⚑",
+          "ayuda": "Si la medida se pidió antes del juicio, hay que iniciarlo dentro del plazo o la medida caduca. Abrí el proceso de fondo como caso vinculado."
         },
         {
           "codigo": "MED.05",

@@ -52,6 +52,16 @@
       "hito": "Beneficio pedido",
       "pasos": [
         {
+          "codigo": "BL.00",
+          "titulo": "Definir el juzgado competente",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "base": "Art. 79 CPCCN y CPCC PBA: el mismo juez del proceso principal"
+        },
+        {
           "codigo": "BL.01",
           "titulo": "Reunir la prueba de la falta de recursos: ingresos, bienes, gastos, testigos",
           "pista": "principal",
@@ -68,7 +78,18 @@
           "quien": "abogado",
           "tipo": "escrito",
           "prioridad": "crítico",
-          "bloquea": true
+          "bloquea": true,
+          "base": "Art. 79 CPCCN y CPCC PBA: se pide ante el juez del proceso principal, con los testigos y la prueba"
+        },
+        {
+          "codigo": "BL.02b",
+          "titulo": "Pedir el beneficio provisional mientras se resuelve",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "base": "Art. 83 CPCCN y CPCC PBA: hasta la resolución, el pedido y las actuaciones están exentos"
         },
         {
           "codigo": "BL.03",
@@ -86,7 +107,33 @@
           "origen": "cliente",
           "requerido": true
         }
-      ]
+      ],
+      "ficha": [
+        {
+          "title": "Partes y tribunal",
+          "icon": "Building2",
+          "fields": [
+            {
+              "key": "partes_info",
+              "label": "Juzgado y expediente",
+              "type": "info",
+              "tone": "info",
+              "body": "El juzgado, la secretaría y el número de expediente se cargan en la pestaña Expediente."
+            },
+            {
+              "key": "juez_nombre",
+              "label": "Juez o jueza",
+              "type": "text"
+            },
+            {
+              "key": "mp_nombre",
+              "label": "Ministerio Público interviniente (asesoría o defensoría)",
+              "type": "text"
+            }
+          ]
+        }
+      ],
+      "fichaTitulo": "Pedido"
     },
     {
       "codigo": "BL2",
@@ -119,7 +166,8 @@
               "key": "bl_resultado",
               "label": "Resultado"
             }
-          ]
+          ],
+          "base": "Art. 84 CPCCN y CPCC PBA: si mejora la situación, se puede pedir que cese"
         }
       ],
       "documentos": [

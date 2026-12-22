@@ -28,7 +28,27 @@
           "tipo": "escrito",
           "prioridad": "crítico",
           "bloquea": true,
-          "base": "Ejecución de sentencias, CPCCN y CPCC PBA ⚑ artículos"
+          "base": "Arts. 499 a 516 CPCCN (ejecución de sentencias) y sus equivalentes del CPCC PBA",
+          "ayuda": "Con la liquidación aprobada se pide el embargo; el juez cita de venta al deudor, que tiene 5 días para oponer excepciones."
+        },
+        {
+          "codigo": "{P}.X.02b",
+          "titulo": "Cargar la fecha de la citación de venta y controlar las excepciones (5 días)",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "completa_si": {
+            "key": "{p}_citacion_fecha"
+          },
+          "satisface": [
+            {
+              "key": "{p}_citacion_fecha",
+              "label": "Fecha de la citación de venta"
+            }
+          ],
+          "base": "Arts. 505 y 506 CPCCN y CPCC PBA"
         },
         {
           "codigo": "{P}.X.03",
@@ -66,9 +86,31 @@
               ]
             }
           ]
+        },
+        {
+          "title": "Ejecución",
+          "icon": "FileText",
+          "fields": [
+            {
+              "key": "{p}_citacion_fecha",
+              "label": "Fecha de la citación de venta",
+              "type": "date"
+            }
+          ]
         }
       ],
       "fichaTitulo": "Ejecución"
+    }
+  ],
+  "plazos": [
+    {
+      "codigo": "{P}.EXC",
+      "nombre": "Excepciones del ejecutado ({P})",
+      "desde": "{p}_citacion_fecha",
+      "cantidad": 5,
+      "unidad": "dias_habiles",
+      "tipo": "procesal",
+      "base": "Art. 506 CPCCN y CPCC PBA"
     }
   ]
 }

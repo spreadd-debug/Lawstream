@@ -69,6 +69,16 @@
       "hito": "Acuerdo presentado",
       "pasos": [
         {
+          "codigo": "HOM.00",
+          "titulo": "Definir el juzgado competente",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "recomendado",
+          "bloquea": false,
+          "base": "El juez de la causa principal; si no la hay, art. 716 CCyC (hijos) o art. 717 (cónyuges)"
+        },
+        {
           "codigo": "HOM.01",
           "titulo": "Redactar el acuerdo sobre los puntos pendientes",
           "pista": "principal",
@@ -77,6 +87,22 @@
           "prioridad": "crítico",
           "bloquea": true,
           "base": "Art. 439 CCyC"
+        },
+        {
+          "codigo": "HOM.02b",
+          "titulo": "Si hay hijos, verificar que el acuerdo resuelve cuidado, comunicación y alimentos",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "gt": [
+              "hijos_menores",
+              0
+            ]
+          },
+          "base": "Arts. 439 y 655 CCyC"
         },
         {
           "codigo": "HOM.02",
@@ -88,8 +114,42 @@
           "bloquea": true
         },
         {
+          "codigo": "HOM.PRES.c",
+          "titulo": "Presentar el acuerdo por el Portal del PJN y pagar el bono de derecho fijo del CPACF",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "jurisdiccion",
+              "CABA"
+            ]
+          },
+          "base": "Ley 23.187 (bono CPACF); Ley 23.898 art. 13 inc. i (tasa: exentas las cuestiones de familia no patrimoniales)",
+          "ayuda": "Si ya hay una causa de familia entre las mismas personas, pedir que se radique en ese juzgado (conexidad)."
+        },
+        {
+          "codigo": "HOM.PRES.p",
+          "titulo": "Presentar el acuerdo en la Receptoría General de Expedientes y pagar el Bono Ley 8480 y los aportes a la Caja",
+          "pista": "principal",
+          "quien": "abogado",
+          "tipo": "tarea",
+          "prioridad": "crítico",
+          "bloquea": true,
+          "aplica_si": {
+            "eq": [
+              "jurisdiccion",
+              "PBA"
+            ]
+          },
+          "base": "Arts. 829 y 830 CPCC PBA; Leyes 8480 y 6716",
+          "ayuda": "Si ya hay una causa de familia entre las mismas personas, se radica en ese juzgado. Verificar si corresponde tasa de justicia."
+        },
+        {
           "codigo": "HOM.03",
-          "titulo": "Presentarlo pidiendo la homologación, con el acta de mediación o del consejero si salió de ahí",
+          "titulo": "Pedir la homologación con el acta de mediación o del consejero si salió de ahí",
           "pista": "principal",
           "quien": "abogado",
           "tipo": "tarea",
@@ -110,7 +170,45 @@
           "origen": "mediador",
           "requerido": false
         }
-      ]
+      ],
+      "ficha": [
+        {
+          "title": "Hijos",
+          "icon": "Users",
+          "fields": [
+            {
+              "key": "hijos_menores",
+              "label": "Cantidad de hijos menores de edad",
+              "type": "number",
+              "placeholder": "0"
+            }
+          ]
+        },
+        {
+          "title": "Partes y tribunal",
+          "icon": "Building2",
+          "fields": [
+            {
+              "key": "partes_info",
+              "label": "Juzgado y expediente",
+              "type": "info",
+              "tone": "info",
+              "body": "El juzgado, la secretaría y el número de expediente se cargan en la pestaña Expediente."
+            },
+            {
+              "key": "juez_nombre",
+              "label": "Juez o jueza",
+              "type": "text"
+            },
+            {
+              "key": "mp_nombre",
+              "label": "Ministerio Público interviniente (asesoría o defensoría)",
+              "type": "text"
+            }
+          ]
+        }
+      ],
+      "fichaTitulo": "Acuerdo"
     },
     {
       "codigo": "HOM2",
@@ -149,7 +247,11 @@
           "satisface": [
             {
               "key": "hom_resultado",
-              "label": "Resultado"
+              "label": "Resolución"
+            },
+            {
+              "key": "hom_fecha",
+              "label": "Fecha"
             }
           ]
         },
