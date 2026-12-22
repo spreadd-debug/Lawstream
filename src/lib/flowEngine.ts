@@ -247,7 +247,15 @@ export function getFlowSnapshot(
   }
 
   const currentStage = computeCurrentStage(template.stages, matterTasks);
-  const stages = computeStageStatuses(template.stages, currentStage);
+  // En el stepper se ocultan las etapas que no aplican a este caso (sin
+  // ninguna tarea vigente), p. ej. "Traslado" en un divorcio bilateral o
+  // "Consejero de Familia" fuera de PBA. Solo si el caso ya tiene tareas
+  // del flujo: un caso viejo sin tareas sigue viendo todas las etapas.
+  const etapasConTareas = new Set(matterTasks.filter(t => t.status !== 'Cancelada' && t.etapa).map(t => t.etapa!));
+  const etapasVisibles = etapasConTareas.size > 0
+    ? template.stages.filter(s => etapasConTareas.has(s.name) || s.name === currentStage)
+    : template.stages;
+  const stages = computeStageStatuses(etapasVisibles, currentStage);
   const nextAction = computeNextAction(matterTasks, currentStage);
   const blockages = computeBlockages(matterTasks, matterDocs, matter);
   const health = computeHealth(matterTasks, matterDocs, matter);

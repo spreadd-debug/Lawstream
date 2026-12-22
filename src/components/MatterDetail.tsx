@@ -78,6 +78,7 @@ import {
   diasHastaPlazo, severidadControversia, estaAbierta as controversiaEstaAbierta,
 } from '../lib/controversias';
 import { ControversiasPanel } from './ControversiasPanel';
+import { ProcesoPanel } from './ProcesoPanel';
 import { CATEGORIA_CONTROVERSIA_LABELS } from '../types';
 import { proximosACumplir18, recienCumplio18 } from '../lib/hijosTransicion';
 
@@ -1943,6 +1944,9 @@ export const MatterDetail = ({
                 )}
               </div>
             )}
+
+            {/* Qué sigue: próximo paso por pista y plazos (procesos como datos) */}
+            <ProcesoPanel matter={matter} template={template} tasks={tasks} plazos={allPlazos} />
 
             {/* Stage ficha button */}
             {hasStageFicha && (
